@@ -154,6 +154,18 @@ class CALInventory:
                     and p["coverage"] == ("declared_only" if p["declared_value"] is not None else "absent"),
                     "CAL_PARAMETER_CONTEXT_MISMATCH")
             node = kind.upper() + ":" + ident
+            if kind == "sensor":
+                sensor = desc[0].get("sensors_mounting_map", {}).get(ident, {})
+                if family == "CAMERA_INTRINSICS":
+                    device = sensor.get("device_type_enum")
+                    require(type(device) is str and "CAMERA" in device,
+                            "CAL_CAMERA_TARGET_UNSUPPORTED")
+                elif family == "SENSOR_EXTRINSICS":
+                    nominal_key = ("mount_pose_xyz_m_vec3_float" if unit == "m"
+                                   else "mount_pose_rpy_rad_vec3_float")
+                    require(nominal_key in sensor and
+                            p["nominal_ref"] == "sensors_mounting_map." + ident + "." + nominal_key,
+                            "CAL_EXTRINSICS_CONTEXT_MISMATCH")
             require(node in nodes and target not in unique, "CAL_PARAMETER_TARGET_UNBOUND_OR_DUPLICATE")
             # Do not reinterpret source path as actual measured values.
             mapped.append({"node": node, "family": family, "parameter_ref": target,
