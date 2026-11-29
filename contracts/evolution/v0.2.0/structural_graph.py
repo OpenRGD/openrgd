@@ -175,6 +175,8 @@ class Builder:
         if target not in self.nodes:
             self.gap("CORE_RESOLVED_TARGET_NOT_IN_GRAPH", origin, kind, symbol, rule)
             return
+        require(self.nodes[target]["origin"]["path"] == row["target_path"],
+                "GRAPH_CORE_TARGET_PATH_MISMATCH")
         self.edge(target, owner, rule, origin) if reverse else self.edge(owner, target, rule, origin)
         if reciprocal:
             self.edge(target, owner, reciprocal, origin)
@@ -398,6 +400,14 @@ class StructuralDependencyGraph:
                 b = Builder(r, review, spec)
                 b.build_nominal()
                 b.add_slots(revisions, resolution)
+                if assertion is not None and assertion["record_type"] == "HardwareMutationEvent":
+                    for i, op in enumerate(assertion["operations"]):
+                        if op["outcome"] in ("REPORTED_DONE", "REPORTED_FAILED", "UNKNOWN") and not any(
+                                slot_node(side, op["slot_id"]) in b.nodes for side, _ in revisions):
+                            b.gap("ATTEMPTED_SLOT_NOT_REPRESENTED",
+                                  provenance(None, r.sc.pointer("operations", i),
+                                             assertion["record_digest"], record_ref(assertion)),
+                                  "AS_BUILT_SLOT", op["slot_id"])
                 graph = b.projection()
                 seeds = impact_seeds(assertion, revisions, graph)
                 candidates = reachability(graph, seeds)
