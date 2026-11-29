@@ -1,0 +1,881 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:openrgd:contracts:evolution:v0.2-candidate",
+  "title": "EVOL-0.2B immutable lifecycle — descriptive unverified records",
+  "description": "Structural shape only; semantic validation also required. No physical, registry, Life, calibration, History or effect authority.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/HardwareMutationEvent"
+    },
+    {
+      "$ref": "#/$defs/InventoryCorrectionEvent"
+    },
+    {
+      "$ref": "#/$defs/AsBuiltRevision"
+    }
+  ],
+  "$defs": {
+    "Ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 192,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/@#+-]*(?![\\s\\S])"
+    },
+    "Digest": {
+      "type": "string",
+      "minLength": 71,
+      "maxLength": 71,
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "RecordRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_id",
+        "record_digest"
+      ],
+      "properties": {
+        "record_id": {
+          "$ref": "#/$defs/Ref"
+        },
+        "record_digest": {
+          "$ref": "#/$defs/Digest"
+        }
+      }
+    },
+    "ArtifactRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref",
+        "sha256"
+      ],
+      "properties": {
+        "ref": {
+          "$ref": "#/$defs/Ref"
+        },
+        "sha256": {
+          "$ref": "#/$defs/Digest"
+        }
+      }
+    },
+    "InstanceScope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "namespace_ref",
+        "instance_ref"
+      ],
+      "properties": {
+        "namespace_ref": {
+          "$ref": "#/$defs/Ref"
+        },
+        "instance_ref": {
+          "$ref": "#/$defs/Ref"
+        }
+      }
+    },
+    "ComponentInstanceClaim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "namespace_ref",
+        "instance_ref",
+        "assurance"
+      ],
+      "properties": {
+        "namespace_ref": {
+          "$ref": "#/$defs/Ref"
+        },
+        "instance_ref": {
+          "$ref": "#/$defs/Ref"
+        },
+        "assurance": {
+          "enum": [
+            "LOCAL_PROVISIONAL",
+            "EXTERNAL_REFERENCE_UNVERIFIED"
+          ]
+        }
+      }
+    },
+    "Slot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slot_id",
+        "state",
+        "component_model_ref",
+        "component_instance_claim",
+        "hardware_serial_claim",
+        "physical_configuration_claim",
+        "mount",
+        "link_refs",
+        "joint_refs",
+        "sensor_refs"
+      ],
+      "properties": {
+        "slot_id": {
+          "$ref": "#/$defs/Ref"
+        },
+        "state": {
+          "enum": [
+            "UNKNOWN",
+            "PRESENT_REPORTED",
+            "REMOVED_REPORTED"
+          ]
+        },
+        "component_model_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "component_instance_claim": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ComponentInstanceClaim"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hardware_serial_claim": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "physical_configuration_claim": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mount": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "parent_frame_ref",
+                "xyz_m",
+                "rpy_rad",
+                "convention"
+              ],
+              "properties": {
+                "parent_frame_ref": {
+                  "$ref": "#/$defs/Ref"
+                },
+                "xyz_m": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "rpy_rad": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "convention": {
+                  "const": "PARENT_FROM_COMPONENT_XYZ_FIXED_AXIS_RPY"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "link_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 64,
+          "uniqueItems": true
+        },
+        "joint_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 64,
+          "uniqueItems": true
+        },
+        "sensor_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Ref"
+          },
+          "minItems": 0,
+          "maxItems": 64,
+          "uniqueItems": true
+        }
+      }
+    },
+    "Operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "kind",
+        "outcome",
+        "slot_id",
+        "before",
+        "after",
+        "evidence_refs"
+      ],
+      "properties": {
+        "operation_id": {
+          "$ref": "#/$defs/Ref"
+        },
+        "kind": {
+          "enum": [
+            "INSTALL_COMPONENT",
+            "REMOVE_COMPONENT",
+            "REPLACE_COMPONENT",
+            "RELOCATE_COMPONENT",
+            "REPAIR_COMPONENT",
+            "PERMANENT_DEFORMATION",
+            "OTHER_PHYSICAL_MODIFICATION"
+          ]
+        },
+        "outcome": {
+          "enum": [
+            "PLANNED",
+            "REPORTED_DONE",
+            "REPORTED_FAILED",
+            "UNKNOWN",
+            "NOT_ATTEMPTED"
+          ]
+        },
+        "slot_id": {
+          "$ref": "#/$defs/Ref"
+        },
+        "before": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Slot"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "after": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Slot"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "minItems": 0,
+          "maxItems": 64,
+          "uniqueItems": true
+        }
+      }
+    },
+    "Correction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slot_id",
+        "before",
+        "after"
+      ],
+      "properties": {
+        "slot_id": {
+          "$ref": "#/$defs/Ref"
+        },
+        "before": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Slot"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "after": {
+          "$ref": "#/$defs/Slot"
+        }
+      }
+    },
+    "HardwareMutationEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "record_id",
+        "record_digest",
+        "digest_profile",
+        "instance_scope",
+        "physical_enrollment_claim",
+        "actor_claim_ref",
+        "evidence_refs",
+        "claimed_event_time",
+        "grants_authority",
+        "physical_execution_authorized",
+        "life_identity_issued",
+        "history_committed",
+        "calibration_verified",
+        "record_type",
+        "case_id",
+        "previous_assertion",
+        "related_prior_case_assertion",
+        "stage",
+        "outcome",
+        "before_revision",
+        "after_revision",
+        "maintenance_authorization_claim",
+        "operations"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "openrgd.evolution.v0.2-candidate"
+        },
+        "record_id": {
+          "$ref": "#/$defs/Ref"
+        },
+        "record_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "digest_profile": {
+          "const": "EVOL_V02_PYTHON_SORTED_JSON_SHA256"
+        },
+        "instance_scope": {
+          "$ref": "#/$defs/InstanceScope"
+        },
+        "physical_enrollment_claim": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "actor_claim_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "minItems": 0,
+          "maxItems": 64,
+          "uniqueItems": true
+        },
+        "claimed_event_time": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "token",
+                "clock_domain_ref"
+              ],
+              "properties": {
+                "token": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "clock_domain_ref": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Ref"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "physical_execution_authorized": {
+          "const": false
+        },
+        "life_identity_issued": {
+          "const": false
+        },
+        "history_committed": {
+          "const": false
+        },
+        "calibration_verified": {
+          "const": false
+        },
+        "record_type": {
+          "const": "HardwareMutationEvent"
+        },
+        "case_id": {
+          "$ref": "#/$defs/Ref"
+        },
+        "previous_assertion": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RecordRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "related_prior_case_assertion": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RecordRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stage": {
+          "enum": [
+            "PROPOSED",
+            "REPORTED",
+            "CANCELLED",
+            "REJECTED"
+          ]
+        },
+        "outcome": {
+          "enum": [
+            "PLANNED",
+            "COMPLETED",
+            "PARTIAL",
+            "FAILED",
+            "UNKNOWN",
+            "NOT_ATTEMPTED",
+            "CANCELLED",
+            "REJECTED"
+          ]
+        },
+        "before_revision": {
+          "$ref": "#/$defs/RecordRef"
+        },
+        "after_revision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RecordRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "maintenance_authorization_claim": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "operations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Operation"
+          },
+          "minItems": 0,
+          "maxItems": 64,
+          "uniqueItems": false
+        }
+      }
+    },
+    "InventoryCorrectionEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "record_id",
+        "record_digest",
+        "digest_profile",
+        "instance_scope",
+        "physical_enrollment_claim",
+        "actor_claim_ref",
+        "evidence_refs",
+        "claimed_event_time",
+        "grants_authority",
+        "physical_execution_authorized",
+        "life_identity_issued",
+        "history_committed",
+        "calibration_verified",
+        "record_type",
+        "correction_kind",
+        "reason",
+        "before_revision",
+        "after_revision",
+        "slot_changes"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "openrgd.evolution.v0.2-candidate"
+        },
+        "record_id": {
+          "$ref": "#/$defs/Ref"
+        },
+        "record_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "digest_profile": {
+          "const": "EVOL_V02_PYTHON_SORTED_JSON_SHA256"
+        },
+        "instance_scope": {
+          "$ref": "#/$defs/InstanceScope"
+        },
+        "physical_enrollment_claim": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "actor_claim_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "minItems": 0,
+          "maxItems": 64,
+          "uniqueItems": true
+        },
+        "claimed_event_time": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "token",
+                "clock_domain_ref"
+              ],
+              "properties": {
+                "token": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "clock_domain_ref": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Ref"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "physical_execution_authorized": {
+          "const": false
+        },
+        "life_identity_issued": {
+          "const": false
+        },
+        "history_committed": {
+          "const": false
+        },
+        "calibration_verified": {
+          "const": false
+        },
+        "record_type": {
+          "const": "InventoryCorrectionEvent"
+        },
+        "correction_kind": {
+          "enum": [
+            "DISCOVERY",
+            "CORRECTION"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "before_revision": {
+          "$ref": "#/$defs/RecordRef"
+        },
+        "after_revision": {
+          "$ref": "#/$defs/RecordRef"
+        },
+        "slot_changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Correction"
+          },
+          "minItems": 1,
+          "maxItems": 64,
+          "uniqueItems": false
+        }
+      }
+    },
+    "AsBuiltRevision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "record_id",
+        "record_digest",
+        "digest_profile",
+        "instance_scope",
+        "physical_enrollment_claim",
+        "actor_claim_ref",
+        "evidence_refs",
+        "claimed_event_time",
+        "grants_authority",
+        "physical_execution_authorized",
+        "life_identity_issued",
+        "history_committed",
+        "calibration_verified",
+        "record_type",
+        "revision_number",
+        "previous_revision",
+        "cause_kind",
+        "cause_assertion_id",
+        "design_source_root",
+        "visual_manifest_sha256",
+        "calibration_revision_claim",
+        "calibration_review_required",
+        "safety_review_required",
+        "component_slots"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "openrgd.evolution.v0.2-candidate"
+        },
+        "record_id": {
+          "$ref": "#/$defs/Ref"
+        },
+        "record_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "digest_profile": {
+          "const": "EVOL_V02_PYTHON_SORTED_JSON_SHA256"
+        },
+        "instance_scope": {
+          "$ref": "#/$defs/InstanceScope"
+        },
+        "physical_enrollment_claim": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "actor_claim_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "minItems": 0,
+          "maxItems": 64,
+          "uniqueItems": true
+        },
+        "claimed_event_time": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "token",
+                "clock_domain_ref"
+              ],
+              "properties": {
+                "token": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "clock_domain_ref": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/Ref"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "physical_execution_authorized": {
+          "const": false
+        },
+        "life_identity_issued": {
+          "const": false
+        },
+        "history_committed": {
+          "const": false
+        },
+        "calibration_verified": {
+          "const": false
+        },
+        "record_type": {
+          "const": "AsBuiltRevision"
+        },
+        "revision_number": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "previous_revision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RecordRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cause_kind": {
+          "enum": [
+            "GENESIS",
+            "PHYSICAL_REPORT",
+            "INVENTORY_CORRECTION"
+          ]
+        },
+        "cause_assertion_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "design_source_root": {
+          "$ref": "#/$defs/Digest"
+        },
+        "visual_manifest_sha256": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "calibration_revision_claim": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "calibration_review_required": {
+          "const": true
+        },
+        "safety_review_required": {
+          "const": true
+        },
+        "component_slots": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Slot"
+          },
+          "minItems": 0,
+          "maxItems": 256,
+          "uniqueItems": false
+        }
+      }
+    }
+  }
+}
