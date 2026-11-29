@@ -46,7 +46,8 @@ class FoundationConformance(unittest.TestCase):
             "integrity_profile_str": SOURCE.PROFILE,
             "rgd_standard_version_semver_str": "0.2.0",
             "kernel_ref_str": SC.KERNEL, "rgd_schema_ref_str": SC.MASTER}})
-        self.put(SC.KERNEL, {"module_loading_order_list": [SC.DESCRIPTION]})
+        self.put(SC.KERNEL, {"meta_group": {"id": "synthetic-evol"},
+                             "module_loading_order_list": [SC.DESCRIPTION]})
         self.put(SC.MASTER, {"description": "synthetic meta-schema"})
         self.put(SC.DESCRIPTION, self.description())
         self.put(SC.LIBRARY, {"component_catalog_map": {"drive-model": {}}})
