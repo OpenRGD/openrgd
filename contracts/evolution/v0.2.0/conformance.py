@@ -321,7 +321,7 @@ class LifecycleConformance(unittest.TestCase):
         old = installed()
         b = genesis([old])
         a = successor(b, [old], "correction-1", kind="INVENTORY_CORRECTION")
-        c = correction(b, a, [{"slot_id": "drive", "before": old, "after": old}], "CORRECTION")
+        c = correction(b, a, [{"slot_id": "drive", "before": cp(old), "after": cp(old)}], "CORRECTION")
         self.reject("NO_CORRECTION_DELTA", validate, c)
 
     def test_visual_only_and_order_only_no_delta(self):
