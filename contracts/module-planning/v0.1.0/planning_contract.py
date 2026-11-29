@@ -109,7 +109,8 @@ def validate_lock(raw):
         require(ds==sorted(set(ds)),"LOCK_DEPENDENCY_ORDER")
         graph[key(entry)]=ds
     require(all(k in graph for k in roots),"LOCK_ROOT_MISSING")
-    require(canonical_order(graph)==keys,"LOCK_RELEASE_ORDER")
+    # Check closure and cycles before reachability, then canonical order.
+    ordered=canonical_order(graph)
     # Do not allow unrelated injected releases.
     reached=set();stack=list(roots)
     while stack:
@@ -117,6 +118,7 @@ def validate_lock(raw):
         if k in reached:continue
         reached.add(k);stack.extend(graph[k])
     require(reached==set(keys),"LOCK_UNREACHABLE_RELEASE")
+    require(ordered==keys,"LOCK_RELEASE_ORDER")
     return r
 
 def lock_digest(raw):
