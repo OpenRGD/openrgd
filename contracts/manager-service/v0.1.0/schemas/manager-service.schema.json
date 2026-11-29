@@ -1,0 +1,1078 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:openrgd:manager-service:v0.1-candidate",
+  "title": "OpenRGD Manager read-only service ABI",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/Request"
+    },
+    {
+      "$ref": "#/$defs/Response"
+    }
+  ],
+  "$defs": {
+    "JobStatus": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "job_id",
+        "module_id",
+        "module_version",
+        "mode",
+        "plan_sha256",
+        "state",
+        "reason",
+        "event_sequence",
+        "receipt_sha256",
+        "auto_retry",
+        "grants_authority"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "openrgd.local-install-job.v0.1-candidate"
+        },
+        "job_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{32}(?![\\s\\S])"
+        },
+        "module_id": {
+          "$ref": "urn:openrgd:module-vocabulary:v0.1-candidate#/$defs/ModuleId"
+        },
+        "module_version": {
+          "$ref": "urn:openrgd:module-vocabulary:v0.1-candidate#/$defs/ReleaseVersion"
+        },
+        "mode": {
+          "enum": [
+            "source_only",
+            "build"
+          ]
+        },
+        "plan_sha256": {
+          "$ref": "urn:openrgd:module-publication:v0.1-candidate#/$defs/Digest"
+        },
+        "state": {
+          "enum": [
+            "QUEUED",
+            "RUNNING",
+            "SUCCEEDED",
+            "FAILED",
+            "INTERRUPTED",
+            "RECOVERY_REQUIRED",
+            "CANCELLED"
+          ]
+        },
+        "reason": {
+          "enum": [
+            "EXPLICIT_SUBMISSION",
+            "EXPLICIT_RUN",
+            "RECEIPT_VERIFIED",
+            "ENGINE_REJECTED_NO_FINAL",
+            "NO_COMMIT_EVIDENCE",
+            "AMBIGUOUS_LOCAL_STATE",
+            "EXPLICIT_CANCEL"
+          ]
+        },
+        "event_sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1280
+        },
+        "receipt_sha256": {
+          "anyOf": [
+            {
+              "$ref": "urn:openrgd:module-publication:v0.1-candidate#/$defs/Digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "auto_retry": {
+          "const": false
+        },
+        "grants_authority": {
+          "const": false
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "QUEUED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reason": {
+                "const": "EXPLICIT_SUBMISSION"
+              },
+              "receipt_sha256": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "RUNNING"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reason": {
+                "const": "EXPLICIT_RUN"
+              },
+              "receipt_sha256": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "SUCCEEDED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reason": {
+                "const": "RECEIPT_VERIFIED"
+              },
+              "receipt_sha256": {
+                "$ref": "urn:openrgd:module-publication:v0.1-candidate#/$defs/Digest"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "FAILED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reason": {
+                "const": "ENGINE_REJECTED_NO_FINAL"
+              },
+              "receipt_sha256": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "INTERRUPTED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reason": {
+                "const": "NO_COMMIT_EVIDENCE"
+              },
+              "receipt_sha256": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "RECOVERY_REQUIRED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reason": {
+                "const": "AMBIGUOUS_LOCAL_STATE"
+              },
+              "receipt_sha256": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "CANCELLED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reason": {
+                "const": "EXPLICIT_CANCEL"
+              },
+              "receipt_sha256": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "LifecycleStatus": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "module_id",
+        "module_version",
+        "compatibility",
+        "installation",
+        "integrity",
+        "activation",
+        "execution",
+        "health",
+        "binary_sha256",
+        "run_id",
+        "execution_scope",
+        "provider_binary_execution_verified",
+        "recovery_required",
+        "operational_status",
+        "auto_start",
+        "physical_operation_verified",
+        "actuation_enabled",
+        "grants_authority"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "openrgd.local-lifecycle-status.v0.1-candidate"
+        },
+        "module_id": {
+          "$ref": "urn:openrgd:module-vocabulary:v0.1-candidate#/$defs/ModuleId"
+        },
+        "module_version": {
+          "$ref": "urn:openrgd:module-vocabulary:v0.1-candidate#/$defs/ReleaseVersion"
+        },
+        "compatibility": {
+          "const": "unknown"
+        },
+        "installation": {
+          "enum": [
+            "absent",
+            "source_only",
+            "present",
+            "unknown"
+          ]
+        },
+        "integrity": {
+          "$ref": "urn:openrgd:module-vocabulary:v0.1-candidate#/$defs/IntegrityState"
+        },
+        "activation": {
+          "$ref": "urn:openrgd:module-vocabulary:v0.1-candidate#/$defs/ActivationState"
+        },
+        "execution": {
+          "$ref": "urn:openrgd:module-vocabulary:v0.1-candidate#/$defs/ExecutionState"
+        },
+        "health": {
+          "const": "unknown"
+        },
+        "binary_sha256": {
+          "anyOf": [
+            {
+              "$ref": "urn:openrgd:module-publication:v0.1-candidate#/$defs/Digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "execution_scope": {
+          "const": "TRUSTED_PASSIVE_ADAPTER_DIRECT_CHILD"
+        },
+        "provider_binary_execution_verified": {
+          "const": false
+        },
+        "recovery_required": {
+          "type": "boolean"
+        },
+        "operational_status": {
+          "const": "NOT_ESTABLISHED"
+        },
+        "auto_start": {
+          "const": false
+        },
+        "physical_operation_verified": {
+          "const": false
+        },
+        "actuation_enabled": {
+          "const": false
+        },
+        "grants_authority": {
+          "const": false
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "recovery_required": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "execution": {
+                "const": "unknown"
+              },
+              "run_id": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{32}(?![\\s\\S])"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "run_id": {
+                "type": "null"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "execution": {
+                "const": "unknown"
+              },
+              "recovery_required": {
+                "const": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "installation": {
+                "const": "present"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "integrity": {
+                "const": "verified_local"
+              },
+              "binary_sha256": {
+                "$ref": "urn:openrgd:module-publication:v0.1-candidate#/$defs/Digest"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "binary_sha256": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Descriptor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "abi_version",
+        "maturity",
+        "mode",
+        "methods",
+        "discovery_sources",
+        "preview_snapshot_sha256",
+        "max_frame_bytes",
+        "mutation_supported",
+        "auto_retry",
+        "grants_authority"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "openrgd.manager-service-description.v0.1-candidate"
+        },
+        "abi_version": {
+          "const": "0.1.0"
+        },
+        "maturity": {
+          "const": "candidate"
+        },
+        "mode": {
+          "const": "READ_ONLY"
+        },
+        "methods": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "manager.describe",
+              "discovery.list",
+              "discovery.status",
+              "jobs.list",
+              "jobs.get",
+              "lifecycle.status",
+              "planning.preview"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 7,
+          "uniqueItems": true
+        },
+        "discovery_sources": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "LEGACY_LOCAL",
+              "CATALOG_PREVIEW"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true
+        },
+        "preview_snapshot_sha256": {
+          "anyOf": [
+            {
+              "$ref": "urn:openrgd:module-publication:v0.1-candidate#/$defs/Digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_frame_bytes": {
+          "const": 65536
+        },
+        "mutation_supported": {
+          "const": false
+        },
+        "auto_retry": {
+          "const": false
+        },
+        "grants_authority": {
+          "const": false
+        }
+      }
+    },
+    "DiscoveryItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_kind",
+        "source_sha256",
+        "catalog_scope",
+        "entry"
+      ],
+      "properties": {
+        "source_kind": {
+          "enum": [
+            "LEGACY_LOCAL",
+            "CATALOG_PREVIEW"
+          ]
+        },
+        "source_sha256": {
+          "$ref": "urn:openrgd:module-publication:v0.1-candidate#/$defs/Digest"
+        },
+        "catalog_scope": {
+          "anyOf": [
+            {
+              "$ref": "urn:openrgd:module-planning:v0.1-candidate#/$defs/CatalogScope"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "entry": {
+          "$ref": "urn:openrgd:module-planning:v0.1-candidate#/$defs/DiscoveryEntry"
+        }
+      }
+    },
+    "JobPage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "jobs",
+        "next_after_job_id"
+      ],
+      "properties": {
+        "jobs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/JobStatus"
+          },
+          "minItems": 0,
+          "maxItems": 32,
+          "uniqueItems": true
+        },
+        "next_after_job_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "PreviewPlan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lock",
+        "lock_sha256"
+      ],
+      "properties": {
+        "lock": {
+          "$ref": "urn:openrgd:module-planning:v0.1-candidate#/$defs/DeploymentLock"
+        },
+        "lock_sha256": {
+          "$ref": "urn:openrgd:module-publication:v0.1-candidate#/$defs/Digest"
+        }
+      }
+    },
+    "Request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "abi_version",
+        "request_id",
+        "method",
+        "schema_version",
+        "params",
+        "grants_authority"
+      ],
+      "properties": {
+        "abi_version": {
+          "const": "0.1.0"
+        },
+        "request_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{32}(?![\\s\\S])"
+        },
+        "method": {
+          "enum": [
+            "manager.describe",
+            "discovery.list",
+            "discovery.status",
+            "jobs.list",
+            "jobs.get",
+            "lifecycle.status",
+            "planning.preview"
+          ]
+        },
+        "schema_version": {
+          "const": "openrgd.manager-service-request.v0.1-candidate"
+        },
+        "params": {
+          "type": "object"
+        },
+        "grants_authority": {
+          "const": false
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "manager.describe"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [],
+                "properties": {}
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "discovery.list"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "source_kind"
+                ],
+                "properties": {
+                  "source_kind": {
+                    "enum": [
+                      "LEGACY_LOCAL",
+                      "CATALOG_PREVIEW"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "discovery.status"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "source_kind",
+                  "module_id",
+                  "module_version"
+                ],
+                "properties": {
+                  "source_kind": {
+                    "enum": [
+                      "LEGACY_LOCAL",
+                      "CATALOG_PREVIEW"
+                    ]
+                  },
+                  "module_id": {
+                    "$ref": "urn:openrgd:module-vocabulary:v0.1-candidate#/$defs/ModuleId"
+                  },
+                  "module_version": {
+                    "$ref": "urn:openrgd:module-vocabulary:v0.1-candidate#/$defs/ReleaseVersion"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "jobs.list"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "after_job_id",
+                  "limit"
+                ],
+                "properties": {
+                  "after_job_id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{32}(?![\\s\\S])"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 32
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "jobs.get"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "job_id"
+                ],
+                "properties": {
+                  "job_id": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}(?![\\s\\S])"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "lifecycle.status"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "module_id",
+                  "module_version"
+                ],
+                "properties": {
+                  "module_id": {
+                    "$ref": "urn:openrgd:module-vocabulary:v0.1-candidate#/$defs/ModuleId"
+                  },
+                  "module_version": {
+                    "$ref": "urn:openrgd:module-vocabulary:v0.1-candidate#/$defs/ReleaseVersion"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "planning.preview"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "catalog_sha256",
+                  "request"
+                ],
+                "properties": {
+                  "catalog_sha256": {
+                    "$ref": "urn:openrgd:module-publication:v0.1-candidate#/$defs/Digest"
+                  },
+                  "request": {
+                    "$ref": "urn:openrgd:module-planning:v0.1-candidate#/$defs/PlanRequest"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "abi_version",
+        "request_id",
+        "method",
+        "schema_version",
+        "request_sha256",
+        "service_instance_id",
+        "status",
+        "result",
+        "error",
+        "grants_authority"
+      ],
+      "properties": {
+        "abi_version": {
+          "const": "0.1.0"
+        },
+        "request_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{32}(?![\\s\\S])"
+        },
+        "method": {
+          "enum": [
+            "manager.describe",
+            "discovery.list",
+            "discovery.status",
+            "jobs.list",
+            "jobs.get",
+            "lifecycle.status",
+            "planning.preview"
+          ]
+        },
+        "schema_version": {
+          "const": "openrgd.manager-service-response.v0.1-candidate"
+        },
+        "request_sha256": {
+          "$ref": "urn:openrgd:module-publication:v0.1-candidate#/$defs/Digest"
+        },
+        "service_instance_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{32}(?![\\s\\S])"
+        },
+        "status": {
+          "enum": [
+            "OK",
+            "ERROR"
+          ]
+        },
+        "result": {},
+        "error": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code"
+              ],
+              "properties": {
+                "code": {
+                  "enum": [
+                    "NOT_FOUND",
+                    "SOURCE_UNAVAILABLE",
+                    "BACKEND_UNAVAILABLE",
+                    "PLAN_REJECTED",
+                    "CATALOG_CHANGED",
+                    "RESPONSE_LIMIT",
+                    "INTERNAL_ERROR"
+                  ]
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "grants_authority": {
+          "const": false
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "OK"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "error": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "result": {
+                "type": "null"
+              },
+              "error": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "code"
+                ],
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "NOT_FOUND",
+                      "SOURCE_UNAVAILABLE",
+                      "BACKEND_UNAVAILABLE",
+                      "PLAN_REJECTED",
+                      "CATALOG_CHANGED",
+                      "RESPONSE_LIMIT",
+                      "INTERNAL_ERROR"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "manager.describe"
+              },
+              "status": {
+                "const": "OK"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "result": {
+                "$ref": "#/$defs/Descriptor"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "discovery.list"
+              },
+              "status": {
+                "const": "OK"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "result": {
+                "$ref": "urn:openrgd:module-planning:v0.1-candidate#/$defs/DiscoveryReport"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "discovery.status"
+              },
+              "status": {
+                "const": "OK"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "result": {
+                "$ref": "#/$defs/DiscoveryItem"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "jobs.list"
+              },
+              "status": {
+                "const": "OK"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "result": {
+                "$ref": "#/$defs/JobPage"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "jobs.get"
+              },
+              "status": {
+                "const": "OK"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "result": {
+                "$ref": "#/$defs/JobStatus"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "lifecycle.status"
+              },
+              "status": {
+                "const": "OK"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "result": {
+                "$ref": "#/$defs/LifecycleStatus"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "planning.preview"
+              },
+              "status": {
+                "const": "OK"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "result": {
+                "$ref": "#/$defs/PreviewPlan"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
