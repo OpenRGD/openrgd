@@ -19,7 +19,8 @@ REFERENCE_SOURCE = "afe1a831b950a4e6560f0285a0103fc4eaa343b7"
 MAX_ROWS = 50000
 EXTRA = {"serial", "rin", "did", "uuid", "identity", "registry", "lineage",
          "binding", "epoch", "fencing", "alias", "hash", "sha256", "digest",
-         "enrollment", "custody", "attestation", "fingerprint"}
+         "enrollment", "custody", "attestation", "fingerprint", "uid", "identification",
+         "identifier", "identifiers", "aliases", "credential", "signature", "serials"}
 
 
 def pointer(parts):
