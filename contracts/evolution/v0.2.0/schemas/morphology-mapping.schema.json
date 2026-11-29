@@ -1,0 +1,286 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:openrgd:contracts:evolution:morphology-mapping:v0.1-candidate",
+  "title": "Explicit cross-model correspondence claim; not physical equivalence",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "openrgd.evol-morphology-mapping.v0.1-candidate"
+    },
+    "mapping_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 192,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/@#+-]*(?![\\s\\S])"
+    },
+    "mapping_digest": {
+      "type": "string",
+      "minLength": 71,
+      "maxLength": 71,
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "digest_profile": {
+      "const": "EVOL_MORPHOLOGY_MAPPING_PYTHON_JSON_SHA256_V01"
+    },
+    "mode": {
+      "enum": [
+        "MODEL_COMPARISON",
+        "REPORTED_TRANSITION"
+      ]
+    },
+    "before": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "revision_ref": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "record_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 192,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/@#+-]*(?![\\s\\S])"
+            },
+            "record_digest": {
+              "type": "string",
+              "minLength": 71,
+              "maxLength": 71,
+              "pattern": "^sha256:[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "record_id",
+            "record_digest"
+          ]
+        },
+        "source_root": {
+          "type": "string",
+          "minLength": 71,
+          "maxLength": 71,
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "profile_sha256": {
+          "type": "string",
+          "minLength": 71,
+          "maxLength": 71,
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "graph_sha256": {
+          "type": "string",
+          "minLength": 71,
+          "maxLength": 71,
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "revision_ref",
+        "source_root",
+        "profile_sha256",
+        "graph_sha256"
+      ]
+    },
+    "after": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "revision_ref": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "record_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 192,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/@#+-]*(?![\\s\\S])"
+            },
+            "record_digest": {
+              "type": "string",
+              "minLength": 71,
+              "maxLength": 71,
+              "pattern": "^sha256:[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "record_id",
+            "record_digest"
+          ]
+        },
+        "source_root": {
+          "type": "string",
+          "minLength": 71,
+          "maxLength": 71,
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "profile_sha256": {
+          "type": "string",
+          "minLength": 71,
+          "maxLength": 71,
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "graph_sha256": {
+          "type": "string",
+          "minLength": 71,
+          "maxLength": 71,
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "revision_ref",
+        "source_root",
+        "profile_sha256",
+        "graph_sha256"
+      ]
+    },
+    "assertion_ref": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "record_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 192,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/@#+-]*(?![\\s\\S])"
+            },
+            "record_digest": {
+              "type": "string",
+              "minLength": 71,
+              "maxLength": 71,
+              "pattern": "^sha256:[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "record_id",
+            "record_digest"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "actor_claim_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 192,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/@#+-]*(?![\\s\\S])"
+    },
+    "groups": {
+      "type": "array",
+      "maxItems": 1024,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "group_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 192,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/@#+-]*(?![\\s\\S])"
+          },
+          "namespace": {
+            "enum": [
+              "LINK",
+              "JOINT",
+              "SENSOR",
+              "ACTUATOR",
+              "ACTUATION_COMPONENT_MODEL",
+              "ACTUATION_MAPPING",
+              "CONTROL_PROFILE",
+              "ACTUATOR_DRIVER",
+              "SENSOR_DRIVER",
+              "QOS_PROFILE",
+              "LINK_INERTIA",
+              "LINK_COLLISION",
+              "LINK_CONTACT",
+              "AS_BUILT_SLOT"
+            ]
+          },
+          "relation": {
+            "enum": [
+              "CORRESPONDENCE",
+              "REPLACEMENT",
+              "SPLIT",
+              "MERGE",
+              "INTRODUCED",
+              "RETIRED",
+              "UNRESOLVED"
+            ]
+          },
+          "before_nodes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            },
+            "maxItems": 64,
+            "uniqueItems": true
+          },
+          "after_nodes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            },
+            "maxItems": 64,
+            "uniqueItems": true
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "group_id",
+          "namespace",
+          "relation",
+          "before_nodes",
+          "after_nodes",
+          "rationale"
+        ]
+      }
+    },
+    "grants_authority": {
+      "const": false
+    },
+    "physical_equivalence_verified": {
+      "const": false
+    },
+    "identity_continuity_verified": {
+      "const": false
+    },
+    "calibration_preserved": {
+      "const": false
+    },
+    "history_committed": {
+      "const": false
+    },
+    "registry_accepted": {
+      "const": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "mapping_id",
+    "mapping_digest",
+    "digest_profile",
+    "mode",
+    "before",
+    "after",
+    "assertion_ref",
+    "actor_claim_ref",
+    "groups",
+    "grants_authority",
+    "physical_equivalence_verified",
+    "identity_continuity_verified",
+    "calibration_preserved",
+    "history_committed",
+    "registry_accepted"
+  ]
+}
