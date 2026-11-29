@@ -139,14 +139,15 @@ jobs:
           git -C .evol-ri-review diff --exit-code
           git -C .evol-cal-review diff --exit-code
       - name: Unchanged actual RI owner local regression
+        working-directory: .evol-ri-review
         env:
-          PYTHONPATH: ${{ github.workspace }}/.evol-ri-review/src
+          PYTHONPATH: ${{ github.workspace }}/.evol-ri-review/src:${{ github.workspace }}/.evol-ri-review
         run: |
           for suite in tests_session tests_intake tests_access tests_integrity tests_temporal tests_imu_compat; do
-            python -m unittest discover -s ".evol-ri-review/$suite" -v
-            python -O -m unittest discover -s ".evol-ri-review/$suite" -v
+            python -m unittest discover -s "$suite" -v
+            python -O -m unittest discover -s "$suite" -v
           done
-          git -C .evol-ri-review diff --exit-code
+          git diff --exit-code
       - name: D.3 actual Core-D payload and EVOL declaration consumer
         env:
           EVOL_ASSOCIATION_CHECKOUT: ${{ github.workspace }}/.evol-association-review
