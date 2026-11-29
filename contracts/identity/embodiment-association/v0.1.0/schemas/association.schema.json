@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:openrgd:identity:embodiment-association:v0.1-candidate",
+  "title": "Exact embodiment association claim, Core-C owner review only",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_type",
+    "life_identity_record",
+    "robot_life_binding_record",
+    "as_built_revision",
+    "source_root",
+    "physical_enrollment_claim",
+    "grants_authority",
+    "physical_enrollment_verified",
+    "as_built_accepted",
+    "binding_verified",
+    "continuity_verified",
+    "activation_authorized",
+    "history_committed",
+    "physical_execution_authorized"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "openrgd.identity-embodiment-association.v0.1-candidate"
+    },
+    "record_type": {
+      "const": "EmbodimentAssociationClaim"
+    },
+    "life_identity_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_id",
+        "raw_sha256"
+      ],
+      "properties": {
+        "record_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,255}(?![\\s\\S])"
+        },
+        "raw_sha256": {
+          "type": "string",
+          "minLength": 71,
+          "maxLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    "robot_life_binding_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_id",
+        "raw_sha256"
+      ],
+      "properties": {
+        "record_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,255}(?![\\s\\S])"
+        },
+        "raw_sha256": {
+          "type": "string",
+          "minLength": 71,
+          "maxLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    "as_built_revision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_id",
+        "record_digest",
+        "digest_profile"
+      ],
+      "properties": {
+        "record_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+        },
+        "record_digest": {
+          "type": "string",
+          "minLength": 71,
+          "maxLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "digest_profile": {
+          "const": "EVOL_V02_PYTHON_SORTED_JSON_SHA256"
+        }
+      }
+    },
+    "source_root": {
+      "type": "string",
+      "minLength": 71,
+      "maxLength": 71,
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "physical_enrollment_claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref",
+        "sha256"
+      ],
+      "properties": {
+        "ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+-]{0,191}(?![\\s\\S])"
+        },
+        "sha256": {
+          "type": "string",
+          "minLength": 71,
+          "maxLength": 71,
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    "grants_authority": {
+      "const": false
+    },
+    "physical_enrollment_verified": {
+      "const": false
+    },
+    "as_built_accepted": {
+      "const": false
+    },
+    "binding_verified": {
+      "const": false
+    },
+    "continuity_verified": {
+      "const": false
+    },
+    "activation_authorized": {
+      "const": false
+    },
+    "history_committed": {
+      "const": false
+    },
+    "physical_execution_authorized": {
+      "const": false
+    }
+  }
+}
