@@ -409,6 +409,14 @@ class StructuralDependencyGraph:
                                              assertion["record_digest"], record_ref(assertion)),
                                   "AS_BUILT_SLOT", op["slot_id"])
                 graph = b.projection()
+                graph["context"] = {
+                    "rule_profile": PROFILE,
+                    "source_root": revision["design_source_root"],
+                    "profile_sha256": result["profile_sha256"],
+                    "resolution_sha256": result["resolution_sha256"],
+                    "subject_revisions": result["subject_revisions"],
+                    "assertion_ref": result["assertion_ref"],
+                }
                 seeds = impact_seeds(assertion, revisions, graph)
                 candidates = reachability(graph, seeds)
             except (r.sc.ConformanceError, r.source.AssessmentError, OSError, ResolverError):
