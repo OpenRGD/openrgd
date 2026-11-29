@@ -62,6 +62,22 @@ def blob(raw):
     return hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
 
 
+def _check_core_packages(root):
+    # Core uses PEP 420 namespace packages (no __init__.py). On reuse
+    # __file__ may be None: verify the entire resolved namespace search
+    # path, not a guessed parent or a name-only module match.
+    for name, path in (("openrgd", "src/openrgd"), ("openrgd.core", "src/openrgd/core")):
+        module = sys.modules.get(name)
+        if module is None:
+            continue
+        expected = root / path
+        locations = {Path(x).resolve() for x in getattr(module, "__path__", ())}
+        require(locations == {expected}, "CORE_MODULE_COLLISION")
+        filename = getattr(module, "__file__", None)
+        if filename is not None:
+            require(Path(filename).resolve().parent == expected, "CORE_MODULE_COLLISION")
+
+
 def load_core(checkout):
     """Trusted reviewed checkout only; version check, not a Python sandbox.
 
@@ -81,16 +97,15 @@ def load_core(checkout):
             if name in sys.modules:
                 require(Path(sys.modules[name].__file__).resolve() == root / path,
                         "CORE_MODULE_COLLISION")
-        for name, path in (("openrgd", "src/openrgd"), ("openrgd.core", "src/openrgd/core")):
-            if name in sys.modules:
-                require(Path(sys.modules[name].__file__).resolve().parent == root / path,
-                        "CORE_MODULE_COLLISION")
-        sys.path.insert(0, str(root / "src"))
-        sys.path.insert(0, str((root / MODULE_PATHS["consistency"]).parent))
+        _check_core_packages(root)
+        for path in (root / "src", (root / MODULE_PATHS["consistency"]).parent):
+            if str(path) not in sys.path:
+                sys.path.insert(0, str(path))
         fc = importlib.import_module("consistency")
         for name, path in MODULE_PATHS.items():
             require(Path(sys.modules[name].__file__).resolve() == root / path,
                     "CORE_MODULE_COLLISION")
+        _check_core_packages(root)
         fc.source.check_core_pin()
         return fc
     except ResolverError:
