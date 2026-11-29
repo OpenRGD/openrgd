@@ -1,0 +1,93 @@
+name: EVOL-0.2C.2 Structural graph candidate conformance
+on:
+  pull_request:
+    branches: ['contracts/evol-02c1-foundation-resolver']
+    paths:
+      - 'contracts/evolution/v0.2.0/structural_graph*'
+      - 'contracts/evolution/v0.2.0/STRUCTURAL_GRAPH.md'
+      - '.github/workflows/evolution-structural-graph.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: evolution-structural-graph-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  structural-graph:
+    name: evol-v0.2c2-py${{ matrix.python }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Checkout exact independent Core-CAL-01C review
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/openrgd
+          ref: 06fd57f37b7dd810734873608e694e105258e0e0
+          path: .evol-core-review
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Verify exact pinned parent and Core review; additive-only scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          PARENT=f4c222336db445b0886db031dea3298c668ea7f8
+          if [ -n "$BASE_SHA" ]; then test "$BASE_SHA" = "$PARENT"; fi
+          git merge-base --is-ancestor "$PARENT" HEAD
+          test "$(git -C .evol-core-review rev-parse HEAD)" = "06fd57f37b7dd810734873608e694e105258e0e0"
+          git diff --check "$PARENT" HEAD
+          python - <<'PY'
+          import subprocess
+          parent = "f4c222336db445b0886db031dea3298c668ea7f8"
+          allowed = {
+              ".github/workflows/evolution-structural-graph.yml",
+              *("contracts/evolution/v0.2.0/" + p for p in (
+                  "foundation_resolver.py", "foundation_conformance.py", "FOUNDATION_RESOLVER.md")),
+          }
+          lines = subprocess.check_output(["git", "diff", "--name-status", parent, "HEAD"], text=True).splitlines()
+          actual = set()
+          for line in lines:
+              kind, path = line.split("\t", 1)
+              if kind != "A" or path not in allowed:
+                  raise SystemExit("Unexpected change outside additive graph candidate")
+              actual.add(path)
+          if actual != allowed:
+              raise SystemExit("Missing candidate file")
+          PY
+      - name: Install reviewed Core and test dependencies
+        run: python -m pip install -e .evol-core-review jsonschema==4.23.0
+      - name: Real Core structural graph and C.1 regression
+        env:
+          EVOL_CORE_CHECKOUT: ${{ github.workspace }}/.evol-core-review
+          PYTHONPATH: ${{ github.workspace }}/.evol-core-review/src
+        run: |
+          python contracts/evolution/v0.2.0/structural_graph_conformance.py
+          python -O contracts/evolution/v0.2.0/structural_graph_conformance.py
+          python contracts/evolution/v0.2.0/foundation_conformance.py
+          python -O contracts/evolution/v0.2.0/foundation_conformance.py
+      - name: Preserve unchanged EVOL lifecycle regressions
+        run: |
+          python contracts/evolution/v0.2.0/validate.py
+          python contracts/evolution/v0.2.0/conformance.py
+          python -O contracts/evolution/v0.2.0/conformance.py
+          python contracts/evolution/v0.1.0/validate.py
+          python contracts/evolution/v0.1.0/conformance.py
+          python -O contracts/evolution/v0.1.0/conformance.py
+      - name: Preserve actual pinned CORE-CAL-01A/B/C regressions
+        env:
+          PYTHONPATH: ${{ github.workspace }}/.evol-core-review/src
+        working-directory: .evol-core-review
+        run: |
+          python contracts/source-assessment/v0.1.0/conformance.py
+          python contracts/source-conformance/v0.1.0/conformance.py
+          python contracts/foundation-consistency/v0.1.0/conformance.py
+          git diff --exit-code
