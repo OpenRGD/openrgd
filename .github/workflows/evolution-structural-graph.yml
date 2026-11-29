@@ -51,7 +51,7 @@ jobs:
           allowed = {
               ".github/workflows/evolution-structural-graph.yml",
               *("contracts/evolution/v0.2.0/" + p for p in (
-                  "foundation_resolver.py", "foundation_conformance.py", "FOUNDATION_RESOLVER.md")),
+                  "structural_graph.py", "structural_graph_conformance.py", "STRUCTURAL_GRAPH.md")),
           }
           lines = subprocess.check_output(["git", "diff", "--name-status", parent, "HEAD"], text=True).splitlines()
           actual = set()
