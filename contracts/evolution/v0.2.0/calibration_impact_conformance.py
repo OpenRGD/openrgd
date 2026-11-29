@@ -10,11 +10,11 @@ from pathlib import Path
 import shutil
 import subprocess
 import unittest
+import tempfile
 from unittest.mock import patch
 
-import structural_graph_conformance as fixture
-from conformance import installed, mount, operation, report, seal, slot, successor, correction
-from calibration_impact import CalibrationImpactAssessment, ALL_FALSE, CAL_SCHEMAS, GAPS
+from conformance import genesis, installed, mount, operation, report, seal, slot, successor, correction
+from calibration_impact import CalibrationImpactAssessment, CALInventory, ALL_FALSE, CAL_SCHEMAS, GAPS
 from foundation_resolver import ResolverError
 from validate import ContractError, record_ref
 
@@ -25,13 +25,108 @@ ASSESSOR = CalibrationImpactAssessment(CORE, CAL)
 R = ASSESSOR.resolver
 SC, SOURCE = R.sc, R.source
 AUTO = object()
+BHL_PROFILE = (SC.ROOT / "fixtures/bhl-static-review-profile.json").read_bytes()
+BHL_ROOT = "sha256:c049dc3fb91c19e668ef0d35b9b40d9052caf1a458b1a108d58b1896189dd5f9"
+
+
+def policy(required, optional=(), excluded=()):
+    return SC.encoded({
+        "schema_version": "openrgd.source-conformance-profile.v0.1-candidate",
+        "profile_id": "org.example.evol-graph-review", "profile_version": "0.1.0",
+        "standard_version": "0.2.0", "rule_profile": SC.RULE_PROFILE,
+        "inventory_policy": "EXPLICIT_CLASSIFICATION_REQUIRED",
+        "components": [{"path": p, "applicability": a, "rationale": "Synthetic graph fixture"}
+                       for paths, a in ((required, "REQUIRED"), (optional, "OPTIONAL"),
+                                        (excluded, "NOT_APPLICABLE")) for p in paths],
+    })
+
+
+def link(name):
+    return {"link_id_str": name, "inertial_properties": {"mass_kg_float": 1},
+            "collision_geometry": {"primitive_type_enum": "BOX"},
+            "contact_points_list": [{"label_str": "fixture"}]}
+
+
+def joint(parent, child):
+    return {"type_enum": "REVOLUTE", "connectivity": {
+        "parent_link_ref_str": parent, "child_link_ref_str": child}}
+
+
+class IndependentAssembliesFixture:
+    def __init__(self, test):
+        self.tmp = tempfile.TemporaryDirectory()
+        test.addCleanup(self.tmp.cleanup)
+        self.bundle = Path(self.tmp.name) / "robot"
+        self.spec = self.bundle / "spec"
+        self.spec.mkdir(parents=True)
+        self.required = [SC.MANIFEST, SC.KERNEL, SC.MASTER, SC.DESCRIPTION,
+                         SC.LIBRARY, SC.TOPOLOGY, SC.HAL]
+        self.optional = [SC.CALIBRATION, SC.RUNTIME, SC.FIDELITY]
+        self.policy = policy(self.required, self.optional)
+        self.put(SC.MANIFEST, {"meta_group": {
+            "integrity_hash_str": "sha256:" + "0" * 64,
+            "integrity_profile_str": SOURCE.PROFILE, "rgd_standard_version_semver_str": "0.2.0",
+            "kernel_ref_str": SC.KERNEL, "rgd_schema_ref_str": SC.MASTER}})
+        self.put(SC.KERNEL, {"meta_group": {"id": "synthetic-independent-assemblies"},
+                             "module_loading_order_list": [SC.DESCRIPTION, SC.LIBRARY, SC.TOPOLOGY, SC.HAL]})
+        self.put(SC.MASTER, {"description": "fixture only"})
+        self.put(SC.DESCRIPTION, {
+            "kinematic_chain_list": [link(n) for n in ("base-a", "tip-a", "base-b", "tip-b")],
+            "joint_topology_map": {i: joint("base-" + i, "tip-" + i) for i in ("a", "b")},
+            "sensors_mounting_map": {"camera-" + i: {"parent_frame_ref_str": "tip-" + i}
+                                     for i in ("a", "b")},
+            "actuators_topology_map": {"motor-" + i: {"drives_joint_ref_str": i,
+                                       "component_model_ref_str": "shared-model"} for i in ("a", "b")},
+        })
+        self.put(SC.LIBRARY, {"component_catalog_map": {"shared-model": {}}})
+        self.put(SC.TOPOLOGY, {"control_profiles_map": {"common-profile": {}},
+                 "joint_actuator_mapping_map": {"mapping-" + i: {"target_joint_ref_str": i,
+                     "component_model_ref_str": "shared-model", "use_profile_ref_str": "common-profile"}
+                     for i in ("a", "b")}})
+        self.put(SC.HAL, {"qos_profiles_map": {"common-qos": {}},
+                 "actuator_drivers_map": {"driver-" + i: {"logical_actuator_ref_str": "motor-" + i,
+                      "qos_profile_ref_str": "common-qos"} for i in ("a", "b")},
+                 "sensor_drivers_map": {"camera-driver-" + i: {"logical_sensor_ref_str": "camera-" + i,
+                      "qos_profile_ref_str": "common-qos"} for i in ("a", "b")}})
+        self.reseal()
+
+    def put(self, path, data):
+        p = self.spec / path
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(SC.encoded(data))
+
+    def get(self, path):
+        return json.loads((self.spec / path).read_bytes())
+
+    def reseal(self):
+        r = SOURCE.canonical.update_manifest_integrity(self.spec)
+        if not r.matches:
+            raise RuntimeError("fixture root reseal failed")
+        self.root = r.computed
+
+    def part(self, side="a", instance=None, **kw):
+        options = {"joints": (side,), "mount": {
+            "parent_frame_ref": "base-" + side, "xyz_m": [0, 0, 0], "rpy_rad": [0, 0, 0],
+            "convention": "PARENT_FROM_COMPONENT_XYZ_FIXED_AXIS_RPY"}}
+        options.update(kw)
+        return installed("slot-" + side, "shared-model", instance or "unit-" + side, **options)
+
+    def revision(self, slots=None, root=None):
+        r = genesis([self.part("a"), self.part("b")] if slots is None else slots)
+        r["design_source_root"] = root or self.root
+        return seal(r)
+
+    def transition(self):
+        b = self.revision()
+        n = self.part("a", "replacement-a")
+        a = successor(b, [n, self.part("b")])
+        e = report(b, [operation("REPLACE_COMPONENT", b["component_slots"][0], n)], a)
+        return b, e, a
 
 
 class ImpactConformance(unittest.TestCase):
     def setUp(self):
-        self.f = fixture.GraphConformance()
-        self.f.setUp()
-        self.addCleanup(self.f.doCleanups)
+        self.f = IndependentAssembliesFixture(self)
         self.spec, self.bundle = self.f.spec, self.f.bundle
         desc = self.f.get(SC.DESCRIPTION)
         desc["meta_group"] = {"model_id_str": "synthetic-independent-assemblies"}
@@ -326,7 +421,7 @@ class ImpactConformance(unittest.TestCase):
         with (bad / next(iter(CAL_SCHEMAS))).open("ab") as f:
             f.write(b"\n")
         with self.assertRaisesRegex(ResolverError, "CAL_SCHEMA_PIN_MISMATCH"):
-            CalibrationImpactAssessment(CORE, bad)
+            CALInventory(bad, SOURCE)
 
     def test_deterministic_assessment_and_unchanged_source(self):
         b, e, a = self.transition()
@@ -342,9 +437,9 @@ class ImpactConformance(unittest.TestCase):
     def test_actual_historical_reference_keeps_legacy_findings(self):
         b = self.f.revision([installed("slot-a", "tmotor_ak80_9_v2",
                             joints=("knee_joint_right",), sensors=("torso_imu",),
-                            links=("torso_base_link",))], root=fixture.BHL_ROOT)
+                            links=("torso_base_link",))], root=BHL_ROOT)
         e = report(b, [operation("REPAIR_COMPONENT", b["component_slots"][0], b["component_slots"][0])])
-        r = self.assess(b, e, bundle=CORE, policy=fixture.BHL_PROFILE, selected=("slot-a",))
+        r = self.assess(b, e, bundle=CORE, policy=BHL_PROFILE, selected=("slot-a",))
         self.assertEqual(r["cal_inventory"]["status"], "SOURCE_BOUND_PASSIVE_REPORT_CLAIM")
         self.assertEqual(r["graph_review"]["graph_status"], "REVIEW_REQUIRED")
         core = r["graph_review"]["resolution"]["core_review"]
