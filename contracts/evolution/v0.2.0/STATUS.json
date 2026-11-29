@@ -1,0 +1,34 @@
+{
+  "package": "openrgd-evolution-contracts",
+  "version": "0.2.0",
+  "abi": "OPENRGD_EVOLUTION_LIFECYCLE_ABI_V0.2_CANDIDATE",
+  "maturity": "candidate",
+  "normative": false,
+  "accepted": false,
+  "stable_release_allowed": false,
+  "runtime_implemented": false,
+  "hardware_access_enabled": false,
+  "mutation_authority_implemented": false,
+  "registry_authority_implemented": false,
+  "life_identity_issuer_implemented": false,
+  "history_writer_implemented": false,
+  "physical_calibration_verified": false,
+  "source_base": "afe1a831b950a4e6560f0285a0103fc4eaa343b7",
+  "evol_v01_base": "d37f5f4eb3073d14a1253886f2180fe19b45d0fb",
+  "architecture_base": "12d79b16809e1af090c8ba4e54bfac61a945099d",
+  "scope": [
+    "HardwareMutationEvent",
+    "InventoryCorrectionEvent",
+    "AsBuiltRevision"
+  ],
+  "digest_profile": "EVOL_V02_PYTHON_SORTED_JSON_SHA256",
+  "limitations": [
+    "same-source-root transition subset",
+    "single terminal report per case; subsequent work in linked new case",
+    "test-only registry model",
+    "no authenticated evidence or enrollment",
+    "no Foundation or calibration dependency resolution",
+    "no cross-language digest interoperability",
+    "no canonical History or operational authority"
+  ]
+}
