@@ -334,8 +334,11 @@ class EvidenceReview:
         total=0
         for p in artifacts:
             require(type(p) is ArtifactPacket and type(p.key) is tuple and len(p.key)==2 and
-                    all(type(x) is str for x in p.key) and p.kind in KINDS, "EVIDENCE_PACKET_INVALID")
+                    all(type(x) is str for x in p.key) and type(p.kind) is str and p.kind in KINDS,
+                    "EVIDENCE_PACKET_INVALID")
             require(p.key in declared and p.key not in packets,"EVIDENCE_PACKET_UNDECLARED_OR_DUPLICATE")
+            require(p.access is None or (p.kind=="RI_REFERENCE" and
+                    type(p.access) is self.access.AccessResult), "EVIDENCE_PACKET_INVALID")
             packets[p.key]=p
             # Count bytes before any parsing. Do not read files or fetch pointers.
             data=(p.raw, getattr(p.access,"reference_json",None),getattr(p.access,"payload_bytes",None))
@@ -359,7 +362,8 @@ class EvidenceReview:
             p=packets.get(key)
             av=reports.get(key,[])
             row={"artifact":ref_of(key),"declaration_links":links,"kind":None if p is None else p.kind,
-                 "digest_interpretation":"UNRESOLVED" if p is None else "EXACT_SUPPLIED_ARTIFACT_BYTES",
+                 "digest_interpretation":"UNRESOLVED" if p is None else "EXACT_BYTES_PROFILE_DECLARED",
+                 "artifact_raw_digest_matched":False,
                  "availability_reports":av,"availability_state":"UNKNOWN",
                  "conflicting_availability_claims":len({x["reported_state"] for x in av})>1,
                  "physical_subject_binding_verified":False,"causal_support_verified":False,
@@ -371,6 +375,7 @@ class EvidenceReview:
             else:
                 detail,value=(self.inspect_reference(p) if p.kind=="RI_REFERENCE" else self.inspect_raw(p))
                 row.update(detail)
+                row["artifact_raw_digest_matched"]=detail["status"]!="NOT_SUPPLIED_OR_NOT_ADMITTED"
                 if value is not None:
                     values[key]=value
                 if p.kind=="RI_REFERENCE" and value is not None:
