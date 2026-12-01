@@ -283,9 +283,20 @@ jobs:
           git diff --exit-code
       - name: Independent actual PERIPH provider projection tests (offline)
         working-directory: .evol-periph-review
+        env:
+          MATRIX_PYTHON: ${{ matrix.python }}
         run: |
-          python -B -m unittest discover -s authorization_candidate/tests -p test_provider_identity.py -v
-          python -O -B -m unittest discover -s authorization_candidate/tests -p test_provider_identity.py -v
+          python -m venv "$RUNNER_TEMP/periph-owner-venv"
+          P="$RUNNER_TEMP/periph-owner-venv/bin/python"
+          case "$MATRIX_PYTHON" in
+            3.10) LOCK=requirements-host.py310-linux-x86_64.lock.txt ;;
+            3.12) LOCK=requirements-host.lock.txt ;;
+            *) exit 2 ;;
+          esac
+          "$P" -m pip install --require-hashes --only-binary=:all: --no-deps -r "$LOCK"
+          "$P" -m pip check
+          "$P" -B -m unittest discover -s authorization_candidate/tests -p test_provider_identity.py -v
+          "$P" -O -B -m unittest discover -s authorization_candidate/tests -p test_provider_identity.py -v
           git diff --exit-code
       - name: Independent actual COG session fencing tests (synthetic authority)
         working-directory: .evol-cog-fence-review
