@@ -58,7 +58,24 @@ jobs:
           if rows!={"A\t"+p for p in expected}:
               raise SystemExit("UNEXPECTED_C2B_DELTA")
           PY
-      - run: python -m pip install jsonschema==4.23.0
+      - name: Install exact PERIPH source-lab dependency lock
+        env:
+          MATRIX_PYTHON: ${{ matrix.python }}
+        run: |
+          case "$MATRIX_PYTHON" in
+            3.10)
+              lock=.upstream/periph/requirements-host.py310-linux-x86_64.lock.txt
+              expected=b1647a07730085b744fc2fc127ce1e7a68a54d0f
+              ;;
+            3.12)
+              lock=.upstream/periph/requirements-host.lock.txt
+              expected=e9ae4582542aa07327691ab5c4352589377c0c5b
+              ;;
+            *) exit 2 ;;
+          esac
+          test "$(git hash-object "$lock")" = "$expected"
+          python -m pip install --require-hashes --only-binary=:all: --no-deps -r "$lock"
+          python -m pip check
       - name: Original provider projection and actual Core-C plus new linkage fixtures
         env:
           PYTHONPATH: ${{ github.workspace }}/.upstream/periph
