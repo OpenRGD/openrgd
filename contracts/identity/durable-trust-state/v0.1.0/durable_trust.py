@@ -219,6 +219,16 @@ def _directory(path):
         os.close(fd)
         raise
 
+def _read_state_file(dirfd, *, sync=False):
+    fd = os.open(STATE, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=dirfd)
+    with os.fdopen(fd, "rb") as stream:
+        _file_identity(stream.fileno())
+        raw = stream.read(MAX_STATE_BYTES + 1)
+        require(0 < len(raw) <= MAX_STATE_BYTES, "STATE_SIZE")
+        if sync:
+            os.fsync(stream.fileno())
+    return raw
+
 def _atomic(dirfd, raw):
     # Fixed private staging name: never adopt it as state. On open it may
     # be removed only after the independent retained pin has matched.
@@ -279,6 +289,7 @@ class DurableTrustStore:
             fcntl.flock(lockfd, fcntl.LOCK_EX | fcntl.LOCK_NB)
             os.fsync(lockfd)
             _atomic(dirfd, raw)
+            require(_read_state_file(dirfd) == raw, "INITIALIZATION_STATE_MISMATCH")
             parent = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
             try:
                 os.fsync(parent)
@@ -319,6 +330,13 @@ class DurableTrustStore:
             # Never promote a staged file. After the committed state matches
             # the independent pin, safely remove ONLY the private staging file.
             instance._discard_stage()
+            # A previously uncertain rename may be visible after a process
+            # exit but not yet synchronized. Only after exact independent pin
+            # and signature verification, synchronize the retained bytes and
+            # their directory entry; never silently accept a changed floor.
+            require(instance._read(sync=True) == raw, "REOPEN_STATE_CHANGED")
+            os.fsync(instance._dir)
+            require(instance._read() == raw, "REOPEN_STATE_CHANGED")
             instance._raw, instance._cp_raw, instance._row = raw, cp_raw, row
             instance._healthy = True
             return instance
@@ -342,14 +360,9 @@ class DurableTrustStore:
         finally:
             os.close(fd)
 
-    def _read(self):
+    def _read(self, *, sync=False):
         self._check_path()
-        fd = os.open(STATE, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=self._dir)
-        with os.fdopen(fd, "rb") as stream:
-            _file_identity(stream.fileno())
-            raw = stream.read(MAX_STATE_BYTES + 1)
-        require(0 < len(raw) <= MAX_STATE_BYTES, "STATE_SIZE")
-        return raw
+        return _read_state_file(self._dir, sync=sync)
 
     def _discard_stage(self):
         try:
@@ -403,6 +416,12 @@ class DurableTrustStore:
         return _snapshot(self._raw, self._cp_raw, self._row, reviewed=True)
 
     def close(self):
+        # A foreign thread cannot release the exclusive lock during an
+        # operation. A forked child may only close its inherited descriptors;
+        # it cannot use the handle (the parent retains its own references).
+        owner = getattr(self, "_owner", None)
+        if owner is not None and os.getpid() == owner[0]:
+            self._check_owner()
         self._healthy = False
         for name in ("_lock", "_dir"):
             fd = getattr(self, name, None)

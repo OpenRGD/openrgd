@@ -282,6 +282,34 @@ class Tests(unittest.TestCase):
             t=threading.Thread(target=use);t.start();t.join(5)
             self.assertEqual(codes,["WRONG_STORE_OWNER"])
             self.assertEqual(store.inspect()["state_sha256"],pin)
+    def test_foreign_thread_cannot_close_and_release_owner_lock(self):
+        pin=self.init();codes=[]
+        with self.f.open(self.path,pin) as store:
+            def use():
+                try:store.close()
+                except TrustReviewError as exc:codes.append(str(exc))
+            t=threading.Thread(target=use);t.start();t.join(5)
+            self.assertEqual(codes,["WRONG_STORE_OWNER"])
+            self.assertEqual(store.inspect()["state_sha256"],pin)
+            self.denied(lambda:self.f.open(self.path,pin),"STORE_BUSY")
+    def test_reopen_syncs_verified_file_and_directory_before_reporting(self):
+        pin=self.init();cp=self.f.successor("REVOKED")
+        self.assertEqual(self.child_exit(pin,cp,"after_replace"),42)
+        new=digest(self.f.state_bytes(cp));synced=[]
+        original=d.os.fsync
+        def observed(fd):
+            synced.append("directory" if stat.S_ISDIR(os.fstat(fd).st_mode) else "file")
+            return original(fd)
+        with patch.object(d.os,"fsync",side_effect=observed):
+            with self.f.open(self.path,new) as store:
+                self.assertEqual(store.inspect()["checkpoint_state"],"REVOKED")
+        self.assertEqual(synced,["file","directory"])
+    def test_reopen_sync_failure_returns_no_handle(self):
+        pin=self.init()
+        with patch.object(d.os,"fsync",side_effect=OSError):
+            self.denied(lambda:self.f.open(self.path,pin),"STORE_UNAVAILABLE")
+        with self.f.open(self.path,pin) as store:
+            self.assertEqual(store.inspect()["state_sha256"],pin)
     def test_second_independent_process_refused_lock(self):
         pin=self.init()
         with self.f.open(self.path,pin) as store:
