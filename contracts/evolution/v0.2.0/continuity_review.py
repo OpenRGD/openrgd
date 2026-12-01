@@ -191,7 +191,7 @@ class ContinuityReview:
                     body_claims.setdefault(rev["record_id"],set()).add(info["association_raw_sha256"])
             prepared.append((s,resolved,declared,packets,mode,case))
 
-        return {"prepared": prepared, "held": held, "partial": partial,
+        return {"prepared": prepared, "held": held, "partial": partial, "terminals": terminals,
                 "first_revision": record_ref(steps[0].before), "head": head,
                 "without_successor": without_successor, "uncertain_reports": uncertain_reports,
                 "availability_states": availability_states, "body_claims": body_claims,
@@ -212,7 +212,7 @@ class ContinuityReview:
                         held.add(p.key[1]);changed=True
 
     def _review_prepared(self, state):
-        prepared, held = state["prepared"], state["held"]
+        prepared, held, terminals = state["prepared"], state["held"], state["terminals"]
         self._expand_holds(prepared, held)
         partial, head = state["partial"], state["head"]
         without_successor, uncertain_reports = state["without_successor"], state["uncertain_reports"]
