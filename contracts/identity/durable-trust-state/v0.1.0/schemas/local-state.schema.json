@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openrgd.org/contracts/identity/durable-trust-state/v0.1.0/local-state.schema.json",
+  "title": "Local durable trust floor (candidate; not a wire record or authority)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "lane",
+    "checkpoint_sha256",
+    "checkpoint_b64",
+    "identity_verified",
+    "current_authority_verified",
+    "grants_authority",
+    "actuation_enabled"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "openrgd_durable_trust_state_v0.1-candidate"
+    },
+    "lane": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "store_id",
+        "anchor_sha256",
+        "hierarchy_sha256",
+        "receipt_sha256",
+        "claim_sha256"
+      ],
+      "properties": {
+        "store_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "not": {
+            "pattern": "[^A-Za-z0-9_.:-]"
+          }
+        },
+        "anchor_sha256": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+        },
+        "hierarchy_sha256": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+        },
+        "receipt_sha256": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+        },
+        "claim_sha256": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+        }
+      }
+    },
+    "checkpoint_sha256": {
+      "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+    },
+    "checkpoint_b64": {
+      "type": "string",
+      "minLength": 4,
+      "maxLength": 43692,
+      "pattern": "^[A-Za-z0-9+/]+={0,2}$"
+    },
+    "identity_verified": {
+      "const": false
+    },
+    "current_authority_verified": {
+      "const": false
+    },
+    "grants_authority": {
+      "const": false
+    },
+    "actuation_enabled": {
+      "const": false
+    }
+  }
+}

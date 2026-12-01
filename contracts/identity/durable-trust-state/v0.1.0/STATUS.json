@@ -1,0 +1,12 @@
+{
+  "maturity": "candidate",
+  "normative": false,
+  "accepted": false,
+  "runtime_implemented": false,
+  "stable_release_allowed": false,
+  "identity_verified": false,
+  "current_authority_verified": false,
+  "grants_authority": false,
+  "actuation_enabled": false,
+  "profile": "linux_private_single_lane_durable_checkpoint_review_only"
+}
