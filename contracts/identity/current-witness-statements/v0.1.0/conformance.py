@@ -1,9 +1,10 @@
 """Real DSSE signatures, actual D.1/D.2 lane checks; no responder service."""
 import base64
-from copy import deepcopy
+from copy import copy, deepcopy
 from dataclasses import replace
 import importlib.util
 import json
+import pickle
 import threading
 import unittest
 from unittest.mock import patch
@@ -286,6 +287,46 @@ class Tests(unittest.TestCase):
         i["witness_statement_raw"]=f.proof(x,"WITNESS",witness_revision=9999)[0]
         value=x.review(**i);self.assertEqual(value["status"],"STATEMENTS_CONSISTENT_ONLY")
         self.inert(value)
+    def test_exchange_copy_and_serialization_refused(self):
+        x=self.f.exchange()
+        for op in (copy,deepcopy):
+            self.denied(lambda:op(x),"EXCHANGE_NOT_COPYABLE")
+        self.denied(lambda:pickle.dumps(x),"EXCHANGE_NOT_SERIALIZABLE")
+        self.inert(x.review(**self.f.inputs(x)))
+
+    def test_duplicate_or_extra_envelope_signatures_refused(self):
+        f=self.f;x=f.exchange();i=f.inputs(x)
+        e=json.loads(i["authority_statement_raw"])
+        e["signatures"].append(deepcopy(e["signatures"][0]))
+        i["authority_statement_raw"]=canonical(e)
+        self.denied(lambda:x.review(**i),"STATEMENT_SIGNER")
+
+    def test_duplicate_fields_and_noncanonical_base64_refused(self):
+        f=self.f;x=f.exchange();i=f.inputs(x)
+        i["authority_statement_raw"]=i["authority_statement_raw"].replace(b'"payloadType":',b'"payloadType":"duplicate","payloadType":',1)
+        self.denied(lambda:x.review(**i),"INVALID_RECORD_BYTES")
+        x=f.exchange();i=f.inputs(x);e=json.loads(i["witness_statement_raw"])
+        e["payload"]+="\n";i["witness_statement_raw"]=canonical(e)
+        self.denied(lambda:x.review(**i),"DSSE_BASE64")
+
+    def test_status_signed_by_correct_key_but_wrong_lane(self):
+        f=self.f;x=f.exchange();i=f.inputs(x)
+        cp=f.f.successor(claim_ref={"record_id":"fixture:foreign","sha256":"sha256:"+"b"*64})
+        i["authority_statement_raw"]=f.proof(x,"AUTHORITY",cp)[0]
+        i["authority_checkpoint_raw"]=cp
+        self.denied(lambda:x.review(**i),"CHECKPOINT_LANE")
+
+    def test_fresh_matching_signed_assertions_do_not_prove_external_currentness(self):
+        f=self.f
+        # A newer signed denial exists but neither fixture response supplies
+        # it. Consistency is only about the exact observations presented.
+        denial=f.f.successor("REVOKED")
+        self.assertNotEqual(digest(denial),digest(f.f.first))
+        result=f.review()
+        self.assertEqual(result["status"],"STATEMENTS_CONSISTENT_ONLY")
+        self.assertFalse(result["terminal_status_evidence_seen"])
+        self.inert(result)
+
     def test_result_minimizes_diagnostics(self):
         value=self.f.review()
         encoded=canonical(value)

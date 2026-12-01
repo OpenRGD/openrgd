@@ -165,6 +165,18 @@ class ReviewExchange:
              "CHALLENGE_COLLISION")
         self._sample()
 
+    # Ordinary accidental copying must not duplicate a live challenge or
+    # reset its one-shot attempt. This does not isolate a malicious trusted
+    # Python process or prove RNG/process rollback safety.
+    def __copy__(self):
+        raise TrustReviewError("EXCHANGE_NOT_COPYABLE")
+
+    def __deepcopy__(self, memo):
+        raise TrustReviewError("EXCHANGE_NOT_COPYABLE")
+
+    def __reduce_ex__(self, protocol):
+        raise TrustReviewError("EXCHANGE_NOT_SERIALIZABLE")
+
     def _owner_check(self):
         need((os.getpid(),threading.get_ident())==self._owner,"WRONG_EXCHANGE_OWNER")
 
