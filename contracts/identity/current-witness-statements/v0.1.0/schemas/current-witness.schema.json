@@ -1,0 +1,406 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openrgd.org/contracts/identity/current-witness-statements/v0.1.0/current-witness.schema.json",
+  "title": "Restricted current and witness statement candidate",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/LocalStatementPolicy"
+    },
+    {
+      "$ref": "#/$defs/StateChallenge"
+    },
+    {
+      "$ref": "#/$defs/CurrentStateStatement"
+    },
+    {
+      "$ref": "#/$defs/WitnessStatement"
+    }
+  ],
+  "$defs": {
+    "CheckpointRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sha256",
+        "sequence"
+      ],
+      "properties": {
+        "sha256": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "RoleContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lane_ref",
+        "endpoint_ref",
+        "audience_ref",
+        "requester_ref",
+        "session_ref",
+        "response_key"
+      ],
+      "properties": {
+        "lane_ref": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+        },
+        "endpoint_ref": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+        },
+        "audience_ref": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+        },
+        "requester_ref": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+        },
+        "session_ref": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+        },
+        "response_key": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Key"
+        }
+      }
+    },
+    "LocalStatementPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "purpose",
+        "grants_authority",
+        "actuation_enabled",
+        "record_type",
+        "lane",
+        "authority",
+        "witness"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "openrgd_current_witness_v0.1-candidate"
+        },
+        "purpose": {
+          "const": "IDENTITY_STATE_REVIEW"
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "actuation_enabled": {
+          "const": false
+        },
+        "record_type": {
+          "const": "LocalStatementPolicy"
+        },
+        "lane": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "anchor_sha256",
+            "hierarchy_sha256",
+            "receipt_sha256",
+            "claim_sha256"
+          ],
+          "properties": {
+            "anchor_sha256": {
+              "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+            },
+            "hierarchy_sha256": {
+              "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+            },
+            "receipt_sha256": {
+              "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+            },
+            "claim_sha256": {
+              "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+            }
+          }
+        },
+        "authority": {
+          "$ref": "#/$defs/RoleContext"
+        },
+        "witness": {
+          "$ref": "#/$defs/RoleContext"
+        }
+      }
+    },
+    "StateChallenge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "purpose",
+        "grants_authority",
+        "actuation_enabled",
+        "record_type",
+        "role",
+        "lane_ref",
+        "endpoint_ref",
+        "audience_ref",
+        "requester_ref",
+        "session_ref",
+        "nonce"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "openrgd_current_witness_v0.1-candidate"
+        },
+        "purpose": {
+          "const": "IDENTITY_STATE_REVIEW"
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "actuation_enabled": {
+          "const": false
+        },
+        "record_type": {
+          "const": "StateChallenge"
+        },
+        "role": {
+          "enum": [
+            "AUTHORITY",
+            "WITNESS"
+          ]
+        },
+        "lane_ref": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+        },
+        "endpoint_ref": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+        },
+        "audience_ref": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+        },
+        "requester_ref": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+        },
+        "session_ref": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+        },
+        "nonce": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "CurrentStateStatement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "purpose",
+        "grants_authority",
+        "actuation_enabled",
+        "request_sha256",
+        "observed_at_s",
+        "issued_at_s",
+        "expires_at_s",
+        "result",
+        "checkpoint",
+        "record_type"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "openrgd_current_witness_v0.1-candidate"
+        },
+        "purpose": {
+          "const": "IDENTITY_STATE_REVIEW"
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "actuation_enabled": {
+          "const": false
+        },
+        "request_sha256": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+        },
+        "observed_at_s": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/UInt"
+        },
+        "issued_at_s": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/UInt"
+        },
+        "expires_at_s": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/UInt"
+        },
+        "result": {
+          "enum": [
+            "OBSERVED",
+            "UNKNOWN"
+          ]
+        },
+        "checkpoint": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CheckpointRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "record_type": {
+          "const": "CurrentStateStatement"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "result": {
+                "const": "OBSERVED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "checkpoint": {
+                "$ref": "#/$defs/CheckpointRef"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "checkpoint": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "WitnessStatement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "purpose",
+        "grants_authority",
+        "actuation_enabled",
+        "request_sha256",
+        "observed_at_s",
+        "issued_at_s",
+        "expires_at_s",
+        "result",
+        "checkpoint",
+        "record_type",
+        "witness_revision"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "openrgd_current_witness_v0.1-candidate"
+        },
+        "purpose": {
+          "const": "IDENTITY_STATE_REVIEW"
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "actuation_enabled": {
+          "const": false
+        },
+        "request_sha256": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+        },
+        "observed_at_s": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/UInt"
+        },
+        "issued_at_s": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/UInt"
+        },
+        "expires_at_s": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/UInt"
+        },
+        "result": {
+          "enum": [
+            "OBSERVED",
+            "UNKNOWN"
+          ]
+        },
+        "checkpoint": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CheckpointRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "record_type": {
+          "const": "WitnessStatement"
+        },
+        "witness_revision": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "result": {
+                "const": "OBSERVED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "checkpoint": {
+                "$ref": "#/$defs/CheckpointRef"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "checkpoint": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "result": {
+                "const": "OBSERVED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "witness_revision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "witness_revision": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

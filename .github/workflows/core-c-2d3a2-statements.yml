@@ -1,0 +1,110 @@
+name: CORE-C.2D.3A.2 signed current and witness statements
+on:
+  pull_request:
+    paths:
+      - 'contracts/identity/current-witness-statements/v0.1.0/**'
+      - '.github/workflows/core-c-2d3a2-statements.yml'
+permissions:
+  contents: read
+jobs:
+  trust-review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/openrgd
+          ref: 55a034ceb1cdaab8bed6848fcdde85c9436bc9e0
+          path: .upstream/core-b
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-periph
+          ref: a17c841a21755aa3c72fc8a4d3137937b52137c8
+          path: .upstream/periph
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Exact source and additive scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+          test "$BASE_SHA" = "b2deb6e20cc48d2b92957843395772069b71addb"
+          git merge-base --is-ancestor "$BASE_SHA" HEAD
+          test "$(git -C .upstream/core-b rev-parse HEAD)" = 55a034ceb1cdaab8bed6848fcdde85c9436bc9e0
+          test "$(git -C .upstream/periph rev-parse HEAD)" = a17c841a21755aa3c72fc8a4d3137937b52137c8
+          test "$(git hash-object contracts/identity/v0.1.0/schemas/identity.schema.json)" = 0a6820a809c053cf4fa46c850826636cdf671107
+          test "$(git hash-object contracts/identity/v0.1.0/validate.py)" = a2392c4bb7de5cf34f967cebbbf0b3f4e92872b4
+          test "$(git hash-object contracts/identity/principal-binding/v0.1.0/principal_binding.py)" = f61e68a7bb5a3be3e1f85b376088f919d8c3b04f
+          test "$(git hash-object contracts/identity/principal-binding/v0.1.0/schemas/principal-binding.schema.json)" = 54ce1b73e87ccd234a57206ad826b5bc0ea05801
+          test "$(git hash-object contracts/identity/principal-binding/v0.1.0/conformance.py)" = 505af5eccb1feecca51ae0755e15d88a3511edd7
+          test "$(git hash-object .upstream/periph/authorization_candidate/provider_identity.py)" = 14246e84dd40e1fc6e32f6cdfe1ece29e0bd3127
+          test "$(git hash-object .upstream/periph/authorization_candidate/tests/test_provider_identity.py)" = 2e285570d0686854296904b664513d820e9bcda1
+          test "$(git hash-object contracts/identity/provider-trust/v0.1.0/trust_review.py)" = 6763649d5799cda6c4e2e37c3b692be78be1b712
+          test "$(git hash-object contracts/identity/provider-trust/v0.1.0/schemas/provider-trust.schema.json)" = b2490114addf679495ee71b9db8745c9c8f51959
+          test "$(git hash-object contracts/identity/provider-trust/v0.1.0/conformance.py)" = 4317d0165d9b99212f6d6e4763f0cc72609a9cbc
+          test "$(git hash-object contracts/identity/trust-hierarchy/v0.1.0/hierarchy_review.py)" = a5ede66c49f5d3a652a738ba5fe1f0638c18e1b2
+          test "$(git hash-object contracts/identity/trust-hierarchy/v0.1.0/schemas/trust-hierarchy.schema.json)" = 9bcb77cd658f46b7cd361388d3709010d45d5b38
+          test "$(git hash-object contracts/identity/trust-hierarchy/v0.1.0/conformance.py)" = 110f45058653a199d931f026090719edc99a9c5c
+          test "$(git hash-object contracts/identity/durable-trust-state/v0.1.0/durable_trust.py)" = e752aca84199cf2f9dfeb2f6ca39269d3246cc6e
+          test "$(git hash-object contracts/identity/durable-trust-state/v0.1.0/schemas/local-state.schema.json)" = 7a88ab41a6b7234ddd021b1f30ed8c898a9d0a1b
+          test "$(git hash-object contracts/identity/durable-trust-state/v0.1.0/conformance.py)" = 9b8082961c8ffa1ca19fa71306780fcbcc21a462
+          test "$(git hash-object docs/reconciliation/authority-witness/CORE_C_2D3A1.md)" = c8fe12d33c11f98ded25fb13b6dc1c4bb4b3755d
+          git diff --check "$BASE_SHA" HEAD
+          python - <<'PY'
+          import subprocess
+          expected={".github/workflows/core-c-2d3a2-statements.yml"}
+          expected.update("contracts/identity/current-witness-statements/v0.1.0/"+name for name in ("README.md","STATUS.json","schemas/current-witness.schema.json","current_witness.py","conformance.py"))
+          rows=set(subprocess.check_output(["git","diff","--name-status","b2deb6e20cc48d2b92957843395772069b71addb","HEAD"],text=True).splitlines())
+          if rows!={"A\t"+p for p in expected}:
+              raise SystemExit("UNEXPECTED_C2D3A2_DELTA")
+          PY
+      - name: Exact owner dependency lock and existing DSSE library
+        env:
+          MATRIX_PYTHON: ${{ matrix.python }}
+        run: |
+          case "$MATRIX_PYTHON" in
+            3.10) lock=.upstream/periph/requirements-host.py310-linux-x86_64.lock.txt; expected=b1647a07730085b744fc2fc127ce1e7a68a54d0f ;;
+            3.12) lock=.upstream/periph/requirements-host.lock.txt; expected=e9ae4582542aa07327691ab5c4352589377c0c5b ;;
+            *) exit 2 ;;
+          esac
+          test "$(git hash-object "$lock")" = "$expected"
+          python -m pip install --require-hashes --only-binary=:all: --no-deps -r "$lock"
+          python -m pip install 'securesystemslib[crypto]==1.6.0'
+          python -m pip check
+      - name: Real signed challenge statements, comparison and retained regressions
+        env:
+          PYTHONPATH: ${{ github.workspace }}/.upstream/periph
+          CORE_B_SCHEMA: ${{ github.workspace }}/.upstream/core-b/contracts/kernel/v0.1.0/schemas/kernel-goal-effect.schema.json
+        run: |
+          python contracts/identity/current-witness-statements/v0.1.0/conformance.py
+          python -O contracts/identity/current-witness-statements/v0.1.0/conformance.py
+          python tests_identity/current_state/characterization.py
+          python -O tests_identity/current_state/characterization.py
+          python contracts/identity/durable-trust-state/v0.1.0/conformance.py
+          python -O contracts/identity/durable-trust-state/v0.1.0/conformance.py
+          python contracts/identity/trust-hierarchy/v0.1.0/conformance.py
+          python -O contracts/identity/trust-hierarchy/v0.1.0/conformance.py
+          python contracts/identity/provider-trust/v0.1.0/conformance.py
+          python -O contracts/identity/provider-trust/v0.1.0/conformance.py
+          python contracts/identity/principal-binding/v0.1.0/conformance.py
+          python -O contracts/identity/principal-binding/v0.1.0/conformance.py
+          python -m unittest discover -s .upstream/periph/authorization_candidate/tests -p test_provider_identity.py -v
+          python -O -m unittest discover -s .upstream/periph/authorization_candidate/tests -p test_provider_identity.py -v
+          python contracts/identity/v0.1.0/validate.py
+          python contracts/identity/v0.1.0/conformance.py
+          python -O contracts/identity/v0.1.0/conformance.py
+          python contracts/identity/v0.1.0/parser_conformance.py
+          python -O contracts/identity/v0.1.0/parser_conformance.py
