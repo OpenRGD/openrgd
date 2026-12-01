@@ -101,6 +101,10 @@ class ContinuityReview:
         # terminal related-case reference within the supplied slice must
         # point backward, never to a future report.
         for s in steps:
+            require(type(s.before) is dict and type(s.assertion) is dict and
+                    (s.after is None or type(s.after) is dict) and
+                    (s.related_prior is None or type(s.related_prior) is dict),
+                    "SERIES_RECORD_INPUT")
             require(s.case_assertions is None or
                     type(s.case_assertions) is list and 0 < len(s.case_assertions) <= MAX_RECORDS,
                     "SERIES_CASE_LIMIT")
@@ -118,7 +122,7 @@ class ContinuityReview:
         require(not partial or allow_partial,"SERIES_GENESIS_REQUIRED")
         revisions={head["record_id"]}
         prior={}
-        unresolved=0
+        without_successor=uncertain_reports=0
         for s in steps:
             require(record_ref(s.before)==head,"SERIES_DISCONNECTED_BEFORE")
             chain=[s.assertion] if s.case_assertions is None else s.case_assertions
@@ -145,7 +149,9 @@ class ContinuityReview:
                 revisions.add(rid)
                 head=record_ref(s.after)
             else:
-                unresolved+=1
+                without_successor+=1
+            if s.assertion.get("outcome") in ("PARTIAL","FAILED","UNKNOWN"):
+                uncertain_reports+=1
             prior[s.assertion["record_id"]]=s.assertion
 
             # Preflight uses the original D.4 packet admission. No local
@@ -240,8 +246,9 @@ class ContinuityReview:
             "partial_slice":partial,
             "first_declared_revision":record_ref(steps[0].before),
             "last_declared_revision":deepcopy(head),
-            "reports_without_successor":unresolved,
-            "unresolved_physical_attempts_retained":unresolved>0,
+            "reports_without_successor":without_successor,
+            "uncertain_reports":uncertain_reports,
+            "unresolved_physical_attempts_retained":uncertain_reports>0,
             "case_count":len(steps),
             "cases":reviews,
             "availability_conflicts":[{"artifact":ref_of(k),"reported_states":sorted(states)}
