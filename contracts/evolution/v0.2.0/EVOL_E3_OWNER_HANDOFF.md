@@ -10,4 +10,4 @@
 | COG / Memory | ML-001 L2 canonical, L3/L4 derived; preserve actual Core-D MemoryAnnotation, DERIVED vs SYNTHETIC_REVIEW, same subject/supersession. Later interpretation does not rewrite previous knowledge; exact attachment is not Life attribution. No automatic cognitive context, authority or live replay. |
 | RI / CAL / Core-C / PERIPH | Actual historical evidence/identity/application vs present access and authority remain distinct. Conservative local holds, no erasure/access verification; CAL 01D.3B.1 signed review noted but no qualified time/accepted applicability. No repin, new AsBuilt, provider or grant. |
 
-Return ACCEPT/CHANGE/HOLD, exact owner contract pins and actual verifier evidence. GO offline candidate view, HOLD canonical queries and operational use. No owner changes or new normative API requested. 
+Return ACCEPT/CHANGE/HOLD, exact owner contract pins and actual verifier evidence. GO offline candidate view, HOLD canonical queries and operational use. No owner changes or new normative API requested.
