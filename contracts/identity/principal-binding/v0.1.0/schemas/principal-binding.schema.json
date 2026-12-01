@@ -1,0 +1,251 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openrgd.org/contracts/identity/principal-binding/v0.1.0/principal-binding.schema.json",
+  "title": "OpenRGD principal binding claim (candidate)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_type",
+    "record_id",
+    "binding_issuer_ref",
+    "proof_refs",
+    "principal",
+    "authentication_context",
+    "target",
+    "state",
+    "grants_authority",
+    "identity_verified",
+    "actuation_enabled"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "openrgd_principal_binding_v0.1-candidate"
+    },
+    "record_type": {
+      "const": "PrincipalBindingClaim"
+    },
+    "record_id": {
+      "$ref": "#/$defs/Ref"
+    },
+    "binding_issuer_ref": {
+      "$ref": "#/$defs/Ref"
+    },
+    "proof_refs": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/Ref"
+      }
+    },
+    "principal": {
+      "$ref": "#/$defs/Principal"
+    },
+    "authentication_context": {
+      "$ref": "#/$defs/AuthContext"
+    },
+    "target": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/HumanAppointment"
+        },
+        {
+          "$ref": "#/$defs/WorkloadService"
+        },
+        {
+          "$ref": "#/$defs/AgentRuntime"
+        }
+      ]
+    },
+    "state": {
+      "enum": [
+        "DECLARED",
+        "REVOKED"
+      ]
+    },
+    "grants_authority": {
+      "const": false
+    },
+    "identity_verified": {
+      "const": false
+    },
+    "actuation_enabled": {
+      "const": false
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "principal": {
+            "properties": {
+              "kind": {
+                "const": "HUMAN"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "target": {
+            "$ref": "#/$defs/HumanAppointment"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "target": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/WorkloadService"
+              },
+              {
+                "$ref": "#/$defs/AgentRuntime"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "Ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+\\-]{0,255}$",
+      "not": {
+        "pattern": "[^A-Za-z0-9_.:/#@+\\-]"
+      }
+    },
+    "Opaque": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^[!-~]+$",
+      "not": {
+        "pattern": "[^!-~]"
+      }
+    },
+    "Digest": {
+      "type": "string",
+      "minLength": 71,
+      "maxLength": 71,
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "ExactRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_id",
+        "sha256"
+      ],
+      "properties": {
+        "record_id": {
+          "$ref": "#/$defs/Ref"
+        },
+        "sha256": {
+          "$ref": "#/$defs/Digest"
+        }
+      }
+    },
+    "Principal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "issuer",
+        "subject"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "HUMAN",
+            "WORKLOAD"
+          ]
+        },
+        "issuer": {
+          "$ref": "#/$defs/Opaque"
+        },
+        "subject": {
+          "$ref": "#/$defs/Opaque"
+        }
+      }
+    },
+    "AuthContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_ref",
+        "client_ref",
+        "audience_ref"
+      ],
+      "properties": {
+        "profile_ref": {
+          "$ref": "#/$defs/Ref"
+        },
+        "client_ref": {
+          "$ref": "#/$defs/Opaque"
+        },
+        "audience_ref": {
+          "$ref": "#/$defs/Opaque"
+        }
+      }
+    },
+    "HumanAppointment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "appointment"
+      ],
+      "properties": {
+        "kind": {
+          "const": "HUMAN_APPOINTMENT"
+        },
+        "appointment": {
+          "$ref": "#/$defs/ExactRef"
+        }
+      }
+    },
+    "WorkloadService": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "service"
+      ],
+      "properties": {
+        "kind": {
+          "const": "WORKLOAD_SERVICE"
+        },
+        "service": {
+          "$ref": "#/$defs/ExactRef"
+        }
+      }
+    },
+    "AgentRuntime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "agent",
+        "runtime"
+      ],
+      "properties": {
+        "kind": {
+          "const": "AGENT_RUNTIME"
+        },
+        "agent": {
+          "$ref": "#/$defs/ExactRef"
+        },
+        "runtime": {
+          "$ref": "#/$defs/ExactRef"
+        }
+      }
+    }
+  }
+}
