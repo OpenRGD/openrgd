@@ -316,6 +316,13 @@ class CalTemporalReconciliation:
         self.continuity._expand_holds(state["prepared"], held)
         # No return of metadata if its exact reference is held by any supplied
         # later report. This cannot recall input metadata already parsed.
+        combined = {k: set(v) for k, v in state["availability_states"].items()}
+        for a, row in summaries:
+            if row is not None and a.request_key[1] not in held and a.result_key[1] not in held:
+                for evidence in row["evidence"]:
+                    if evidence["digest_interpretation"] == "raw_bytes_sha256_review":
+                        key = evidence["artifact"]["ref"], evidence["artifact"]["sha256"]
+                        combined.setdefault(key, set()).update(evidence["owner_reported_states"])
         rows = []
         for a, row in summaries:
             if row is None or a.request_key[1] in held or a.result_key[1] in held:
@@ -328,7 +335,9 @@ class CalTemporalReconciliation:
                 raw_domain = evidence["digest_interpretation"] == "raw_bytes_sha256_review"
                 states = state["availability_states"].get(key, set()) if raw_domain else set()
                 evidence["evol_reported_states"] = sorted(states)
-                evidence["combined_report_conflict"] = len(states | set(evidence["owner_reported_states"])) > 1
+                combined_states = combined.get(key, set()) if raw_domain else set()
+                evidence["combined_reported_states"] = sorted(combined_states)
+                evidence["combined_report_conflict"] = len(combined_states) > 1
                 evidence["local_inspection_held"] = raw_domain and key[1] in held
                 evidence["current_availability"] = "UNKNOWN"
             rows.append(row)
@@ -340,6 +349,9 @@ class CalTemporalReconciliation:
                                  "cal_owner_merge": CAL_OWNER_MERGE, "core_ri": CORE_RI_PIN},
             "hold_policy": "SUPPLIED_RAW_DOMAIN_MISSING_WITHHELD_REDACTED_ERASED",
             "calibration_reviews": rows,
+            "combined_availability_conflicts": [
+                {"artifact": ref_of(k), "reported_states": sorted(v)}
+                for k, v in sorted(combined.items()) if len(v) > 1],
             "temporal_reviews": [temporal_projection(c) for c in continuity["cases"]],
             "continuity_review": continuity,
             "owner_gaps": list(GATES),
