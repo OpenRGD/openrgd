@@ -235,6 +235,12 @@ class Tests(unittest.TestCase):
         self.assertEqual(r["local_review_sha256"],reverse["local_review_sha256"])
         self.assertEqual({x["result"]["sha256"] for x in r["calibration_reviews"]},
                          {a.result_key[1],b.result_key[1]})
+        for row in r["calibration_reviews"]:
+            evidence,=row["evidence"]
+            self.assertTrue(evidence["combined_report_conflict"])
+            self.assertEqual(evidence["combined_reported_states"],["AVAILABLE","MISSING"])
+            self.assertTrue(evidence["local_inspection_held"])
+        self.assertEqual(len(r["combined_availability_conflicts"]),1)
 
     def test_owner_missing_hold_applies_to_evol_alias_before_bytes_checked(self):
         a=attachment();s=step(a)
@@ -402,7 +408,9 @@ class Tests(unittest.TestCase):
         after=successor(before,slots,"later-event","later-revision")
         after["evidence_refs"]=[ref_of(a.result_key)];seal(after)
         e=report(before,[operation("REPLACE_COMPONENT",old,new)],after,rid="later-event",case="later-case")
-        e["evidence_refs"]=[ref_of(a.result_key)];seal(e)
+        e["evidence_refs"]=[ref_of(a.result_key)]
+        e["operations"][0]["evidence_refs"]=[ref_of(a.result_key)]
+        seal(e)
         later=CaseInput(before,e,after,availability=(f.availability(a.result_key,"WITHHELD"),))
         with patch.object(ENGINE.cal,"inspect",side_effect=AssertionError("held metadata inspected")):
             r=self.review([s,later],attachments=(a,))
