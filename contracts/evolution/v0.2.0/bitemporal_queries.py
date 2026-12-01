@@ -11,10 +11,10 @@ from dataclasses import dataclass, field
 import json
 import re
 
-from evidence_review import sha, ref_of, PRIVACY_STATES
+from evidence_review import sha, ref_of
 from foundation_resolver import require, ResolverError
 from identity_continuity import local_commitment
-from timeline_projection import EvolutionTimelineProjection, FLAGS as E1_FLAGS, ref_key
+from timeline_projection import EvolutionTimelineProjection, FLAGS as E1_FLAGS
 
 BASELINE = "8eb2b8b2fff47d76b6b6d5800b3baaf96b3d8bc4"
 CORE_D = "7b15fda5c825f9359ce0045377ec38364de19efb"
@@ -40,7 +40,6 @@ GATES = (
     "DECLARATION_LINKAGE_NOT_KNOWLEDGE_ORDER",
     "CAL_01D3B1_SIGNED_REVIEW_NOT_APPLICABILITY_OR_QUALIFIED_TIME",
 )
-HOLD_STATES = PRIVACY_STATES | {"MISSING"}
 
 
 def exact_ref(value):
@@ -149,7 +148,7 @@ class BitemporalKnowledgeQueries:
             ri_checkout,cal_checkout,cal_owner_checkout,core_ri_checkout)
         self.owner = self.timeline.reconciliation.continuity.evidence.history.owner
 
-    def _annotations(self, packets, subject, view, lanes):
+    def _annotations(self, packets, subject, view, lanes, reserved_ids):
         require(type(packets) in (tuple,list) and len(packets)<=MAX_ANNOTATIONS,
                 "ANNOTATION_PACKET_LIMIT")
         held_digests,held_labels=hold_scope(lanes)
@@ -165,7 +164,8 @@ class BitemporalKnowledgeQueries:
             require(type(p.raw) is bytes and 0<len(p.raw)<=MAX_BYTES,"ANNOTATION_BYTE_LIMIT")
             total+=len(p.raw)
             require(total<=MAX_BATCH,"ANNOTATION_BATCH_LIMIT")
-            require(p.key[0] not in by_id,"ANNOTATION_RECORD_ID_REUSED")
+            require(p.key[0] not in by_id and p.key[0] not in reserved_ids,
+                    "ANNOTATION_RECORD_ID_REUSED")
             by_id[p.key[0]]=p
         # The supplied availability states are not actual policy. Treat their
         # holds conservatively; do not parse already held annotation bytes.
@@ -285,6 +285,7 @@ class BitemporalKnowledgeQueries:
             "query_status":"BLOCKED_OWNER_CHRONOLOGY_AND_ACCESS",
             "canonical_result":None,"local_subject_review":None,"knowledge_review":None,
             "timeline_projection_sha256":None,"subject_membership_verified":False,
+            "subject_in_validated_local_slice":None,
             "commit_time":None,"actual_knowledge_time":None,"canonical_history_watermark":None,
             "chronon_id":None,"owner_gaps":list(GATES),
             **{k:False for k in FLAGS},
@@ -294,7 +295,17 @@ class BitemporalKnowledgeQueries:
             # is not the newest authorized derived annotation.
             timeline=self.timeline.project(steps,attachments=attachments,allow_partial=allow_partial)
             view=subject_projection(timeline["lanes"],subject_kind,subject_ref)
-            knowledge=self._annotations(annotations,subject_ref,view,timeline["lanes"])
+            # Existing Core-D record IDs are shared across its record families.
+            # E.1 already admitted these temporal and availability metadata bytes.
+            reserved_ids=set()
+            for step in steps:
+                for raw,kind in ((step.historical_time_raw,"HistoricalTimeAssertion"),
+                                 (step.import_anchor_raw,"ImportAnchorEvidence")):
+                    if raw is not None:
+                        reserved_ids.add(self.owner.temporal_record(raw,kind)["record_id"])
+                for raw in step.availability:
+                    reserved_ids.add(self.owner.temporal_record(raw,"EvidenceAvailability")["record_id"])
+            knowledge=self._annotations(annotations,subject_ref,view,timeline["lanes"],reserved_ids)
             result.update(query_status="SUPPLIED_SUBJECT_REVIEW_AVAILABLE_NOT_CANONICAL_CURRENT",
                           local_subject_review=view,knowledge_review=knowledge,
                           timeline_projection_sha256=timeline["local_projection_sha256"],
