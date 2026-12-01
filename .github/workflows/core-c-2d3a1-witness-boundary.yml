@@ -2,7 +2,7 @@ name: CORE-C.2D.3A.1 witness threat and boundary characterization
 on:
   pull_request:
     paths:
-      - 'docs/reconciliation/identity/current-state/**'
+      - 'docs/reconciliation/authority-witness/**'
       - 'tests_identity/current_state/**'
       - '.github/workflows/core-c-2d3a1-witness-boundary.yml'
 permissions:
@@ -66,7 +66,7 @@ jobs:
           python - <<'PY'
           import subprocess
           expected={".github/workflows/core-c-2d3a1-witness-boundary.yml"}
-          expected.update(("docs/reconciliation/identity/current-state/CORE_C_2D3A1.md","docs/reconciliation/identity/current-state/STATUS.json","tests_identity/current_state/characterization.py"))
+          expected.update(("docs/reconciliation/authority-witness/CORE_C_2D3A1.md","docs/reconciliation/authority-witness/STATUS.json","tests_identity/current_state/characterization.py"))
           rows=set(subprocess.check_output(["git","diff","--name-status","8605c834b79420a8ef20b8370d65c041d83f8d23","HEAD"],text=True).splitlines())
           if rows!={"A\t"+p for p in expected}:
               raise SystemExit("UNEXPECTED_C2D3A1_DELTA")
