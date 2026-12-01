@@ -106,7 +106,8 @@ class ContinuityReview:
                     (s.related_prior is None or type(s.related_prior) is dict),
                     "SERIES_RECORD_INPUT")
             require(s.case_assertions is None or
-                    type(s.case_assertions) is list and 0 < len(s.case_assertions) <= MAX_RECORDS,
+                    (type(s.case_assertions) is list and 0 < len(s.case_assertions) <= MAX_RECORDS and
+                     all(type(r) is dict for r in s.case_assertions)),
                     "SERIES_CASE_LIMIT")
             for r in (s.before,s.assertion,s.after,s.related_prior):
                 record(r)
