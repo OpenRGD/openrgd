@@ -1,7 +1,7 @@
 name: EVOL-0.2E.2 Historical embodiment reconstruction candidate conformance
 on:
   pull_request:
-    branches: ['contracts/evol-02e1-evolution-historical-embodiment']
+    branches: ['contracts/evol-02e1-evolution-timeline-projection']
     paths:
       - 'contracts/evolution/v0.2.0/historical_embodiment*'
       - 'contracts/evolution/v0.2.0/HISTORICAL_EMBODIMENT_RECONSTRUCTION.md'
