@@ -321,13 +321,12 @@ class EvidenceReview:
                 require(p.cal_link is None, "UNEXPECTED_CAL_PROFILE_LINK")
                 row["cal_profile_link_status"]="NO_SEALED_PROFILE_CLAIM"
 
-    def assess(self, before, assertion, *, after=None, case_assertions=None,
-               related_prior=None, before_packet=None, after_packet=None,
-               historical_time_raw=None, import_anchor_raw=None, artifacts=(), availability=()):
-        history=self.history.assess(before,assertion,after=after,case_assertions=case_assertions,
-                                    related_prior=related_prior,before_packet=before_packet,
-                                    after_packet=after_packet,historical_time_raw=historical_time_raw,
-                                    import_anchor_raw=import_anchor_raw)
+    def prepare_inputs(self, before, assertion, after, case_assertions, artifacts, availability):
+        """Validate declared packet metadata and reports; no evidence bytes inspected.
+
+        Caller must first validate exact lifecycle. D.5 uses this same preflight
+        before applying a conservative hold across a supplied case batch.
+        """
         declared=declared_links(before,assertion,after,case_assertions)
         require(type(artifacts) in (list,tuple) and len(artifacts)<=MAX_ARTIFACTS,"EVIDENCE_PACKET_LIMIT")
         packets={}
@@ -357,6 +356,17 @@ class EvidenceReview:
                     require(type(link) is tuple and len(link)==2 and all(type(x) is str for x in link)
                             and link in packets and packets[link].kind==kind,"EVIDENCE_LINK_TARGET_MISMATCH")
         reports=self.review_availability(availability,declared)
+        return declared, packets, reports, total
+
+    def assess(self, before, assertion, *, after=None, case_assertions=None,
+               related_prior=None, before_packet=None, after_packet=None,
+               historical_time_raw=None, import_anchor_raw=None, artifacts=(), availability=()):
+        history=self.history.assess(before,assertion,after=after,case_assertions=case_assertions,
+                                    related_prior=related_prior,before_packet=before_packet,
+                                    after_packet=after_packet,historical_time_raw=historical_time_raw,
+                                    import_anchor_raw=import_anchor_raw)
+        declared,packets,reports,_=self.prepare_inputs(
+            before,assertion,after,case_assertions,artifacts,availability)
         rows,values,obs_ids={}, {}, {}
         for key, links in sorted(declared.items()):
             p=packets.get(key)
