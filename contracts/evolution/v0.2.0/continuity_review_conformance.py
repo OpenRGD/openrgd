@@ -237,7 +237,11 @@ class Tests(unittest.TestCase):
         with patch.object(ENGINE.evidence,"inspect_raw",side_effect=AssertionError("held bytes inspected")):
             r=self.review([one,two])
         self.assertEqual(r["cases"][0]["batch_review_held_artifacts"],[ref_of(p.key)])
-        self.assertEqual(r["cases"][1]["batch_review_held_artifacts"],[ref_of(alias.key)])
+        # The second before revision retains the original declaration, so both aliases must be held.
+        self.assertEqual(r["cases"][1]["batch_review_held_artifacts"],
+                         [ref_of(k) for k in sorted((p.key,alias.key))])
+        self.assertTrue(all(not row["artifact_raw_digest_matched"] for case in r["cases"]
+                            for row in case["review"]["evidence_rows"]))
         self.assertFalse(r["global_retention_enforced"])
         self.assertNotIn("fixture confidential",json.dumps(r))
 
