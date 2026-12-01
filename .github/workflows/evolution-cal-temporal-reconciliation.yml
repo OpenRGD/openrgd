@@ -182,6 +182,44 @@ jobs:
       - name: Build actual CAL synthetic RI exchange example
         working-directory: .evol-cal-review
         run: cargo build --locked --features ri-candidate --example contract_exchange
+      - name: Build exact CAL default passive binary (no install)
+        working-directory: .evol-cal-review
+        run: cargo build --locked --bin rgd-calibration
+      - name: Actual CAL 01D.1 original owner conformance
+        working-directory: .evol-cal-applicability-review
+        env:
+          EVOL_CORE_CHECKOUT: ${{ github.workspace }}/.evol-core-review
+          EVOL_CAL_CHECKOUT: ${{ github.workspace }}/.evol-cal-review
+          EVOL_CAL_BINARY: ${{ github.workspace }}/.evol-cal-review/target/debug/rgd-calibration
+          CAL_01D_EVOL: ${{ github.workspace }}/.evol-d5-baseline
+          CAL_01D_HISTORY: ${{ github.workspace }}/.evol-temporal-review
+        run: |
+          python -m pip install jsonschema==4.23.0
+          python -B -m unittest discover -s tests -p test_cal_applicability_review.py -v
+          python -O -B -m unittest discover -s tests -p test_cal_applicability_review.py -v
+          git diff --exit-code
+      - name: D.5A isolated actual CAL producer and temporal consumer exchange
+        env:
+          EVOL_CORE_CHECKOUT: ${{ github.workspace }}/.evol-core-review
+          EVOL_ASSOCIATION_CHECKOUT: ${{ github.workspace }}/.evol-association-review
+          EVOL_TEMPORAL_CHECKOUT: ${{ github.workspace }}/.evol-temporal-review
+          EVOL_RI_CHECKOUT: ${{ github.workspace }}/.evol-ri-review
+          EVOL_CAL_CHECKOUT: ${{ github.workspace }}/.evol-cal-review
+          EVOL_CAL_EXCHANGE_BINARY: ${{ github.workspace }}/.evol-cal-review/target/debug/examples/contract_exchange
+          EVOL_CAL_BINARY: ${{ github.workspace }}/.evol-cal-review/target/debug/rgd-calibration
+          EVOL_CAL_OWNER_CHECKOUT: ${{ github.workspace }}/.evol-cal-applicability-review
+          EVOL_CORE_RI_CHECKOUT: ${{ github.workspace }}/.evol-core-ri-review
+          CAL_01D_EVOL: ${{ github.workspace }}/.evol-d5-baseline
+          CAL_01D_HISTORY: ${{ github.workspace }}/.evol-temporal-review
+          PYTHONPATH: ${{ github.workspace }}/.evol-core-review/src:${{ github.workspace }}/.evol-ri-review/src
+        run: |
+          python -m pip install jsonschema==4.26.0
+          python contracts/evolution/v0.2.0/cal_temporal_reconciliation_conformance.py
+          python -O contracts/evolution/v0.2.0/cal_temporal_reconciliation_conformance.py
+          python -m pip install jsonschema==4.23.0
+          git -C .evol-cal-applicability-review diff --exit-code
+          git -C .evol-d5-baseline diff --exit-code
+          git -C .evol-core-ri-review diff --exit-code
       - name: D.4 actual RI CAL Core-D evidence exchange
         env:
           EVOL_ASSOCIATION_CHECKOUT: ${{ github.workspace }}/.evol-association-review
@@ -277,9 +315,6 @@ jobs:
         run: |
           python contracts/evolution/v0.2.0/morphology_mapping_conformance.py
           python -O contracts/evolution/v0.2.0/morphology_mapping_conformance.py
-      - name: Build exact CAL default passive binary (no install)
-        working-directory: .evol-cal-review
-        run: cargo build --locked --bin rgd-calibration
       - name: D.5 actual multi-case review with same-subject C.5 exchange
         env:
           EVOL_CORE_CHECKOUT: ${{ github.workspace }}/.evol-core-review
@@ -297,41 +332,6 @@ jobs:
           python -m pip install jsonschema==4.23.0
           git -C .evol-ri-review diff --exit-code
           git -C .evol-cal-review diff --exit-code
-      - name: Actual CAL 01D.1 original owner conformance
-        working-directory: .evol-cal-applicability-review
-        env:
-          EVOL_CORE_CHECKOUT: ${{ github.workspace }}/.evol-core-review
-          EVOL_CAL_CHECKOUT: ${{ github.workspace }}/.evol-cal-review
-          EVOL_CAL_BINARY: ${{ github.workspace }}/.evol-cal-review/target/debug/rgd-calibration
-          CAL_01D_EVOL: ${{ github.workspace }}/.evol-d5-baseline
-          CAL_01D_HISTORY: ${{ github.workspace }}/.evol-temporal-review
-        run: |
-          python -m pip install jsonschema==4.23.0
-          python -B -m unittest discover -s tests -p test_cal_applicability_review.py -v
-          python -O -B -m unittest discover -s tests -p test_cal_applicability_review.py -v
-          git diff --exit-code
-      - name: D.5A isolated actual CAL producer and temporal consumer exchange
-        env:
-          EVOL_CORE_CHECKOUT: ${{ github.workspace }}/.evol-core-review
-          EVOL_ASSOCIATION_CHECKOUT: ${{ github.workspace }}/.evol-association-review
-          EVOL_TEMPORAL_CHECKOUT: ${{ github.workspace }}/.evol-temporal-review
-          EVOL_RI_CHECKOUT: ${{ github.workspace }}/.evol-ri-review
-          EVOL_CAL_CHECKOUT: ${{ github.workspace }}/.evol-cal-review
-          EVOL_CAL_EXCHANGE_BINARY: ${{ github.workspace }}/.evol-cal-review/target/debug/examples/contract_exchange
-          EVOL_CAL_BINARY: ${{ github.workspace }}/.evol-cal-review/target/debug/rgd-calibration
-          EVOL_CAL_OWNER_CHECKOUT: ${{ github.workspace }}/.evol-cal-applicability-review
-          EVOL_CORE_RI_CHECKOUT: ${{ github.workspace }}/.evol-core-ri-review
-          CAL_01D_EVOL: ${{ github.workspace }}/.evol-d5-baseline
-          CAL_01D_HISTORY: ${{ github.workspace }}/.evol-temporal-review
-          PYTHONPATH: ${{ github.workspace }}/.evol-core-review/src:${{ github.workspace }}/.evol-ri-review/src
-        run: |
-          python -m pip install jsonschema==4.26.0
-          python contracts/evolution/v0.2.0/cal_temporal_reconciliation_conformance.py
-          python -O contracts/evolution/v0.2.0/cal_temporal_reconciliation_conformance.py
-          python -m pip install jsonschema==4.23.0
-          git -C .evol-cal-applicability-review diff --exit-code
-          git -C .evol-d5-baseline diff --exit-code
-          git -C .evol-core-ri-review diff --exit-code
       - name: Independent actual CAL 01A/B/C owner review tests
         working-directory: .evol-cal-metrology-review
         run: |
