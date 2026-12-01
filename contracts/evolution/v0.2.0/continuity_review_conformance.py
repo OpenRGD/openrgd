@@ -327,7 +327,7 @@ class Tests(unittest.TestCase):
 
     def test_input_and_step_limits(self):
         one=advance(initial(),1)
-        for value in ([],[one]*(MAX_STEPS+1),[{}], [replace(one,before=None)]):
+        for value in ([],[one]*(MAX_STEPS+1),[{}], [replace(one,before=None)], [replace(one,case_assertions=[None])]):
             with self.assertRaises(ResolverError):
                 self.review(value)
         with self.assertRaisesRegex(ResolverError,"SERIES_PARTIAL_FLAG"):
