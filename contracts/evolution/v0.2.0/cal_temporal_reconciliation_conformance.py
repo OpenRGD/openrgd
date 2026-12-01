@@ -54,7 +54,7 @@ try:
     event["after_revision"]=record_ref(a)
     event["evidence_refs"]=[alias,profile]
     for op in event["operations"]:
-        op["evidence_refs"]=[alias]
+        op["evidence_refs"]=[f.cp(alias)]
     seal(event)
     q=f.request(b,a,event,t.f.policy)
     q["review_time_ref"]=f.artifact("declared-review-time")
@@ -68,7 +68,7 @@ try:
                 "before_raw":f.encode(b).decode(),
                 "after_raw":None if a is None else f.encode(a).decode(),
                 "mutation_raw":None if event is None else f.encode(event).decode()}
-    # Same exact request with no availability report: preserves independent
+    # Same exact request with a different availability report: preserves independent
     # result bytes without treating the request hash as a commit identity.
     other=t.call(q,after=a,mutation=event,bundle=t.f.bundle,
                  conformance_raw=t.f.policy,passive_raw=t.passive,
