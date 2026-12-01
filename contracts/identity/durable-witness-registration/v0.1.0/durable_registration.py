@@ -1,6 +1,7 @@
 """Private Linux creation-only registry, not checkpoint ledger or responder."""
 from __future__ import annotations
 import fcntl
+from functools import wraps
 import os
 from pathlib import Path
 import threading
@@ -72,6 +73,16 @@ def _receipt(raw,entries):
     return {**inert("LOCAL_REGISTRATION_STATE_RETAINED_ONLY",committed=True),
             "state_sha256":digest(raw),"revision":len(entries)}
 
+def _owner_operation(fn):
+    @wraps(fn)
+    def guarded(self,*args,**kwargs):
+        self._owner_check()
+        require(not self._busy,"REGISTRY_REENTRANT")
+        self._busy=True
+        try:return fn(self,*args,**kwargs)
+        finally:self._busy=False
+    return guarded
+
 class DurableRegistration:
     """One local owner, fixed private registry, append-only configurations.
 
@@ -108,7 +119,7 @@ class DurableRegistration:
         policy=registry_policy(registry_policy_raw,expected_registry_policy_sha256)
         require(callable(utc_bounds),"CLOCK_REQUIRED")
         self=cls();self.path=d._path(path);self._policy=policy;self._pin=expected_registry_policy_sha256
-        self._id=registry_id;self._utc=utc_bounds;self._last=None
+        self._id=registry_id;self._utc=utc_bounds;self._last=None;self._busy=False
         self._owner=(os.getpid(),threading.get_ident());self._dir=self._lock=None;self._healthy=False
         try:
             self._dir=d._directory(self.path)
@@ -172,9 +183,11 @@ class DurableRegistration:
                 raise RegistryError("CLOCK_UNAVAILABLE") from None
             raise
 
+    @_owner_operation
     def inspect(self):
         self._live();return _receipt(self._raw,self._entries)
 
+    @_owner_operation
     def register(self,*,configuration_raw,expected_configuration_sha256,initial_checkpoint_raw,
                  expected_state_sha256):
         self._live()
@@ -203,6 +216,7 @@ class DurableRegistration:
         self._raw,self._entries=raw,entries
         return _receipt(raw,entries)
 
+    @_owner_operation
     def review_query(self,*,expected_registration_sha256,challenge_raw):
         self._live()
         lower,upper=self._clock()
@@ -217,12 +231,18 @@ class DurableRegistration:
             if (row["registration_ref"]["sha256"]==expected_registration_sha256 and
                 all(row["scope"][k]==request[k] for k in c.CONTEXT) and
                 sw["start_s"]<=lower<=upper<sw["end_s"]):
-                return inert("REQUEST_SCOPE_MATCH_ONLY",scope=True)
+                lower,upper=self._clock()
+                self._live()
+                if sw["start_s"]<=lower<=upper<sw["end_s"]:
+                    return inert("REQUEST_SCOPE_MATCH_ONLY",scope=True)
+                return blocked()
         return blocked()
 
     def close(self):
         owner=getattr(self,"_owner",None)
-        if owner is not None and owner[0]==os.getpid():self._owner_check()
+        if owner is not None and owner[0]==os.getpid():
+            self._owner_check()
+            require(not self._busy,"REGISTRY_REENTRANT")
         self._healthy=False
         for name in ("_lock","_dir"):
             fd=getattr(self,name,None)

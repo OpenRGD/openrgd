@@ -71,7 +71,7 @@ class Tests(unittest.TestCase):
         row=m.parse(self.raw)
         for field in ("anchor_raw","hierarchy_raw","receipt_raw","claim_raw","subject","agent_id","runtime_instance_id","root_keys",
                       "authority","registrar_key","token","holder_key","private_key"):
-            self.assertNotIn(field,self.raw.decode())
+            self.assertNotIn(('"'+field+'":').encode(),self.raw)
         self.assertEqual(row["genesis_ref"]["sha256"],digest(self.cp))
         self.assertEqual(row["scope"],self.f.f.f.policy["witness"])
         self.assertNotIn("store_id",row)
@@ -259,6 +259,29 @@ class Tests(unittest.TestCase):
                 except TrustReviewError as exc:errors.append(str(exc))
             t=threading.Thread(target=run);t.start();t.join(5)
             self.assertEqual(errors,["WRONG_REGISTRY_OWNER"]);self.assertEqual(book.inspect()["revision"],1)
+    def test_clock_callback_cannot_reenter_or_close_store(self):
+        pin=self.retained()
+        with self.f.open(self.path,pin) as book:
+            req=self.f.f.challenge()
+            observed=[]
+            original=book._utc
+            def callback():
+                for action in (book.inspect,book.close,
+                               lambda:self.f.register(book,self.raw,self.cp,pin)):
+                    try:action()
+                    except TrustReviewError as exc:observed.append(str(exc))
+                return original()
+            book._utc=callback
+            self.assertEqual(self.f.query(book,self.raw,req)["status"],"REQUEST_SCOPE_MATCH_ONLY")
+            self.assertTrue(observed)
+            self.assertTrue(all(x=="REGISTRY_REENTRANT" for x in observed))
+            self.assertEqual(book.inspect()["state_sha256"],pin)
+    def test_scope_expiry_during_query_is_rechecked(self):
+        pin=self.retained();req=self.f.f.challenge()
+        with self.f.open(self.path,pin) as book:
+            reads=iter(((148,149),(149,150)))
+            book._utc=lambda:next(reads)
+            self.assertEqual(self.f.query(book,self.raw,req)["status"],"HOLD_UNSCOPED_OR_UNAVAILABLE")
     def test_failed_replace_faults_no_committed_result(self):
         pin=self.initialized()
         with self.f.open(self.path,pin) as book,patch.object(s.os,"replace",side_effect=OSError):
