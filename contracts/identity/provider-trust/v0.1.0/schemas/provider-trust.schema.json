@@ -1,0 +1,377 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json",
+  "title": "Restricted provider-neutral trust review records (candidate)",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/LocalTrustPolicy"
+    },
+    {
+      "$ref": "#/$defs/IssuerDelegation"
+    },
+    {
+      "$ref": "#/$defs/BindingReceipt"
+    },
+    {
+      "$ref": "#/$defs/BindingCheckpoint"
+    }
+  ],
+  "$defs": {
+    "Ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@+\\-]{0,255}$",
+      "not": {
+        "pattern": "[^A-Za-z0-9_.:/#@+\\-]"
+      }
+    },
+    "Opaque": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^[!-~]+$",
+      "not": {
+        "pattern": "[^!-~]"
+      }
+    },
+    "Digest": {
+      "type": "string",
+      "minLength": 71,
+      "maxLength": 71,
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "UInt": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "Key": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "keyid",
+        "public_key_hex"
+      ],
+      "properties": {
+        "keyid": {
+          "$ref": "#/$defs/Ref"
+        },
+        "public_key_hex": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "ExactRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_id",
+        "sha256"
+      ],
+      "properties": {
+        "record_id": {
+          "$ref": "#/$defs/Ref"
+        },
+        "sha256": {
+          "$ref": "#/$defs/Digest"
+        }
+      }
+    },
+    "Scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "principal_kind",
+        "principal_issuer",
+        "profile_ref",
+        "client_ref",
+        "audience_ref",
+        "target_kind",
+        "binding_issuer_ref"
+      ],
+      "properties": {
+        "principal_kind": {
+          "enum": [
+            "HUMAN",
+            "WORKLOAD"
+          ]
+        },
+        "principal_issuer": {
+          "$ref": "#/$defs/Opaque"
+        },
+        "profile_ref": {
+          "$ref": "#/$defs/Ref"
+        },
+        "client_ref": {
+          "$ref": "#/$defs/Opaque"
+        },
+        "audience_ref": {
+          "$ref": "#/$defs/Opaque"
+        },
+        "target_kind": {
+          "enum": [
+            "HUMAN_APPOINTMENT",
+            "WORKLOAD_SERVICE",
+            "AGENT_RUNTIME"
+          ]
+        },
+        "binding_issuer_ref": {
+          "$ref": "#/$defs/Ref"
+        }
+      }
+    },
+    "LocalTrustPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "record_id",
+        "trust_domain",
+        "identity_verified",
+        "grants_authority",
+        "actuation_enabled",
+        "record_type",
+        "root_key",
+        "scope"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "openrgd_provider_trust_v0.1-candidate"
+        },
+        "record_id": {
+          "$ref": "#/$defs/Ref"
+        },
+        "trust_domain": {
+          "$ref": "#/$defs/Ref"
+        },
+        "identity_verified": {
+          "const": false
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "actuation_enabled": {
+          "const": false
+        },
+        "record_type": {
+          "const": "LocalTrustPolicy"
+        },
+        "root_key": {
+          "$ref": "#/$defs/Key"
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        }
+      }
+    },
+    "IssuerDelegation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "record_id",
+        "trust_domain",
+        "identity_verified",
+        "grants_authority",
+        "actuation_enabled",
+        "policy_sha256",
+        "record_type",
+        "scope",
+        "subject",
+        "delegate_key",
+        "issued_at_s",
+        "expires_at_s"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "openrgd_provider_trust_v0.1-candidate"
+        },
+        "record_id": {
+          "$ref": "#/$defs/Ref"
+        },
+        "trust_domain": {
+          "$ref": "#/$defs/Ref"
+        },
+        "identity_verified": {
+          "const": false
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "actuation_enabled": {
+          "const": false
+        },
+        "policy_sha256": {
+          "$ref": "#/$defs/Digest"
+        },
+        "record_type": {
+          "const": "IssuerDelegation"
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "subject": {
+          "$ref": "#/$defs/Opaque"
+        },
+        "delegate_key": {
+          "$ref": "#/$defs/Key"
+        },
+        "issued_at_s": {
+          "$ref": "#/$defs/UInt"
+        },
+        "expires_at_s": {
+          "$ref": "#/$defs/UInt"
+        }
+      }
+    },
+    "BindingReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "record_id",
+        "trust_domain",
+        "identity_verified",
+        "grants_authority",
+        "actuation_enabled",
+        "policy_sha256",
+        "record_type",
+        "binding_issuer_ref",
+        "delegation_ref",
+        "claim_ref",
+        "issued_at_s",
+        "expires_at_s"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "openrgd_provider_trust_v0.1-candidate"
+        },
+        "record_id": {
+          "$ref": "#/$defs/Ref"
+        },
+        "trust_domain": {
+          "$ref": "#/$defs/Ref"
+        },
+        "identity_verified": {
+          "const": false
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "actuation_enabled": {
+          "const": false
+        },
+        "policy_sha256": {
+          "$ref": "#/$defs/Digest"
+        },
+        "record_type": {
+          "const": "BindingReceipt"
+        },
+        "binding_issuer_ref": {
+          "$ref": "#/$defs/Ref"
+        },
+        "delegation_ref": {
+          "$ref": "#/$defs/ExactRef"
+        },
+        "claim_ref": {
+          "$ref": "#/$defs/ExactRef"
+        },
+        "issued_at_s": {
+          "$ref": "#/$defs/UInt"
+        },
+        "expires_at_s": {
+          "$ref": "#/$defs/UInt"
+        }
+      }
+    },
+    "BindingCheckpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "record_id",
+        "trust_domain",
+        "identity_verified",
+        "grants_authority",
+        "actuation_enabled",
+        "policy_sha256",
+        "record_type",
+        "delegation_ref",
+        "receipt_ref",
+        "claim_ref",
+        "sequence",
+        "previous_checkpoint_sha256",
+        "state",
+        "issued_at_s",
+        "expires_at_s"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "openrgd_provider_trust_v0.1-candidate"
+        },
+        "record_id": {
+          "$ref": "#/$defs/Ref"
+        },
+        "trust_domain": {
+          "$ref": "#/$defs/Ref"
+        },
+        "identity_verified": {
+          "const": false
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "actuation_enabled": {
+          "const": false
+        },
+        "policy_sha256": {
+          "$ref": "#/$defs/Digest"
+        },
+        "record_type": {
+          "const": "BindingCheckpoint"
+        },
+        "delegation_ref": {
+          "$ref": "#/$defs/ExactRef"
+        },
+        "receipt_ref": {
+          "$ref": "#/$defs/ExactRef"
+        },
+        "claim_ref": {
+          "$ref": "#/$defs/ExactRef"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "previous_checkpoint_sha256": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "state": {
+          "enum": [
+            "ACTIVE",
+            "REVOKED",
+            "WITHDRAWN"
+          ]
+        },
+        "issued_at_s": {
+          "$ref": "#/$defs/UInt"
+        },
+        "expires_at_s": {
+          "$ref": "#/$defs/UInt"
+        }
+      }
+    }
+  }
+}
