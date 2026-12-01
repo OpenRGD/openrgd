@@ -1,0 +1,207 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openrgd.org/contracts/identity/witness-registration/v0.1.0/witness-registration.schema.json",
+  "title": "Restricted witness registration review candidate",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/LocalWitnessRegistryPolicy"
+    },
+    {
+      "$ref": "#/$defs/WitnessRegistration"
+    },
+    {
+      "$ref": "#/$defs/WitnessRegistrationAcceptance"
+    }
+  ],
+  "$defs": {
+    "LocalWitnessRegistryPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "purpose",
+        "grants_authority",
+        "actuation_enabled",
+        "record_type",
+        "witness_ref",
+        "registrar_key",
+        "retention_policy_ref"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "openrgd_witness_registration_v0.1-candidate"
+        },
+        "purpose": {
+          "const": "IDENTITY_STATE_REVIEW"
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "actuation_enabled": {
+          "const": false
+        },
+        "record_type": {
+          "const": "LocalWitnessRegistryPolicy"
+        },
+        "witness_ref": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+        },
+        "registrar_key": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Key"
+        },
+        "retention_policy_ref": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+        }
+      }
+    },
+    "WitnessRegistration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "purpose",
+        "grants_authority",
+        "actuation_enabled",
+        "record_type",
+        "record_id",
+        "witness_ref",
+        "registry_policy_sha256",
+        "statement_policy_sha256",
+        "lane",
+        "scope",
+        "initial_checkpoint",
+        "disclosure",
+        "retention_policy_ref",
+        "issued_at_s",
+        "expires_at_s"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "openrgd_witness_registration_v0.1-candidate"
+        },
+        "purpose": {
+          "const": "IDENTITY_STATE_REVIEW"
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "actuation_enabled": {
+          "const": false
+        },
+        "record_type": {
+          "const": "WitnessRegistration"
+        },
+        "record_id": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+        },
+        "witness_ref": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+        },
+        "registry_policy_sha256": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+        },
+        "statement_policy_sha256": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+        },
+        "lane": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "anchor_sha256",
+            "hierarchy_sha256",
+            "receipt_sha256",
+            "claim_sha256"
+          ],
+          "properties": {
+            "anchor_sha256": {
+              "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+            },
+            "hierarchy_sha256": {
+              "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+            },
+            "receipt_sha256": {
+              "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+            },
+            "claim_sha256": {
+              "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+            }
+          }
+        },
+        "scope": {
+          "$ref": "https://openrgd.org/contracts/identity/current-witness-statements/v0.1.0/current-witness.schema.json#/$defs/RoleContext"
+        },
+        "initial_checkpoint": {
+          "$ref": "https://openrgd.org/contracts/identity/current-witness-statements/v0.1.0/current-witness.schema.json#/$defs/CheckpointRef"
+        },
+        "disclosure": {
+          "const": "EXACT_SIGNED_CHECKPOINT_ONLY"
+        },
+        "retention_policy_ref": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+        },
+        "issued_at_s": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/UInt"
+        },
+        "expires_at_s": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/UInt"
+        }
+      }
+    },
+    "WitnessRegistrationAcceptance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "purpose",
+        "grants_authority",
+        "actuation_enabled",
+        "record_type",
+        "record_id",
+        "witness_ref",
+        "registry_policy_sha256",
+        "registration_ref",
+        "disposition",
+        "issued_at_s",
+        "expires_at_s"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "openrgd_witness_registration_v0.1-candidate"
+        },
+        "purpose": {
+          "const": "IDENTITY_STATE_REVIEW"
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "actuation_enabled": {
+          "const": false
+        },
+        "record_type": {
+          "const": "WitnessRegistrationAcceptance"
+        },
+        "record_id": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+        },
+        "witness_ref": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+        },
+        "registry_policy_sha256": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+        },
+        "registration_ref": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/ExactRef"
+        },
+        "disposition": {
+          "const": "ACCEPT_SCOPE_FOR_REVIEW"
+        },
+        "issued_at_s": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/UInt"
+        },
+        "expires_at_s": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/UInt"
+        }
+      }
+    }
+  }
+}
