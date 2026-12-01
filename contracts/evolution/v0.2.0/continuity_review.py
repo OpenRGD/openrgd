@@ -61,6 +61,11 @@ class ContinuityReview:
         self.evidence = EvidenceReview(temporal_checkout, association_checkout, ri_checkout, cal_checkout)
 
     def assess(self, steps, *, allow_partial=False):
+        return self._review_prepared(self._prepare(steps, allow_partial=allow_partial))
+
+    def _prepare(self, steps, *, allow_partial=False, additional_hold_states=()):
+        """Internal preflight reused by D.5A; never inspect artifact content."""
+        hold_states = PRIVACY_STATES.union(additional_hold_states)
         require(type(steps) in (tuple,list) and 0 < len(steps) <= MAX_STEPS
                 and all(type(s) is CaseInput for s in steps), "SERIES_INPUT_LIMIT")
         require(type(allow_partial) is bool, "SERIES_PARTIAL_FLAG")
@@ -163,7 +168,7 @@ class ContinuityReview:
             require(supplied_total<=MAX_SUPPLIED_BYTES,"SERIES_SUPPLIED_BYTES_LIMIT")
             for key,rows in reports.items():
                 availability_states.setdefault(key,set()).update(x["reported_state"] for x in rows)
-                if any(x["reported_state"] in PRIVACY_STATES for x in rows):
+                if any(x["reported_state"] in hold_states for x in rows):
                     held.add(key[1])
             for key,p in packets.items():
                 remember(interpretation,key,(p.kind,p.ri_link,p.cal_link),
@@ -186,6 +191,14 @@ class ContinuityReview:
                     body_claims.setdefault(rev["record_id"],set()).add(info["association_raw_sha256"])
             prepared.append((s,resolved,declared,packets,mode,case))
 
+        return {"prepared": prepared, "held": held, "partial": partial, "terminals": terminals,
+                "first_revision": record_ref(steps[0].before), "head": head,
+                "without_successor": without_successor, "uncertain_reports": uncertain_reports,
+                "availability_states": availability_states, "body_claims": body_claims,
+                "supplied_total": supplied_total}
+
+    @staticmethod
+    def _expand_holds(prepared, held):
         # Conservative review hold only: digest aliases and dependent
         # sidecars across the supplied slice cannot bypass a reported hold.
         # No claim of global privacy/retention or verified erasure.
@@ -197,6 +210,13 @@ class ContinuityReview:
                     if p.key[1] not in held and any(link is not None and link[1] in held
                                                     for link in (p.ri_link,p.cal_link)):
                         held.add(p.key[1]);changed=True
+
+    def _review_prepared(self, state):
+        prepared, held, terminals = state["prepared"], state["held"], state["terminals"]
+        self._expand_holds(prepared, held)
+        partial, head = state["partial"], state["head"]
+        without_successor, uncertain_reports = state["without_successor"], state["uncertain_reports"]
+        availability_states, body_claims = state["availability_states"], state["body_claims"]
 
         reviews, observation_groups = [], {}
         for s,resolved,declared,packets,mode,case in prepared:
@@ -245,12 +265,12 @@ class ContinuityReview:
             "local_status":"SUPPLIED_CASES_CONSISTENT_UNVERIFIED",
             "order_basis":"CALLER_SUPPLIED_EXACT_DECLARATION_LINKAGE_NOT_TIME",
             "partial_slice":partial,
-            "first_declared_revision":record_ref(steps[0].before),
+            "first_declared_revision":deepcopy(state["first_revision"]),
             "last_declared_revision":deepcopy(head),
             "reports_without_successor":without_successor,
             "uncertain_reports":uncertain_reports,
             "unresolved_physical_attempts_retained":uncertain_reports>0,
-            "case_count":len(steps),
+            "case_count":len(prepared),
             "cases":reviews,
             "availability_conflicts":[{"artifact":ref_of(k),"reported_states":sorted(states)}
                 for k,states in sorted(availability_states.items()) if len(states)>1],
