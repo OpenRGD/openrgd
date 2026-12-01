@@ -2,6 +2,8 @@
 from copy import deepcopy as cp
 from dataclasses import replace
 import json
+import os
+from pathlib import Path
 import unittest
 from unittest.mock import patch
 
@@ -21,6 +23,15 @@ import evidence_review_conformance as d4
 
 ENGINE = EvolutionTimelineProjection(d4.TEMPORAL,d4.ASSOCIATION,d4.RI,d4.CAL,
                                      d5a.CAL_OWNER,d5a.CORE_RI)
+
+
+def export_synthetic(name, projection):
+    destination = os.environ.get("EVOL_TIMELINE_DEMO_DIR")
+    if destination:
+        folder = Path(destination)
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder/name).write_text(json.dumps(projection,sort_keys=True,ensure_ascii=True,indent=2)+"\n",
+                                encoding="utf-8")
 
 
 class Tests(unittest.TestCase):
@@ -80,6 +91,7 @@ class Tests(unittest.TestCase):
         self.assertEqual(lanes["cases"][2]["event_kind"],"INVENTORY_CORRECTION")
         self.assertFalse(lanes["declarations"][-1]["physical_occurrence_verified"])
         self.assertTrue(all(not b["accepted_head"] for b in lanes["body_revisions"]))
+        export_synthetic("declared-continuity.json",p)
         print("EVOL_TIMELINE_PROJECTION",json.dumps({
             "cases":p["case_count"],"body_revisions":p["body_revision_count"],
             "uncertain_reports":p["uncertain_reports"],
@@ -179,6 +191,7 @@ class Tests(unittest.TestCase):
         self.assertEqual(view["case_count"],1)
         for body in view["lanes"]["body_revisions"]:
             self.assertEqual(body["cal_review_result_refs"],[ref_of(a.result_key)])
+        export_synthetic("cal-applicability-projection.json",view)
 
     def test_historical_cal_only_review_attaches_to_existing_body(self):
         s=d5a.step(d5a.attachment())
