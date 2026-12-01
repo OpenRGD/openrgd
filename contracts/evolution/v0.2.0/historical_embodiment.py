@@ -10,6 +10,7 @@ import importlib.util
 import json
 import math
 from pathlib import Path
+import re
 import tempfile
 import zipfile
 
@@ -294,6 +295,14 @@ class HistoricalEmbodimentReconstruction:
         require((source_bundle is None)==(profile_raw is None),"FOUNDATION_PACKET_MISMATCH")
         require((archive_raw is None)==(archive_digest is None),"VIS_ARCHIVE_PACKET_MISMATCH")
         require(archive_raw is None or manifest_raw is not None,"VIS_MANIFEST_REQUIRED")
+        if archive_raw is not None:
+            require(type(archive_raw) is bytes and 0 < len(archive_raw) <= self.visual.owner.MAX_ZIP_BYTES,
+                    "VIS_ARCHIVE_LIMIT")
+            require(type(archive_digest) is str and re.fullmatch(r"sha256:[0-9a-f]{64}",archive_digest),
+                    "VIS_ARCHIVE_DIGEST_INVALID")
+        if manifest_raw is not None:
+            require(type(manifest_raw) is bytes and 0 < len(manifest_raw) <= 1024*1024,
+                    "VIS_MANIFEST_LIMIT")
         require(manifest_raw is None or revision["visual_manifest_sha256"] is not None,
                 "VIS_MANIFEST_NOT_DECLARED_BY_REVISION")
         result = {
@@ -302,6 +311,8 @@ class HistoricalEmbodimentReconstruction:
             "owner_references":{"visual":VIS_PIN,"console":CONSOLE_PIN},
             "review_status":"EXTERNAL_REVIEW_REQUIRED",
             "reconstruction_status":"DECLARED_INVENTORY_ONLY",
+            "declared_inventory_projected":True,
+            "nominal_reference_projection_available":False,
             "selected_revision":deepcopy(selected),
             "slot_inventory":inventory(revision,[]),
             "foundation":{"status":"SOURCE_NOT_SUPPLIED","expected_source_root":revision["design_source_root"],
@@ -353,15 +364,15 @@ class HistoricalEmbodimentReconstruction:
                               graph_sha256=graph["graph_sha256"],graph_status=graph["graph_status"])
             if resolution["source_status"]!="BOUND_TO_EXACT_ROOT" or graph["graph"] is None:
                 return finish()
-            result["slot_inventory"]=inventory(revision,resolution["references"])
-            foundation["scope_gaps"]=deepcopy(graph["graph"]["gaps"])
-            foundation["dependency_scope_not_covered"]=deepcopy(graph["graph"]["not_covered"])
             report=resolution["core_review"]["source_conformance"]
             commitments=report["source_assessment"]["raw_file_commitments"]
             desc_commit=next((x for x in commitments if x["path"]==r.sc.DESCRIPTION),None)
             if desc_commit is not None and desc_commit["raw_sha256"] in held:
                 foundation["status"]="DESCRIPTION_OUTPUT_HELD"
                 return finish()
+            result["slot_inventory"]=inventory(revision,resolution["references"])
+            foundation["scope_gaps"]=deepcopy(graph["graph"]["gaps"])
+            foundation["dependency_scope_not_covered"]=deepcopy(graph["graph"]["not_covered"])
             try:
                 loaded=r.fc.document(report,frozen,r.sc.DESCRIPTION)
                 if loaded is None:
@@ -375,6 +386,7 @@ class HistoricalEmbodimentReconstruction:
             foundation.update(description_raw_sha256=r.source.sha(raw),namespace_status=states,
                               source_commitment_count=len(commitments))
             result["nominal_preview_input"]=preview
+            result["nominal_reference_projection_available"]=preview is not None
             result["reconstruction_status"]=("DECLARED_INVENTORY_AND_NOMINAL_REFERENCE_AVAILABLE"
                                                if preview is not None else "DECLARED_INVENTORY_ONLY")
             result["visual"]=self.visual.review(revision,manifest_raw,archive_raw,archive_digest,
