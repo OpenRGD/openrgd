@@ -1,0 +1,19 @@
+{
+  "maturity": "candidate",
+  "normative": false,
+  "accepted": false,
+  "runtime_implemented": false,
+  "stable_release_allowed": false,
+  "identity_verified": false,
+  "requester_verified": false,
+  "holder_verified": false,
+  "current_authority_verified": false,
+  "independent_source_verified": false,
+  "witness_durable_verified": false,
+  "clock_qualified": false,
+  "retention_policy_verified": false,
+  "disclosure_authorized": false,
+  "grants_authority": false,
+  "actuation_enabled": false,
+  "profile": "private_unsigned_retained_head_full_replay_and_unknown_current_authority"
+}
