@@ -1,0 +1,289 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openrgd.org/contracts/identity/witness-retained-evidence/v0.1.0/retained-head.schema.json",
+  "title": "Private unsigned retained head evidence (candidate; no current-state proof)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_type",
+    "purpose",
+    "status",
+    "retained",
+    "verification",
+    "source_evidence",
+    "knowledge",
+    "identity_verified",
+    "requester_verified",
+    "holder_verified",
+    "current_authority_verified",
+    "independent_source_verified",
+    "witness_durable_verified",
+    "clock_qualified",
+    "retention_policy_verified",
+    "disclosure_authorized",
+    "grants_authority",
+    "actuation_enabled"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "openrgd_witness_retained_evidence_v0.1-candidate"
+    },
+    "record_type": {
+      "const": "RetainedHeadEvidence"
+    },
+    "purpose": {
+      "const": "IDENTITY_STATE_REVIEW"
+    },
+    "status": {
+      "enum": [
+        "RETAINED_HEAD_EVIDENCE_ONLY",
+        "HOLD_OBSERVED_CONFLICT"
+      ]
+    },
+    "retained": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "registry_state_sha256",
+        "configuration_sha256",
+        "registration_sha256",
+        "ledger_state_sha256",
+        "local_revision",
+        "head"
+      ],
+      "properties": {
+        "registry_state_sha256": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+        },
+        "configuration_sha256": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+        },
+        "registration_sha256": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+        },
+        "ledger_state_sha256": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+        },
+        "local_revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "head": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "checkpoint",
+            "declared_state",
+            "issued_at_s",
+            "expires_at_s",
+            "recorded_receive_lower_s",
+            "recorded_receive_upper_s"
+          ],
+          "properties": {
+            "checkpoint": {
+              "$ref": "https://openrgd.org/contracts/identity/current-witness-statements/v0.1.0/current-witness.schema.json#/$defs/CheckpointRef"
+            },
+            "declared_state": {
+              "enum": [
+                "ACTIVE",
+                "REVOKED",
+                "WITHDRAWN"
+              ]
+            },
+            "issued_at_s": {
+              "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/UInt"
+            },
+            "expires_at_s": {
+              "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/UInt"
+            },
+            "recorded_receive_lower_s": {
+              "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/UInt"
+            },
+            "recorded_receive_upper_s": {
+              "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/UInt"
+            }
+          }
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "verified_checkpoint_count",
+        "verified_predecessor_count",
+        "registry_snapshot_matched",
+        "ledger_snapshot_matched",
+        "original_status_signatures_verified",
+        "ordered_retained_chain_verified",
+        "receive_bounds_replayed"
+      ],
+      "properties": {
+        "method": {
+          "const": "EXACT_REGISTERED_LOCAL_SNAPSHOT_FULL_REPLAY"
+        },
+        "verified_checkpoint_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "verified_predecessor_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 15
+        },
+        "registry_snapshot_matched": {
+          "const": true
+        },
+        "ledger_snapshot_matched": {
+          "const": true
+        },
+        "original_status_signatures_verified": {
+          "const": true
+        },
+        "ordered_retained_chain_verified": {
+          "const": true
+        },
+        "receive_bounds_replayed": {
+          "const": true
+        }
+      }
+    },
+    "source_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile",
+        "signature_basis",
+        "acquisition_authentication",
+        "source_independence",
+        "upstream_completeness",
+        "recorded_receive_time_basis"
+      ],
+      "properties": {
+        "profile": {
+          "const": "SUPPLIED_SIGNED_STATUS_EVIDENCE"
+        },
+        "signature_basis": {
+          "const": "INDEPENDENTLY_PROVISIONED_STATUS_KEY"
+        },
+        "acquisition_authentication": {
+          "const": "NOT_ESTABLISHED"
+        },
+        "source_independence": {
+          "const": "NOT_ESTABLISHED"
+        },
+        "upstream_completeness": {
+          "const": "NOT_ESTABLISHED"
+        },
+        "recorded_receive_time_basis": {
+          "const": "UNQUALIFIED_SUPPLIED_UTC_BOUNDS"
+        }
+      }
+    },
+    "knowledge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "current_authority_state",
+        "current_authority_checkpoint",
+        "current_authority_observation",
+        "conflict_knowledge",
+        "durable_conflict_history_verified",
+        "unretained_observations_complete"
+      ],
+      "properties": {
+        "current_authority_state": {
+          "const": "UNKNOWN_NOT_QUERIED"
+        },
+        "current_authority_checkpoint": {
+          "const": null
+        },
+        "current_authority_observation": {
+          "const": "NOT_PERFORMED"
+        },
+        "conflict_knowledge": {
+          "enum": [
+            "OBSERVED_IN_HANDLE",
+            "NOT_ESTABLISHED"
+          ]
+        },
+        "durable_conflict_history_verified": {
+          "const": false
+        },
+        "unretained_observations_complete": {
+          "const": false
+        }
+      }
+    },
+    "identity_verified": {
+      "const": false
+    },
+    "requester_verified": {
+      "const": false
+    },
+    "holder_verified": {
+      "const": false
+    },
+    "current_authority_verified": {
+      "const": false
+    },
+    "independent_source_verified": {
+      "const": false
+    },
+    "witness_durable_verified": {
+      "const": false
+    },
+    "clock_qualified": {
+      "const": false
+    },
+    "retention_policy_verified": {
+      "const": false
+    },
+    "disclosure_authorized": {
+      "const": false
+    },
+    "grants_authority": {
+      "const": false
+    },
+    "actuation_enabled": {
+      "const": false
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "HOLD_OBSERVED_CONFLICT"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "knowledge": {
+            "properties": {
+              "conflict_knowledge": {
+                "const": "OBSERVED_IN_HANDLE"
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "knowledge": {
+            "properties": {
+              "conflict_knowledge": {
+                "const": "NOT_ESTABLISHED"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
