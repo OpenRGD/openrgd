@@ -219,6 +219,13 @@ class Tests(unittest.TestCase):
             x,out=self.exchange(store)
             self.deny(lambda:self.check(x,self.resign(out,issued_at_s=99,expires_at_s=114)),
                       "RETAINED_STATEMENT_TIME")
+    def test_signed_review_bounds_cannot_exceed_uncertainty_limit(self):
+        with self.f.open(self.pin) as store:
+            x,out=self.exchange(store)
+            self.f.clock.lower,self.f.clock.upper=106,107
+            self.deny(lambda:self.check(x,self.resign(out,review_upper_s=106)),
+                      "EXTERNAL_CLOCK_BOUNDS_REQUIRED")
+
     def test_deadline_before_review_and_after_signing(self):
         f=self.f
         with f.open(self.pin) as store:
@@ -265,7 +272,7 @@ class Tests(unittest.TestCase):
                 return original(env,signer)
             with patch.object(Envelope,"sign",new=callback):out=self.issue(store,a)
             self.inert(self.check(x,out))
-    def test_post_sign_ledger_and_registry_tamper_no_private_result(self):
+    def test_post_sign_ledger_tamper_no_private_result(self):
         # Actual ledger mutation during signing must fail before return.
         with self.f.open(self.pin) as store:
             x=self.reviewer();a=self.issuer(x);original=Envelope.sign
@@ -276,6 +283,17 @@ class Tests(unittest.TestCase):
             with patch.object(Envelope,"sign",new=tamper):
                 self.deny(lambda:self.issue(store,a),"LEDGER_CHANGED_WHILE_OPEN")
             self.deny(store.inspect,"LEDGER_FAULTED_OR_CLOSED")
+    def test_post_sign_registry_tamper_no_private_result(self):
+        with self.f.open(self.pin) as store:
+            x=self.reviewer();a=self.issuer(x);original=Envelope.sign
+            def tamper(env,signer):
+                result=original(env,signer)
+                (self.f.reg/l.registry.STATE).write_bytes(b"bad")
+                return result
+            with patch.object(Envelope,"sign",new=tamper):
+                self.deny(lambda:self.issue(store,a),"REGISTRY_CHANGED_WHILE_OPEN")
+            self.deny(store.inspect,"LEDGER_FAULTED_OR_CLOSED")
+
     def test_signer_failure_returns_no_statement_and_consumes_attempt(self):
         with self.f.open(self.pin) as store:
             x=self.reviewer();a=self.issuer(x)

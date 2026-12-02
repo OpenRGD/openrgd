@@ -114,6 +114,7 @@ class _Clock:
         return self.last
 
 def _check_time(statement,config,head,lower,upper,*,start_lower):
+    l.d._clock(statement["issued_at_s"],statement["review_upper_s"])
     interval=p.interval(statement,MAX_STATEMENT_S)
     p.nested(_scope_window(config),interval)
     p.active_at(interval,lower,upper)
@@ -162,6 +163,7 @@ class PrivateStatement:
 def _issue(ledger,*,request_raw,profile_raw,profile_pin,expected_ledger_state_sha256,
            signer,monotonic_ns):
     ledger._live()
+    clock=_Clock(ledger._now,monotonic_ns)
     profile=_profile(profile_raw,profile_pin)
     pins=dict(expected_registry_state_sha256=profile["registry_state_sha256"],
               expected_configuration_sha256=profile["configuration_sha256"],
@@ -173,8 +175,8 @@ def _issue(ledger,*,request_raw,profile_raw,profile_pin,expected_ledger_state_sh
     _context(request,config)
     _signer_matches(signer,config["scope"]["response_key"])
     require(not ledger._conflicted,"HOLD_OBSERVED_CONFLICT")
-    clock=_Clock(ledger._now,monotonic_ns)
-    p.active_at(_scope_window(config),*clock.last[:2])
+    lower,upper,_=clock.sample()
+    p.active_at(_scope_window(config),lower,upper)
     # Deliberate exact-pin private composition: outer owner-operation guard
     # is already held for the complete issue/sign/postcheck. Call the actual
     # C.1 guarded body, not its wrapper recursively, preserving its checks.
