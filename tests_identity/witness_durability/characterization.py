@@ -33,7 +33,7 @@ def load(name,path):
 TrustFixture=load("_d2_fixture",CONTRACTS/"durable-trust-state/v0.1.0/conformance.py").Fixture
 RegistrationFixture=load("_registration_fixture",CONTRACTS/"durable-witness-registration/v0.1.0/conformance.py").Fixture
 LedgerFixture=load("_ledger_fixture",CONTRACTS/"witness-checkpoint-ledger/v0.1.0/conformance.py").Fixture
-DisclosureTests=load("_disclosure_fixture",CONTRACTS/"witness-disclosure-conformance/v0.1.0/conformance.py").Tests
+disclosure_fixture=load("_disclosure_fixture",CONTRACTS/"witness-disclosure-conformance/v0.1.0/conformance.py")
 BASE="2976c847e2a73b7f657a9377a5f93170533c25d4"
 PARITY="6950697e5f1cc785800db2f5d82b4d5036e358a8"
 
@@ -201,7 +201,7 @@ class OwnerFailureTests(unittest.TestCase):
 
 class CompositionTests(unittest.TestCase):
     def setUp(self):
-        self.lab=DisclosureTests(methodName="test_candidate_status")
+        self.lab=disclosure_fixture.Tests(methodName="test_candidate_status")
         self.lab.setUp();self.addCleanup(self.lab.doCleanups)
     def test_valid_signature_created_before_rule_withdrawal_is_not_disclosure(self):
         lab=self.lab;a=lab.attempt();raw=lab.rule(a)
@@ -244,7 +244,9 @@ class CompositionTests(unittest.TestCase):
         lab=self.lab;f=lab.f;a=lab.attempt();rule=lab.rule(a)
         with f.open(lab.pin) as store:
             before=f.bytes();reg=(f.reg/r.STATE).read_bytes()
+            names_before=sorted(str(x.relative_to(f.path.parent)) for x in f.path.parent.rglob("*"))
             lab.report(lab.exercise(store,a,rule),True)
+            self.assertEqual(sorted(str(x.relative_to(f.path.parent)) for x in f.path.parent.rglob("*")),names_before)
         with f.open(lab.pin) as store:
             fresh=lab.attempt()
             self.assertNotEqual(a._request,fresh.request())
