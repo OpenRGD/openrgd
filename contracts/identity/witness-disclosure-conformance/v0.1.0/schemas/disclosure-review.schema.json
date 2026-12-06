@@ -1,0 +1,315 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openrgd.org/contracts/identity/witness-disclosure-conformance/v0.1.0/disclosure-review.schema.json",
+  "title": "Private disclosure boundary conformance, not a release grant",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/LocalDisclosureReviewRule"
+    },
+    {
+      "$ref": "#/$defs/DisclosureConformanceReport"
+    }
+  ],
+  "$defs": {
+    "LocalDisclosureReviewRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "purpose",
+        "profile",
+        "identity_verified",
+        "requester_verified",
+        "holder_verified",
+        "current_authority_verified",
+        "independent_source_verified",
+        "witness_durable_verified",
+        "clock_qualified",
+        "retention_policy_verified",
+        "disclosure_authorized",
+        "grants_authority",
+        "actuation_enabled",
+        "endpoint_authenticated",
+        "record_type",
+        "data_class",
+        "disposition",
+        "view",
+        "request_sha256",
+        "profile_sha256",
+        "configuration_sha256",
+        "registry_state_sha256",
+        "registration_sha256",
+        "ledger_state_sha256",
+        "registry_policy_sha256",
+        "retention_policy_ref",
+        "recipient_context",
+        "issued_at_s",
+        "expires_at_s"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "openrgd_retained_disclosure_review_v0.1-candidate"
+        },
+        "purpose": {
+          "const": "RETAINED_HEAD_REVIEW"
+        },
+        "profile": {
+          "const": "LOCAL_PRIVATE_LAB_ONLY"
+        },
+        "identity_verified": {
+          "const": false
+        },
+        "requester_verified": {
+          "const": false
+        },
+        "holder_verified": {
+          "const": false
+        },
+        "current_authority_verified": {
+          "const": false
+        },
+        "independent_source_verified": {
+          "const": false
+        },
+        "witness_durable_verified": {
+          "const": false
+        },
+        "clock_qualified": {
+          "const": false
+        },
+        "retention_policy_verified": {
+          "const": false
+        },
+        "disclosure_authorized": {
+          "const": false
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "actuation_enabled": {
+          "const": false
+        },
+        "endpoint_authenticated": {
+          "const": false
+        },
+        "record_type": {
+          "const": "LocalDisclosureReviewRule"
+        },
+        "data_class": {
+          "const": "PRIVATE_CORRELATABLE_IDENTITY_HISTORY"
+        },
+        "disposition": {
+          "enum": [
+            "PERMIT_PRIVATE_FIXTURE_CHECK",
+            "WITHHOLD"
+          ]
+        },
+        "view": {
+          "enum": [
+            "EXACT_PRIVATE_PAIR_CHECK_ONLY",
+            "NONE"
+          ]
+        },
+        "request_sha256": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+        },
+        "profile_sha256": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+        },
+        "configuration_sha256": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+        },
+        "registry_state_sha256": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+        },
+        "registration_sha256": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+        },
+        "ledger_state_sha256": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+        },
+        "registry_policy_sha256": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+        },
+        "retention_policy_ref": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+        },
+        "recipient_context": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "lane_ref",
+            "endpoint_ref",
+            "audience_ref",
+            "requester_ref",
+            "session_ref"
+          ],
+          "properties": {
+            "lane_ref": {
+              "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+            },
+            "endpoint_ref": {
+              "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+            },
+            "audience_ref": {
+              "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+            },
+            "requester_ref": {
+              "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+            },
+            "session_ref": {
+              "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+            }
+          }
+        },
+        "issued_at_s": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/UInt"
+        },
+        "expires_at_s": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/UInt"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "disposition": {
+                "const": "PERMIT_PRIVATE_FIXTURE_CHECK"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "view": {
+                "const": "EXACT_PRIVATE_PAIR_CHECK_ONLY"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "view": {
+                "const": "NONE"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "DisclosureConformanceReport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "purpose",
+        "profile",
+        "identity_verified",
+        "requester_verified",
+        "holder_verified",
+        "current_authority_verified",
+        "independent_source_verified",
+        "witness_durable_verified",
+        "clock_qualified",
+        "retention_policy_verified",
+        "disclosure_authorized",
+        "grants_authority",
+        "actuation_enabled",
+        "endpoint_authenticated",
+        "record_type",
+        "status",
+        "private_conformance_completed",
+        "disclosed_bytes",
+        "current_authority_state"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "openrgd_retained_disclosure_review_v0.1-candidate"
+        },
+        "purpose": {
+          "const": "RETAINED_HEAD_REVIEW"
+        },
+        "profile": {
+          "const": "LOCAL_PRIVATE_LAB_ONLY"
+        },
+        "identity_verified": {
+          "const": false
+        },
+        "requester_verified": {
+          "const": false
+        },
+        "holder_verified": {
+          "const": false
+        },
+        "current_authority_verified": {
+          "const": false
+        },
+        "independent_source_verified": {
+          "const": false
+        },
+        "witness_durable_verified": {
+          "const": false
+        },
+        "clock_qualified": {
+          "const": false
+        },
+        "retention_policy_verified": {
+          "const": false
+        },
+        "disclosure_authorized": {
+          "const": false
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "actuation_enabled": {
+          "const": false
+        },
+        "endpoint_authenticated": {
+          "const": false
+        },
+        "record_type": {
+          "const": "DisclosureConformanceReport"
+        },
+        "status": {
+          "enum": [
+            "PRIVATE_CONFORMANCE_MATCH_ONLY",
+            "HOLD_DISCLOSURE_NOT_ESTABLISHED"
+          ]
+        },
+        "private_conformance_completed": {
+          "type": "boolean"
+        },
+        "disclosed_bytes": {
+          "const": 0
+        },
+        "current_authority_state": {
+          "const": "UNKNOWN_NOT_QUERIED"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "PRIVATE_CONFORMANCE_MATCH_ONLY"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "private_conformance_completed": {
+                "const": true
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "private_conformance_completed": {
+                "const": false
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
