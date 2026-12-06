@@ -47,7 +47,7 @@ def record(raw,kind):
 def _report(matched):
     row={**common("DisclosureConformanceReport"),
          "status":"PRIVATE_CONFORMANCE_MATCH_ONLY" if matched else "HOLD_DISCLOSURE_NOT_ESTABLISHED",
-         "private_pair_checked":matched,"disclosed_bytes":0,
+         "private_conformance_completed":matched,"disclosed_bytes":0,
          "current_authority_state":"UNKNOWN_NOT_QUERIED"}
     return record(canonical(row),"DisclosureConformanceReport")
 

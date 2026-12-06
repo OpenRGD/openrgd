@@ -53,7 +53,7 @@ class Tests(unittest.TestCase):
         with self.assertRaisesRegex(TrustReviewError,"^"+code+"$"):fn()
     def report(self,result,matched=False):
         self.assertEqual(result["status"],"PRIVATE_CONFORMANCE_MATCH_ONLY" if matched else "HOLD_DISCLOSURE_NOT_ESTABLISHED")
-        self.assertIs(result["private_pair_checked"],matched)
+        self.assertIs(result["private_conformance_completed"],matched)
         self.assertEqual(result["disclosed_bytes"],0)
         self.assertEqual(result["current_authority_state"],"UNKNOWN_NOT_QUERIED")
         for k in q.FALSE_FLAGS:self.assertIs(result[k],False)
@@ -82,11 +82,22 @@ class Tests(unittest.TestCase):
             self.assertNotIn(field,args)
     def test_withheld_rule_denies_before_any_ledger_or_signature(self):
         a=self.attempt();raw=self.rule(a,disposition="WITHHOLD",view="NONE")
-        with patch.object(l.CheckpointLedger,"_live",side_effect=AssertionError),patch.object(Envelope,"sign",side_effect=AssertionError):
-            self.report(self.exercise(object(),a,raw))
+        with self.f.open(self.pin) as store:
+            with patch.object(store,"_live",wraps=store._live) as live,patch.object(Envelope,"sign",side_effect=AssertionError) as sign:
+                self.report(self.exercise(store,a,raw))
+                self.assertEqual(live.call_count,0)
+                self.assertEqual(sign.call_count,0)
     def test_missing_policy_pin_never_reads_source_or_ledger(self):
         a=self.attempt();raw=self.rule(a)
-        self.report(self.exercise(object(),a,raw,expected_rule_sha256=None,read_rule=lambda: self.fail("read")))
+        with self.f.open(self.pin) as store:
+            with patch.object(store,"_live",wraps=store._live) as live:
+                calls=[]
+                def read():
+                    calls.append(True)
+                    return raw
+                self.report(self.exercise(store,a,raw,expected_rule_sha256=None,read_rule=read))
+                self.assertEqual(calls,[])
+                self.assertEqual(live.call_count,0)
     def test_absence_unavailable_malformed_and_wrong_pin_uniform(self):
         results=[]
         for change in (None,b"bad",b"x"*(q.MAX_RECORD+1)):
@@ -146,7 +157,10 @@ class Tests(unittest.TestCase):
     def test_rule_withdrawn_after_private_comparison(self):
         a=self.attempt();raw=self.rule(a);denied=self.rule(a,disposition="WITHHOLD",view="NONE")
         reads=iter((raw,raw,raw,denied))
-        with self.f.open(self.pin) as store:self.report(self.exercise(store,a,raw,read_rule=lambda:next(reads)))
+        with self.f.open(self.pin) as store:
+            with patch.object(s.ReviewAttempt,"review",autospec=True,side_effect=s.ReviewAttempt.review) as review:
+                self.report(self.exercise(store,a,raw,read_rule=lambda:next(reads)))
+                self.assertEqual(review.call_count,1)
     def test_final_rule_callback_cannot_change_ledger_without_hold(self):
         a=self.attempt();raw=self.rule(a);calls=[]
         with self.f.open(self.pin) as store:
@@ -184,6 +198,28 @@ class Tests(unittest.TestCase):
             self.pin=self.f.append(store,self.f.successor(),self.pin)["ledger_state_sha256"]
             self.report(self.exercise(store,a,raw))
             self.report(self.exercise(store,self.attempt(),raw))
+    def test_reused_rule_new_challenge_same_head_no_ledger_read(self):
+        old=self.attempt();raw=self.rule(old)
+        new=self.attempt()
+        self.assertNotEqual(old.request(),new.request())
+        with self.f.open(self.pin) as store:
+            with patch.object(store,"_live",wraps=store._live) as live,patch.object(Envelope,"sign",side_effect=AssertionError) as sign:
+                self.report(self.exercise(store,new,raw))
+                self.assertEqual(live.call_count,0);self.assertEqual(sign.call_count,0)
+    def test_wrong_rule_pin_valid_live_ledger_no_inspection(self):
+        a=self.attempt();raw=self.rule(a)
+        with self.f.open(self.pin) as store:
+            with patch.object(store,"_live",wraps=store._live) as live,patch.object(Envelope,"sign",side_effect=AssertionError) as sign:
+                self.report(self.exercise(store,a,raw,expected_rule_sha256="sha256:"+"f"*64))
+                self.assertEqual(live.call_count,0);self.assertEqual(sign.call_count,0)
+    def test_recipient_result_cannot_promote_disclosure(self):
+        a=self.attempt();raw=self.rule(a);original=s.ReviewAttempt.review
+        def promote(review,**kw):
+            result=original(review,**kw)
+            result["disclosure_authorized"]=True
+            return result
+        with self.f.open(self.pin) as store,patch.object(s.ReviewAttempt,"review",new=promote):
+            self.report(self.exercise(store,a,raw))
     def test_one_attempt_consumed_even_on_failure(self):
         a=self.attempt();raw=self.rule(a)
         self.report(self.exercise(object(),a,raw))
@@ -234,7 +270,7 @@ class Tests(unittest.TestCase):
         for k in q.FALSE_FLAGS:
             row=dict(result,**{k:True})
             with self.subTest(k=k):self.deny(lambda:record(canonical(row),"DisclosureConformanceReport"),"DISCLOSURE_RECORD_SHAPE")
-        for change in ({"disclosed_bytes":1},{"private_pair_checked":False},{"current_authority_state":"ACTIVE"}):
+        for change in ({"disclosed_bytes":1},{"private_conformance_completed":False},{"current_authority_state":"ACTIVE"}):
             self.deny(lambda:record(canonical(dict(result,**change)),"DisclosureConformanceReport"),"DISCLOSURE_RECORD_SHAPE")
         a=self.attempt();raw=self.rule(a)
         self.deny(lambda:record(raw+b"\n","LocalDisclosureReviewRule"),"DISCLOSURE_RECORD_NONCANONICAL")

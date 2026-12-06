@@ -216,7 +216,7 @@
         "endpoint_authenticated",
         "record_type",
         "status",
-        "private_pair_checked",
+        "private_conformance_completed",
         "disclosed_bytes",
         "current_authority_state"
       ],
@@ -275,7 +275,7 @@
             "HOLD_DISCLOSURE_NOT_ESTABLISHED"
           ]
         },
-        "private_pair_checked": {
+        "private_conformance_completed": {
           "type": "boolean"
         },
         "disclosed_bytes": {
@@ -296,14 +296,14 @@
           },
           "then": {
             "properties": {
-              "private_pair_checked": {
+              "private_conformance_completed": {
                 "const": true
               }
             }
           },
           "else": {
             "properties": {
-              "private_pair_checked": {
+              "private_conformance_completed": {
                 "const": false
               }
             }
