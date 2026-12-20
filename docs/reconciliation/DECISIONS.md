@@ -246,3 +246,11 @@ Statuses in this register describe the reconciliation branch. `ADOPTED ON BRANCH
 
 **Status:** ADOPTED ON BRANCH  
 **Decision:** Merging PR #1 creates no tag, release, standard promotion or contract promotion. A later release PR may prepare Python `0.2.0rc1` and tag `toolchain-v0.2.0-rc.1` with independent migration and provenance review.
+
+## CORE-CONS-01 — Shared candidate review
+
+**Status** · Candidate, 20 December 2026. The [R01–R09 register](core-cons-01/README.md)
+records Core's scoped responses to the originating projects. The
+[review baseline](core-cons-01/evidence.md) identifies the source revisions and
+the checks behind those responses. All maturity, merge, release and operational
+decisions retain their existing owners and processes.
