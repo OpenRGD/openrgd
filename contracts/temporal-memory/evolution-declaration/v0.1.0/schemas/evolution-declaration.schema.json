@@ -1,0 +1,387 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:openrgd:temporal-memory:evolution-declaration:v0.1-candidate",
+  "title": "EVOL declaration payload proposal, not a Chronon or History request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "payload_kind",
+    "event_kind",
+    "event_ref",
+    "evol_digest_profile",
+    "reported_outcome",
+    "correction_kind",
+    "case_assertion_refs",
+    "related_prior_assertion_ref",
+    "before",
+    "after",
+    "claimed_event_time",
+    "historical_time_assertion",
+    "import_anchor_evidence",
+    "history_scope",
+    "grants_authority",
+    "physical_event_verified",
+    "identity_verified",
+    "as_built_accepted",
+    "chronograf_verified",
+    "history_committed",
+    "canonical_chronon_created",
+    "physical_execution_authorized"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "openrgd.temporal-evolution-declaration.v0.1-candidate"
+    },
+    "payload_kind": {
+      "const": "EVOLUTION_DECLARATION"
+    },
+    "event_kind": {
+      "enum": [
+        "HARDWARE_MUTATION_REPORT",
+        "INVENTORY_CORRECTION"
+      ]
+    },
+    "event_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_id",
+        "record_digest"
+      ],
+      "properties": {
+        "record_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 192,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/@#+-]*(?![\\s\\S])"
+        },
+        "record_digest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])",
+          "minLength": 71,
+          "maxLength": 71
+        }
+      }
+    },
+    "evol_digest_profile": {
+      "const": "EVOL_V02_PYTHON_SORTED_JSON_SHA256"
+    },
+    "reported_outcome": {
+      "anyOf": [
+        {
+          "enum": [
+            "COMPLETED",
+            "PARTIAL",
+            "FAILED",
+            "UNKNOWN",
+            "NOT_ATTEMPTED"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "correction_kind": {
+      "anyOf": [
+        {
+          "enum": [
+            "DISCOVERY",
+            "CORRECTION"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "case_assertion_refs": {
+      "type": "array",
+      "maxItems": 128,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "record_id",
+          "record_digest"
+        ],
+        "properties": {
+          "record_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 192,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/@#+-]*(?![\\s\\S])"
+          },
+          "record_digest": {
+            "type": "string",
+            "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])",
+            "minLength": 71,
+            "maxLength": 71
+          }
+        }
+      }
+    },
+    "related_prior_assertion_ref": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "record_id",
+            "record_digest"
+          ],
+          "properties": {
+            "record_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 192,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/@#+-]*(?![\\s\\S])"
+            },
+            "record_digest": {
+              "type": "string",
+              "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])",
+              "minLength": 71,
+              "maxLength": 71
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "before": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision_ref",
+        "source_root",
+        "association_raw_sha256"
+      ],
+      "properties": {
+        "revision_ref": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "record_id",
+            "record_digest"
+          ],
+          "properties": {
+            "record_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 192,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/@#+-]*(?![\\s\\S])"
+            },
+            "record_digest": {
+              "type": "string",
+              "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])",
+              "minLength": 71,
+              "maxLength": 71
+            }
+          }
+        },
+        "source_root": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])",
+          "minLength": 71,
+          "maxLength": 71
+        },
+        "association_raw_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])",
+              "minLength": 71,
+              "maxLength": 71
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "after": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "revision_ref",
+            "source_root",
+            "association_raw_sha256"
+          ],
+          "properties": {
+            "revision_ref": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "record_id",
+                "record_digest"
+              ],
+              "properties": {
+                "record_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 192,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/@#+-]*(?![\\s\\S])"
+                },
+                "record_digest": {
+                  "type": "string",
+                  "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])",
+                  "minLength": 71,
+                  "maxLength": 71
+                }
+              }
+            },
+            "source_root": {
+              "type": "string",
+              "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])",
+              "minLength": 71,
+              "maxLength": 71
+            },
+            "association_raw_sha256": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])",
+                  "minLength": 71,
+                  "maxLength": 71
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "claimed_event_time": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "token",
+            "clock_domain_ref"
+          ],
+          "properties": {
+            "token": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "clock_domain_ref": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 192,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/@#+-]*(?![\\s\\S])"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "historical_time_assertion": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "record_id",
+            "raw_sha256"
+          ],
+          "properties": {
+            "record_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/@#+-]*(?![\\s\\S])"
+            },
+            "raw_sha256": {
+              "type": "string",
+              "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])",
+              "minLength": 71,
+              "maxLength": 71
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "import_anchor_evidence": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "record_id",
+            "raw_sha256"
+          ],
+          "properties": {
+            "record_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/@#+-]*(?![\\s\\S])"
+            },
+            "raw_sha256": {
+              "type": "string",
+              "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])",
+              "minLength": 71,
+              "maxLength": 71
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "history_scope": {
+      "const": "DECLARATION_ONLY_NOT_LIFE_BOUND"
+    },
+    "grants_authority": {
+      "const": false
+    },
+    "physical_event_verified": {
+      "const": false
+    },
+    "identity_verified": {
+      "const": false
+    },
+    "as_built_accepted": {
+      "const": false
+    },
+    "chronograf_verified": {
+      "const": false
+    },
+    "history_committed": {
+      "const": false
+    },
+    "canonical_chronon_created": {
+      "const": false
+    },
+    "physical_execution_authorized": {
+      "const": false
+    }
+  }
+}

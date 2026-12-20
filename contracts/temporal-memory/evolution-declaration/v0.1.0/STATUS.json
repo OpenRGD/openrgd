@@ -1,0 +1,10 @@
+{
+  "maturity": "candidate",
+  "normative": false,
+  "accepted": false,
+  "runtime_implemented": false,
+  "authority_implemented": false,
+  "stable_release_allowed": false,
+  "core_d_parent": "7b15fda5c825f9359ce0045377ec38364de19efb",
+  "evol_reference": "4a14e72e0642d4a9345641f5aad70893daf20e8a"
+}
