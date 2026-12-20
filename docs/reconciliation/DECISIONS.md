@@ -279,3 +279,12 @@ the whole-commit refusal in #25. The [R04 replay](core-cons-01/ext-integration.m
 checks one selected source mapping and passive wheel. Matching bytes carry
 no builder, publisher, installation or activation authority. Registry review
 and release admission remain separate. Native CAL 0.2.1 stays on hold.
+
+## CORE-CONS-01 · Feedback and visual assets
+
+**Status** · Candidate, 20 December 2026. Preserve both original proposals.
+The [consumer checks](core-cons-01/feedback-visual.md) keep Voice events,
+Visual status and Core delivery evidence distinct. The asset checker and
+EVOL jointly verify the supplied bytes. A nominal link does not establish
+physical geometry. Both RFCs retain their original acceptance criteria.
+The current interfaces, Foundation root and hardware permissions stay unchanged.
