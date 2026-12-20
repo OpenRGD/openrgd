@@ -6,6 +6,7 @@ All notable changes to the OpenRGD repository and Python toolchain are documente
 
 ### Added
 
+- [CORE-CONS-01](docs/reconciliation/core-cons-01/README.md) records nine candidate coordination decisions, the Foundation review profile and the corresponding pull request revisions.
 - Active GitHub Actions validation for Python 3.10 and 3.12.
 - Windows executable build and CI artifact publication.
 - Versioned `contracts/` area and Agent Contracts `v0.1.0` as a convergence candidate.
