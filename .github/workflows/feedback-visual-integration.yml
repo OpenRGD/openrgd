@@ -1,0 +1,92 @@
+name: Feedback and visual asset reconciliation
+
+on:
+  pull_request:
+    branches: [main]
+    paths: &inputs
+      - 'contracts/feedback/v0.1.0/**'
+      - 'contracts/visual/v0.1.0/**'
+      - 'tests/test_visual_assets_candidate.py'
+      - 'tools/check_visual_asset_bundle.py'
+      - 'tests_feedback_assets/**'
+      - 'tools/check_feedback_assets_intake.py'
+      - 'tools/check_common_abi_intake.py'
+      - '.github/workflows/feedback-visual-integration.yml'
+  push:
+    branches: [main]
+    paths: *inputs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: feedback-visual-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  integration:
+    name: Voice, Visual, Console and EVOL on Python ${{ matrix.python }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Verify the original intakes and the incoming pair
+        env:
+          PREVIOUS: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          python tools/check_common_abi_intake.py 02d127a7859bc30c71c59a22fe981de588ebe9e1
+          python tools/check_foundation_intake.py 6c92a248405fced1a20e37b45bd98a3317b2f29d
+          python tools/check_ext_intake.py b06d556291883006d530590a12663059c510184e
+          if [ "$GITHUB_EVENT_NAME" != workflow_dispatch ]; then
+            git rev-parse --verify "$PREVIOUS^{commit}"
+            if ! git cat-file -e "$PREVIOUS:tools/check_feedback_assets_intake.py" 2>/dev/null; then
+              python tools/check_feedback_assets_intake.py
+            fi
+          fi
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-voice
+          ref: ccfb4a434e60bc97ecdd0777d59f0c84fe0d2bdd
+          path: .upstream/voice
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-visual-feedback
+          ref: b359add664a00ab738d571015a07066964ea30f0
+          path: .upstream/visual
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-console
+          ref: 9a3563698ac37470ecd8d50ead7cf0c88857d528
+          path: .upstream/console
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/openrgd
+          ref: 8eb2b8b2fff47d76b6b6d5800b3baaf96b3d8bc4
+          path: .upstream/evol
+          persist-credentials: false
+      - name: Run existing suites and offline exchanges
+        run: |
+          python -m pip install 'typer>=0.9.0' 'rich>=13.0.0' jsonschema==4.23.0
+          python -B tests_feedback_assets/exchange.py
+          python -BO tests_feedback_assets/exchange.py
+          git diff --exit-code HEAD --
+          for owner in voice visual console evol; do
+            git -C ".upstream/$owner" diff --exit-code HEAD --
+          done

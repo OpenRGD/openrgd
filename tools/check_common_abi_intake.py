@@ -41,7 +41,7 @@ def require(condition, reason):
         raise SystemExit(reason)
 
 
-def check_intake(revision, *, base, inputs, added, updated):
+def check_intake(revision, *, base, inputs, added, updated, markdown_breaks=()):
     target = git("rev-parse", "--verify", "--end-of-options", revision + "^{commit}").strip()
     git("merge-base", "--is-ancestor", base, target)
     inventory = git("show", f"{base}:{REGISTER}/baseline.csv")
@@ -70,7 +70,14 @@ def check_intake(revision, *, base, inputs, added, updated):
         mode = original[path].split()[0] if path in updated else "100644"
         require(mode in {"100644", "100755"} and actual[path].startswith(f"{mode} blob "),
                 f"Unexpected mode at {path}")
-    git("diff", "--check", base, target)
+    # A reviewed Markdown hard break is part of the original bytes. Only
+    # an exact incoming blob can be declared here, never a new review path.
+    exclusions = []
+    for path, oid in markdown_breaks:
+        require(path in incoming and path.endswith(".md") and actual[path] == "100644 blob " + oid,
+                f"Unexpected Markdown source {path}")
+        exclusions.append(f":(exclude,literal){path}")
+    git("diff", "--check", base, target, "--", ".", *exclusions)
     print(f"PASS {target}  {len(incoming)} original files, {len(added | updated)} review files")
 
 

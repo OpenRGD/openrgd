@@ -8,6 +8,8 @@ The [review baseline](evidence.md) pins the 56 incoming pull requests. The
 records the first candidate lot and its consumer checks. The
 [Foundation integration](foundation-integration.md) covers the second lot.
 [Module distribution and Manager ABI](ext-integration.md) covers the third.
+[Feedback and visual assets](feedback-visual.md) records two separate
+candidate reviews and their consumer checks.
 
 A disposition applies only to the named question. **ACCEPT** permits reuse in
 candidate work. **CHANGE** identifies a specific gap and its proposed remedy.
@@ -40,7 +42,8 @@ values through separate typed references. Use the existing CAL vocabulary for
 exact comparisons within its declared scope. Choose the detached ACT binding
 and a separate adoption receipt. The [synthetic exchange](foundation-integration.md)
 covers the static review path. Forge packaging, adopted mappings and current
-authority remain open.
+authority remain open. The [asset review](feedback-visual.md) checks
+exact Foundation bytes and preserves unresolved links.
 
 [Foundation #24](https://github.com/OpenRGD/openrgd/pull/24#issuecomment-7260525621) ·
 [ACT #35](https://github.com/OpenRGD/openrgd/issues/35#issuecomment-7313701236) ·
@@ -280,6 +283,8 @@ and verified capabilities, negotiated limits, presence, availability and
 lifecycle separately. Show unknown, stale, unsupported, ambiguous and foreign
 scope explicitly. Redact raw selectors. Keep operation authorization separate
 and controls disabled in the offline view. Refer binding changes to [R02](#r02).
+The [Feedback review](feedback-visual.md) shows why a driver status cannot
+establish physical delivery.
 
 **HOLD · Managed Voice.** Wait for reviewed PERIPH HW-01B/C interfaces,
 binding, lease, isolation, lifecycle and actual owner tests. Continue local
