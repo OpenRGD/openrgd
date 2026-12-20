@@ -288,3 +288,12 @@ Visual status and Core delivery evidence distinct. The asset checker and
 EVOL jointly verify the supplied bytes. A nominal link does not establish
 physical geometry. Both RFCs retain their original acceptance criteria.
 The current interfaces, Foundation root and hardware permissions stay unchanged.
+
+## CORE-CONS-01 · Reality Ingress and observation authority
+
+**Status** · Candidate, 21 December 2026. Preserve CORE-RI-01 and CORE-RI-02.
+The [R06 review](core-cons-01/reality-ingress.md) confirms the stored
+reference boundary and local Work fencing. RI #22 can lose an acceptance
+bound when an earlier reservation expires. Require RI correction and
+independent Chronograf revalidation. Operational D02–D04, live consumption,
+History writes and physical trials remain on hold.

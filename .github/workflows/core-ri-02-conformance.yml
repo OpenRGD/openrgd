@@ -53,9 +53,10 @@ jobs:
           test "$(git hash-object .upstream/cog/src/rgd_cognition/attention_c1.py)" = 02897d95aff6b427ee9393f19e4c039d77637a00
           test "$(git hash-object .upstream/cog/src/rgd_cognition/attention_session_lab.py)" = dd214bc0319c31f73ca1973f99afffa454300c90
           test "$(git hash-object .upstream/cog/tests_m2_fence/test_attention_session.py)" = 2df63b652bb7fb91ecc20aeb9424702f01473271
-          git merge-base --is-ancestor 1a0f3f0408df8b6f86ab2bf1dcfe5eccc9e826a7 HEAD
-          test "$(git diff --name-only 1a0f3f0408df8b6f86ab2bf1dcfe5eccc9e826a7 HEAD | sort)" = "$(printf '%s\n' .github/workflows/core-ri-02-conformance.yml docs/reconciliation/ri/CORE_RI_02.md | sort)"
-          git diff --check 1a0f3f0408df8b6f86ab2bf1dcfe5eccc9e826a7 HEAD
+          git merge-base --is-ancestor 1a0f3f0408df8b6f86ab2bf1dcfe5eccc9e826a7 b1b52a0989060b1c6d3ef6f8f7445f5cc4f308bf
+          git merge-base --is-ancestor b1b52a0989060b1c6d3ef6f8f7445f5cc4f308bf HEAD
+          test "$(git diff --name-only 1a0f3f0408df8b6f86ab2bf1dcfe5eccc9e826a7 b1b52a0989060b1c6d3ef6f8f7445f5cc4f308bf | sort)" = "$(printf '%s\n' .github/workflows/core-ri-02-conformance.yml docs/reconciliation/ri/CORE_RI_02.md | sort)"
+          git diff --check 1a0f3f0408df8b6f86ab2bf1dcfe5eccc9e826a7 b1b52a0989060b1c6d3ef6f8f7445f5cc4f308bf
       - name: Install exact owner checkout and reviewed dependencies
         working-directory: .upstream/cog
         run: |

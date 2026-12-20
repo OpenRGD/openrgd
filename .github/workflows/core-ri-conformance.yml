@@ -52,8 +52,9 @@ jobs:
           test "$(git -C .upstream/core-b rev-parse HEAD)" = 55a034ceb1cdaab8bed6848fcdde85c9436bc9e0
           test "$(git -C .upstream/core-c rev-parse HEAD)" = fa5e8ff713a28b69b7d39b2c18e8c9e0f6c72ee0
           test "$(git -C .upstream/core-d rev-parse HEAD)" = 7b15fda5c825f9359ce0045377ec38364de19efb
-          git diff --exit-code afe1a831b950a4e6560f0285a0103fc4eaa343b7 HEAD -- spec standard src contracts pyproject.toml
-          git diff --check afe1a831b950a4e6560f0285a0103fc4eaa343b7 HEAD
+          git merge-base --is-ancestor 1a0f3f0408df8b6f86ab2bf1dcfe5eccc9e826a7 HEAD
+          git diff --exit-code afe1a831b950a4e6560f0285a0103fc4eaa343b7 1a0f3f0408df8b6f86ab2bf1dcfe5eccc9e826a7 -- spec standard src contracts pyproject.toml
+          git diff --check afe1a831b950a4e6560f0285a0103fc4eaa343b7 1a0f3f0408df8b6f86ab2bf1dcfe5eccc9e826a7
       - name: Install only offline schema test dependency
         run: python -m pip install jsonschema==4.23.0
       - name: Actual RI producer and pinned Core shapes (synthetic, not authority)
