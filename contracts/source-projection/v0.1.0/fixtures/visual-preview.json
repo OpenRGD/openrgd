@@ -1,0 +1,243 @@
+{
+  "schema_version": "openrgd.source-projection.v0.1-candidate",
+  "profile_id": "org.openrgd.visual-feedback.passive-preview",
+  "repository_uri": "https://github.com/OpenRGD/rgd-visual-feedback",
+  "git_commit": "b359add664a00ab738d571015a07066964ea30f0",
+  "git_tree": "aef1c0a9a49487c35a893b321ab75e80363567b2",
+  "module_id": "org.openrgd.visual-feedback",
+  "module_version": "0.3.0-alpha.1",
+  "package_root": "rgd_visual_preview",
+  "limits": {
+    "source_files": 32,
+    "file_bytes": 65536,
+    "total_bytes": 262144,
+    "wheel_bytes": 1048576
+  },
+  "inputs": [
+    {
+      "destination": "LICENSE",
+      "source_path": "LICENSE",
+      "git_blob_sha1": "96f4a610a83139ac96d915e26033fa0805644229",
+      "mode": "100644",
+      "size_bytes": 1077,
+      "sha256": "sha256:b5f4cc499e460f9df1a9abf2605ab389415c17838e0d763608966774e2ab211d"
+    },
+    {
+      "destination": "pyproject.toml",
+      "source_path": "packaging/preview/pyproject.toml",
+      "git_blob_sha1": "36a39bb16b47bf190e5b55971c5a14337532ce31",
+      "mode": "100644",
+      "size_bytes": 659,
+      "sha256": "sha256:4de2584def97329d8f2f9c643fa04fb5234497d9fa5e0ef544ccb0d1006df4d5"
+    },
+    {
+      "destination": "rgd_visual_preview/__init__.py",
+      "source_path": "packaging/preview/__init__.py",
+      "git_blob_sha1": "ff9cc8fbccd4639c00728c0b5d64652dfe9968f2",
+      "mode": "100644",
+      "size_bytes": 81,
+      "sha256": "sha256:5aab0a4dc5aa4c7edc7713605cc364890e95b5cb0e8369d88706280244a11b37"
+    },
+    {
+      "destination": "rgd_visual_preview/__main__.py",
+      "source_path": "packaging/preview/__main__.py",
+      "git_blob_sha1": "f9472adb906f5ccc08f5cbffe97faa054a89a3c4",
+      "mode": "100644",
+      "size_bytes": 64,
+      "sha256": "sha256:c1934b7bf38953cfc86d7f8b523213a3857ac5b7ca62f7fdf6d88369977bdd99"
+    },
+    {
+      "destination": "rgd_visual_preview/contracts/cognitive-expression-proposal.v0.1-candidate.schema.json",
+      "source_path": "contracts/cognitive-expression-proposal.v0.1-candidate.schema.json",
+      "git_blob_sha1": "3df3e17ece8e38f1ec8b57bd4083f017cd8dbc51",
+      "mode": "100644",
+      "size_bytes": 7308,
+      "sha256": "sha256:c089ef737777870b7bbb2612c0d325fb764dbce205099994fa61be042ff64cde"
+    },
+    {
+      "destination": "rgd_visual_preview/contracts/expression-director-result.v0.1-candidate.schema.json",
+      "source_path": "contracts/expression-director-result.v0.1-candidate.schema.json",
+      "git_blob_sha1": "2dbe41477ee8d58999dd2722b17092711ff4356a",
+      "mode": "100644",
+      "size_bytes": 3743,
+      "sha256": "sha256:20e9701a55c6de725121091113cce55ef3562259d1ba941a43a662aba3d6b185"
+    },
+    {
+      "destination": "rgd_visual_preview/contracts/expression-director-step.v0.1-candidate.schema.json",
+      "source_path": "contracts/expression-director-step.v0.1-candidate.schema.json",
+      "git_blob_sha1": "1fdba7c709f8c6c3015f89332e8d14836d664224",
+      "mode": "100644",
+      "size_bytes": 1875,
+      "sha256": "sha256:8ab3ae96b222a674d5d1d40c4f9200928429d5e913b0218e07bd26ba04e03661"
+    },
+    {
+      "destination": "rgd_visual_preview/contracts/eye-compose-input.v0.1-candidate.schema.json",
+      "source_path": "contracts/eye-compose-input.v0.1-candidate.schema.json",
+      "git_blob_sha1": "35f2098054698e4e1b27be4244c3d534b0ec751d",
+      "mode": "100644",
+      "size_bytes": 5050,
+      "sha256": "sha256:80e419ee8dae25b05990c7f15b37b37dd902d2d51b21ed8d00f46b507df47f65"
+    },
+    {
+      "destination": "rgd_visual_preview/contracts/eye-compose-result.v0.1-candidate.schema.json",
+      "source_path": "contracts/eye-compose-result.v0.1-candidate.schema.json",
+      "git_blob_sha1": "0391e044d868ba598c750d406e148763352fc777",
+      "mode": "100644",
+      "size_bytes": 7701,
+      "sha256": "sha256:d5788d95779c7b2ab58a42894a6c646140311570a084fd5fe8d40b62d68c2bfd"
+    },
+    {
+      "destination": "rgd_visual_preview/contracts/eye-expression.v0.1-candidate.schema.json",
+      "source_path": "contracts/eye-expression.v0.1-candidate.schema.json",
+      "git_blob_sha1": "61191bd26100385499184b2eed5242f4b1ac81dd",
+      "mode": "100644",
+      "size_bytes": 5273,
+      "sha256": "sha256:856324490e380dd352ac9d76616ca69038512e2e1cfbb3516a018cde086f6829"
+    },
+    {
+      "destination": "rgd_visual_preview/contracts/eye-frame-plan.v0.1-candidate.schema.json",
+      "source_path": "contracts/eye-frame-plan.v0.1-candidate.schema.json",
+      "git_blob_sha1": "6cd715c626263f6968ebd65c55edf7e45242087c",
+      "mode": "100644",
+      "size_bytes": 4088,
+      "sha256": "sha256:f01e038910a589193adfd3deadad144d8f24377a97f8ec9c9bfd144e6a7254c9"
+    },
+    {
+      "destination": "rgd_visual_preview/contracts/eye-pack.v0.1-candidate.schema.json",
+      "source_path": "contracts/eye-pack.v0.1-candidate.schema.json",
+      "git_blob_sha1": "25ba5df31d193cd907f186be928d300e72051b84",
+      "mode": "100644",
+      "size_bytes": 8863,
+      "sha256": "sha256:5c92ea80547df94a06ca46c1c0564b2fa56f1e83dd333af5ee64738773d1e73f"
+    },
+    {
+      "destination": "rgd_visual_preview/contracts/visual-studio-profile.v0.1-candidate.schema.json",
+      "source_path": "contracts/visual-studio-profile.v0.1-candidate.schema.json",
+      "git_blob_sha1": "08426a2325cdb763720b9943b4aa1bdd34d46a30",
+      "mode": "100644",
+      "size_bytes": 3994,
+      "sha256": "sha256:0b0a379c057aa2ffdd6aa93e402130278dcc758a7776728e3469be174319912f"
+    },
+    {
+      "destination": "rgd_visual_preview/contracts/visual-studio-profile.v0.2-candidate.schema.json",
+      "source_path": "contracts/visual-studio-profile.v0.2-candidate.schema.json",
+      "git_blob_sha1": "0a602c7c6236ebee9086b36935eecc3da200f410",
+      "mode": "100644",
+      "size_bytes": 11599,
+      "sha256": "sha256:c1a9cc197dc8b5af3f2334eec5c6f6aa46c09e170324df86bc8581c2177fbb98"
+    },
+    {
+      "destination": "rgd_visual_preview/expression_director.py",
+      "source_path": "src/rgd_visual/expression_director.py",
+      "git_blob_sha1": "3edf5c522591081d67c7a8f85caaad38e79a3ca6",
+      "mode": "100644",
+      "size_bytes": 8439,
+      "sha256": "sha256:71e92d2818cf8f5a4ffd2815d58c00cc203dce68fa7d2cc40469d9f051c9e557"
+    },
+    {
+      "destination": "rgd_visual_preview/expression_packs.py",
+      "source_path": "src/rgd_visual/expression_packs.py",
+      "git_blob_sha1": "8e7ee0fc9ab0b395c5fd75a1e64614ab0a6e23c4",
+      "mode": "100644",
+      "size_bytes": 6946,
+      "sha256": "sha256:084d560e29ad28ecbc230d9a1f222ad5984b45ed681fcbbf1dc443405eb8fa02"
+    },
+    {
+      "destination": "rgd_visual_preview/expressions.py",
+      "source_path": "src/rgd_visual/expressions.py",
+      "git_blob_sha1": "5110af2e09bb62c6ee37660d119dd57e352417e6",
+      "mode": "100644",
+      "size_bytes": 8419,
+      "sha256": "sha256:19a33ff89d6ccd7715b1c0a96a4957ec7aa234e4154757632c5877a9454db31b"
+    },
+    {
+      "destination": "rgd_visual_preview/extensions/visual-preview.json",
+      "source_path": "packaging/preview/extension.json",
+      "git_blob_sha1": "bb529b225e188d2e03c7af58f92bab0fa5010c49",
+      "mode": "100644",
+      "size_bytes": 1796,
+      "sha256": "sha256:13a736b899eb7fd72cff0eceda99de21b6974fa76a8023f48dce68cf63ec3715"
+    },
+    {
+      "destination": "rgd_visual_preview/eye_composition.py",
+      "source_path": "src/rgd_visual/eye_composition.py",
+      "git_blob_sha1": "3a36e462b64960c61f253ee3962b454fac6e0476",
+      "mode": "100644",
+      "size_bytes": 11249,
+      "sha256": "sha256:6d89eefe5935da44db9aba691e107e860e867019446dbad90aebd9093f6fa29c"
+    },
+    {
+      "destination": "rgd_visual_preview/facade.py",
+      "source_path": "packaging/preview/facade.py",
+      "git_blob_sha1": "993e4131404873108d3b9be68f5aeac69aa551dc",
+      "mode": "100644",
+      "size_bytes": 2274,
+      "sha256": "sha256:e65fead43067f8d82fffdef2cec493eade248bc1b618b4a49504a3abda340fba"
+    },
+    {
+      "destination": "rgd_visual_preview/packs/eyes/core-v0.1.json",
+      "source_path": "packs/eyes/core-v0.1.json",
+      "git_blob_sha1": "fa803d7f79e5d20f5f2f7206add7c329405b0cfc",
+      "mode": "100644",
+      "size_bytes": 24271,
+      "sha256": "sha256:11b1ff623b4c7d9f1354e7073b028727b8487934d2c61fa13eafdd332a376d0f"
+    },
+    {
+      "destination": "rgd_visual_preview/preview_api.py",
+      "source_path": "src/rgd_visual/preview_api.py",
+      "git_blob_sha1": "62fa1a1575271edda046dbe3b20131ed17782706",
+      "mode": "100644",
+      "size_bytes": 1399,
+      "sha256": "sha256:dfb77e1fe71a5e4cb17c5aef201c4a5615b0915b96683e65666805d9457c9581"
+    },
+    {
+      "destination": "rgd_visual_preview/preview_json.py",
+      "source_path": "src/rgd_visual/preview_json.py",
+      "git_blob_sha1": "958206b0ac53a3162ad41f58dff881836a01a03f",
+      "mode": "100644",
+      "size_bytes": 1106,
+      "sha256": "sha256:78437aabec09de950a17c5043fc37650b30ef4bfa3d19494debf5a62c829de9e"
+    },
+    {
+      "destination": "rgd_visual_preview/studio.py",
+      "source_path": "src/rgd_visual/studio.py",
+      "git_blob_sha1": "c3a15f73ad50a50922ef12f8067e69655c5b5e7f",
+      "mode": "100644",
+      "size_bytes": 12935,
+      "sha256": "sha256:55b3db9267d7f9762249dae4551de8cb529b5baffcac23e4777989eeea449d28"
+    }
+  ],
+  "generators": [
+    {
+      "generator": "module-publication/v0.1.0/project_command_facade",
+      "destination": "rgd_visual_preview/openrgd_commands/rgd-visual-preview.json",
+      "sha256": "sha256:587a06d884cecdab2d8940de3ac341ed3391477cdada093e4fa51ade9ec13881",
+      "size_bytes": 656
+    },
+    {
+      "generator": "source-projection/v0.1.0/visual_manifest",
+      "destination": "rgd_visual_preview/module.openrgd.json",
+      "sha256": "sha256:dea65ded5a18b976ffdee6713883d174e8faba1851194392a777f2fd890bba4a",
+      "size_bytes": 971
+    }
+  ],
+  "build": {
+    "recipe": "pyproject.toml",
+    "backend": "setuptools.build_meta",
+    "source_date_epoch": "1764547200",
+    "toolchain": {
+      "build": "1.3.0",
+      "packaging": "25.0",
+      "pyproject-hooks": "1.2.0",
+      "setuptools": "80.9.0",
+      "wheel": "0.45.1"
+    },
+    "python_3_10_only": {
+      "tomli": "2.2.1"
+    },
+    "runtime_dependencies": [],
+    "python_requires": ">=3.10",
+    "output": "rgd_visual_feedback_preview-0.3.0a1-py3-none-any.whl"
+  },
+  "grants_authority": false
+}

@@ -271,3 +271,11 @@ compares the same synthetic design across the integrated Core and pinned
 consumers. A detached ACT preview and a proposed CAL coefficient have no
 authority over an AsBuilt revision. Automatic import, profile adoption and
 physical execution remain on hold.
+
+## CORE-CONS-01 · Module distribution and Manager ABI
+
+**Status** · Candidate, 20 December 2026. Preserve the eight EXT reviews and
+the whole-commit refusal in #25. The [R04 replay](core-cons-01/ext-integration.md)
+checks one selected source mapping and passive wheel. Matching bytes carry
+no builder, publisher, installation or activation authority. Registry review
+and release admission remain separate. Native CAL 0.2.1 stays on hold.

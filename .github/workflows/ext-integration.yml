@@ -1,0 +1,145 @@
+name: EXT integration and Visual source projection
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'contracts/module-vocabulary/v0.1.0/**'
+      - 'contracts/module-publication/v0.1.0/**'
+      - 'contracts/publication-trust/v0.1.0/**'
+      - 'contracts/release-ledger/v0.1.0/**'
+      - 'contracts/build-provenance/v0.1.0/**'
+      - 'contracts/release-admission/v0.1.0/**'
+      - 'contracts/module-planning/v0.1.0/**'
+      - 'contracts/manager-service/v0.1.0/**'
+      - 'contracts/source-projection/v0.1.0/**'
+      - 'docs/history/extension-architecture/**'
+      - 'tests_ext/**'
+      - 'tools/check_ext_intake.py'
+      - '.github/workflows/ext-integration.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'contracts/module-vocabulary/v0.1.0/**'
+      - 'contracts/module-publication/v0.1.0/**'
+      - 'contracts/publication-trust/v0.1.0/**'
+      - 'contracts/release-ledger/v0.1.0/**'
+      - 'contracts/build-provenance/v0.1.0/**'
+      - 'contracts/release-admission/v0.1.0/**'
+      - 'contracts/module-planning/v0.1.0/**'
+      - 'contracts/manager-service/v0.1.0/**'
+      - 'contracts/source-projection/v0.1.0/**'
+      - 'docs/history/extension-architecture/**'
+      - 'tests_ext/**'
+      - 'tools/check_ext_intake.py'
+      - '.github/workflows/ext-integration.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ext-integration-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  integration:
+    name: EXT consumers and Visual on Python ${{ matrix.python }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Verify the two earlier intakes and the incoming EXT stack
+        env:
+          PREVIOUS: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          python tools/check_common_abi_intake.py 02d127a7859bc30c71c59a22fe981de588ebe9e1
+          python tools/check_foundation_intake.py 6c92a248405fced1a20e37b45bd98a3317b2f29d
+          if [ "$GITHUB_EVENT_NAME" != workflow_dispatch ]; then
+            git rev-parse --verify "$PREVIOUS^{commit}"
+            if ! git cat-file -e "$PREVIOUS:tools/check_ext_intake.py" 2>/dev/null; then
+              python tools/check_ext_intake.py
+            fi
+          fi
+          git worktree add --detach .upstream/core 9c313230fd16ab660f5d191d2379494cd1f706fc
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-visual-feedback
+          ref: b359add664a00ab738d571015a07066964ea30f0
+          path: .upstream/visual
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-modules
+          ref: 30e01acb9346ec8fe754607346fcf757d86eed39
+          path: .upstream/registry_preview
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-modules
+          ref: 0268b3748042d04fd3561553616388368881e04a
+          path: .upstream/registry_legacy
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-module-manager
+          ref: acd89eb774e0223ce82df487902918bf9f06294b
+          path: .upstream/manager
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-modules
+          ref: 8c50645b6fbc73d73a87a278bf2009fa83f3705d
+          path: .upstream/registry_publication
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-calibration
+          ref: 81700401e2fa6d370a86b6c1f5a48802bc5f1fc7
+          path: .upstream/cal
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-console
+          ref: b331dd32415eeda0d107676920a6dea91170cc4f
+          path: .upstream/console
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-console
+          ref: 9a3563698ac37470ecd8d50ead7cf0c88857d528
+          path: .upstream/console_client
+          persist-credentials: false
+      - name: Install review dependencies
+        run: |
+          python -m pip install jsonschema==4.23.0 packaging==25.0 build==1.3.0 pyproject-hooks==1.2.0 \
+            setuptools==80.9.0 wheel==0.45.1 tuf==7.0.1 'securesystemslib[crypto]==1.6.0' \
+            'tomli==2.2.1; python_version < "3.11"'
+      - name: Exercise all eight integrated contracts with Registry and Manager
+        run: python tests_ext/run.py contracts
+      - name: Replay Visual and independently rebuild the passive wheel
+        run: python tests_ext/run.py visual
+      - name: Test the independent Rust client against the integrated schemas and Python service
+        if: matrix.python == '3.12'
+        env:
+          RUSTUP_TOOLCHAIN: 1.90.0
+          RGD_CORE_CONTRACTS: ${{ github.workspace }}/contracts
+        working-directory: .upstream/console_client
+        run: |
+          rustup toolchain install 1.90.0 --profile minimal
+          echo '19903027dd76d978eefc86a6490e612a4a0ead2841212c945d4c9d0da7fcf704  services/manager-client/Cargo.lock' | sha256sum --check
+          cargo test --locked --manifest-path services/manager-client/Cargo.toml
+          cargo build --locked --manifest-path services/manager-client/Cargo.toml
+          python "$GITHUB_WORKSPACE/tests_ext/run.py" console
+      - name: Confirm tracked sources are unchanged
+        run: git diff --exit-code HEAD --
