@@ -5,7 +5,8 @@
 Revision 1 covers common interfaces and the next checks each project can run.
 The [review baseline](evidence.md) pins the 56 incoming pull requests. The
 [Foundation profile](foundation.md) details R01. The [Common ABI integration](common-abi.md)
-records the first candidate lot and its consumer checks.
+records the first candidate lot and its consumer checks. The
+[Foundation integration](foundation-integration.md) covers the second lot.
 
 A disposition applies only to the named question. **ACCEPT** permits reuse in
 candidate work. **CHANGE** identifies a specific gap and its proposed remedy.
@@ -36,8 +37,9 @@ retains its own acceptance process.
 Keep the V1 source tree intact. Bind nominal, installed, calibrated and observed
 values through separate typed references. Use the existing CAL vocabulary for
 exact comparisons within its declared scope. Choose the detached ACT binding
-and a separate adoption receipt. Test the first cross-project exchange before
-adding fields to the standard.
+and a separate adoption receipt. The [synthetic exchange](foundation-integration.md)
+covers the static review path. Forge packaging, adopted mappings and current
+authority remain open.
 
 [Foundation #24](https://github.com/OpenRGD/openrgd/pull/24#issuecomment-7260525621) ·
 [ACT #35](https://github.com/OpenRGD/openrgd/issues/35#issuecomment-7313701236) ·

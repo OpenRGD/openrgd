@@ -1,0 +1,34 @@
+{
+  "scope": "R01 synthetic static review only",
+  "git_revisions": {
+    "core": "06fd57f37b7dd810734873608e694e105258e0e0",
+    "standard": "afe1a831b950a4e6560f0285a0103fc4eaa343b7",
+    "history": "e793d29ea51b95635ed052e55feb88a56853bf34",
+    "evol": "74256e7b4e675f437d79a011a5ea04fd441aec01",
+    "cal": "609fac5a833e17df52e5fbe9a7fad39143f8d956",
+    "act": "3b3fcb5e137dff75d2cf278155516f7ff439a291"
+  },
+  "design": {
+    "digest_profile": "OPENRGD_SOURCE_TREE_SHA256_V1",
+    "source_root": "sha256:16399d548b339e3536cfff2bc4ed92b6e2dffe1479e41106ee6fba23ce22c2b8"
+  },
+  "as_built_revision": {
+    "record_id": "r0",
+    "digest_profile": "EVOL_V02_PYTHON_SORTED_JSON_SHA256",
+    "record_digest": "sha256:fe827a04b7903ac236795ec3573888ddfad3fd9ca29ccb8bdbf965e14cc9e77a"
+  },
+  "raw_sha256": {
+    "profile": "sha256:80c52f9ed8d745def0c37fea1db688dc3725929c68aa592b1f3f77bab97ac1c3",
+    "as-built": "sha256:cdc0c174232e76f772086230f9b408ce182ba750c2cedb61c38593125954132c",
+    "template": "sha256:6b58be5cec6f414ea672524b83d22fb001f0bf6b8e781a320450e66d723fc13f",
+    "session": "sha256:b48974f0cc7a69d22af4b996611e0d2914b0490ca27ba4cbd921826426cf7ab8",
+    "correction": "sha256:cbae5c81bd390a034d91ec06dcb21211abddf243b637d2a733dffe48643edeef",
+    "model": "sha256:ca531a16871c2022b40c11ecd3ee947d5d5c00f030b02e7a12c837a9cfa0a2bf",
+    "assertions": "sha256:bb0c9260c68b0bd0ce5cd37e61106257734354cd4dbba33f7209a47f992803f1",
+    "plan": "sha256:34438e7a84852b10aec48041d78195a341d49b159b3da7080ea43da1dc6fb9b2"
+  },
+  "unit_registry_raw_sha256": "sha256:8361d69a269f8fe1a049485f8b715e7d7995981a092df29a632bfd2bdac0ede5",
+  "last_event_raw_sha256": "sha256:db4fe0ca5a491f3c6cf22f826101269e80c0ce64d8bee7478b37b4bdf4dbb8b3",
+  "preview_source_root": "sha256:ef4b6c2c03f439d6a342c93155d560c244fbd22ac08d072aaf93ceba5d48a3e2",
+  "grants_authority": false
+}
