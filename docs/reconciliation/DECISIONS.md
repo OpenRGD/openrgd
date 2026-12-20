@@ -254,3 +254,11 @@ records Core's scoped responses to the originating projects. The
 [review baseline](core-cons-01/evidence.md) identifies the source revisions and
 the checks behind those responses. All maturity, merge, release and operational
 decisions retain their existing owners and processes.
+
+## CORE-CONS-01 · Common ABI baseline
+
+**Status** · Candidate, 20 December 2026. The [integration record](core-cons-01/common-abi.md)
+covers the three ABI packages and their two optional companions. Preserve
+the original revisions, synthetic evidence boundaries and individual maturity
+declarations. The combined checks do not promote the contracts or grant
+runtime, identity, History or physical authority.

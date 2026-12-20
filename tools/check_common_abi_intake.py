@@ -1,0 +1,76 @@
+"""Audit the CORE-CONS-01 intake against the immutable #66 inventory.
+
+Run on the initial integration revision (or pass it explicitly after merge).
+Later feature work has its own scope and can still run the conformance suites.
+"""
+import csv
+from pathlib import Path
+import subprocess
+import sys
+
+
+ROOT = Path(__file__).resolve().parents[1]
+BASE = "e47c4818df4bf4e70ea3c64afe3b445f3f007f10"
+REGISTER = "docs/reconciliation/core-cons-01"
+INPUTS = {"11", "13", "14", "38", "40"}
+ADDED = {
+    ".github/workflows/common-abi.yml",
+    "tools/check_common_abi_intake.py",
+    "tests_abi/conformance.py",
+    "tests_abi/run.py",
+    REGISTER + "/common-abi.md",
+}
+UPDATED = {"CHANGELOG.md", "docs/reconciliation/DECISIONS.md", REGISTER + "/README.md"}
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], cwd=ROOT, text=True)
+
+
+def tree(commit):
+    entries = {}
+    for entry in git("ls-tree", "-r", "-z", commit).split("\0"):
+        if entry:
+            metadata, path = entry.split("\t", 1)
+            entries[path] = metadata
+    return entries
+
+
+def require(condition, reason):
+    if not condition:
+        raise SystemExit(reason)
+
+
+def check(revision):
+    target = git("rev-parse", "--verify", "--end-of-options", revision + "^{commit}").strip()
+    git("merge-base", "--is-ancestor", BASE, target)
+    inventory = git("show", f"{BASE}:{REGISTER}/baseline.csv")
+    rows = [r for r in csv.DictReader(inventory.splitlines()) if r["pr"] in INPUTS]
+    require(len(rows) == len(INPUTS) and {r["pr"] for r in rows} == INPUTS, "Incomplete intake")
+    original, actual = tree(BASE), tree(target)
+    incoming = {}
+    for row in rows:
+        number, parent, head = row["pr"], row["base_sha"], row["head_sha"]
+        git("merge-base", "--is-ancestor", parent, head)
+        git("merge-base", "--is-ancestor", head, target)
+        before, after = tree(parent), tree(head)
+        require(before.items() <= after.items(), f"Non-additive input #{number}")
+        paths = after.keys() - before.keys()
+        require(len(paths) == int(row["changed_paths"]), f"Unexpected delta #{number}")
+        for path in paths:
+            require(path not in original and path not in incoming, f"Overlap at {path}")
+            require(after[path].startswith("100644 blob "), f"Unexpected mode at {path}")
+            require(actual.get(path) == after[path], f"Missing or changed input {path}")
+            incoming[path] = number
+        print(f"#{number} {head}  {len(paths)} original blobs")
+    require(actual.keys() - original.keys() == incoming.keys() | ADDED, "Unexpected additions")
+    require(original.keys() <= actual.keys(), "Deleted baseline path")
+    require({p for p in original if original[p] != actual[p]} == UPDATED, "Baseline drift")
+    for path in ADDED | UPDATED:
+        require(actual[path].startswith("100644 blob "), f"Unexpected mode at {path}")
+    git("diff", "--check", BASE, target)
+    print(f"PASS {target}  {len(incoming)} original files, {len(ADDED | UPDATED)} review files")
+
+
+if __name__ == "__main__":
+    check(sys.argv[1] if len(sys.argv) > 1 else "HEAD")

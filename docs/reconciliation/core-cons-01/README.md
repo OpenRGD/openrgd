@@ -4,7 +4,8 @@
 
 Revision 1 covers common interfaces and the next checks each project can run.
 The [review baseline](evidence.md) pins the 56 incoming pull requests. The
-[Foundation profile](foundation.md) details R01.
+[Foundation profile](foundation.md) details R01. The [Common ABI integration](common-abi.md)
+records the first candidate lot and its consumer checks.
 
 A disposition applies only to the named question. **ACCEPT** permits reuse in
 candidate work. **CHANGE** identifies a specific gap and its proposed remedy.
