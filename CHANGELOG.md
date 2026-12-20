@@ -6,6 +6,7 @@ All notable changes to the OpenRGD repository and Python toolchain are documente
 
 ### Added
 
+- [Foundation and model composition](docs/reconciliation/core-cons-01/foundation-integration.md) integrates three candidate reviews and checks one synthetic design with CAL, ACT and EVOL.
 - [Common ABI integration](docs/reconciliation/core-cons-01/common-abi.md) brings together the five candidate packages and checks their compatibility with the pinned Cognition consumer.
 - [CORE-CONS-01](docs/reconciliation/core-cons-01/README.md) records nine candidate coordination decisions, the Foundation review profile and the corresponding pull request revisions.
 - Active GitHub Actions validation for Python 3.10 and 3.12.

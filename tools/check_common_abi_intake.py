@@ -41,13 +41,13 @@ def require(condition, reason):
         raise SystemExit(reason)
 
 
-def check(revision):
+def check_intake(revision, *, base, inputs, added, updated):
     target = git("rev-parse", "--verify", "--end-of-options", revision + "^{commit}").strip()
-    git("merge-base", "--is-ancestor", BASE, target)
-    inventory = git("show", f"{BASE}:{REGISTER}/baseline.csv")
-    rows = [r for r in csv.DictReader(inventory.splitlines()) if r["pr"] in INPUTS]
-    require(len(rows) == len(INPUTS) and {r["pr"] for r in rows} == INPUTS, "Incomplete intake")
-    original, actual = tree(BASE), tree(target)
+    git("merge-base", "--is-ancestor", base, target)
+    inventory = git("show", f"{base}:{REGISTER}/baseline.csv")
+    rows = [r for r in csv.DictReader(inventory.splitlines()) if r["pr"] in inputs]
+    require(len(rows) == len(inputs) and {r["pr"] for r in rows} == inputs, "Incomplete intake")
+    original, actual = tree(base), tree(target)
     incoming = {}
     for row in rows:
         number, parent, head = row["pr"], row["base_sha"], row["head_sha"]
@@ -63,13 +63,17 @@ def check(revision):
             require(actual.get(path) == after[path], f"Missing or changed input {path}")
             incoming[path] = number
         print(f"#{number} {head}  {len(paths)} original blobs")
-    require(actual.keys() - original.keys() == incoming.keys() | ADDED, "Unexpected additions")
+    require(actual.keys() - original.keys() == incoming.keys() | added, "Unexpected additions")
     require(original.keys() <= actual.keys(), "Deleted baseline path")
-    require({p for p in original if original[p] != actual[p]} == UPDATED, "Baseline drift")
-    for path in ADDED | UPDATED:
+    require({p for p in original if original[p] != actual[p]} == updated, "Baseline drift")
+    for path in added | updated:
         require(actual[path].startswith("100644 blob "), f"Unexpected mode at {path}")
-    git("diff", "--check", BASE, target)
-    print(f"PASS {target}  {len(incoming)} original files, {len(ADDED | UPDATED)} review files")
+    git("diff", "--check", base, target)
+    print(f"PASS {target}  {len(incoming)} original files, {len(added | updated)} review files")
+
+
+def check(revision):
+    check_intake(revision, base=BASE, inputs=INPUTS, added=ADDED, updated=UPDATED)
 
 
 if __name__ == "__main__":

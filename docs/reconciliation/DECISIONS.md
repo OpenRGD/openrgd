@@ -262,3 +262,12 @@ covers the three ABI packages and their two optional companions. Preserve
 the original revisions, synthetic evidence boundaries and individual maturity
 declarations. The combined checks do not promote the contracts or grant
 runtime, identity, History or physical authority.
+
+## CORE-CONS-01 · Foundation and model composition
+
+**Status** · Candidate, 20 December 2026. Preserve the three source and
+Foundation reviews and their original checks. [R01 integration evidence](core-cons-01/foundation-integration.md)
+compares the same synthetic design across the integrated Core and pinned
+consumers. A detached ACT preview and a proposed CAL coefficient have no
+authority over an AsBuilt revision. Automatic import, profile adoption and
+physical execution remain on hold.
