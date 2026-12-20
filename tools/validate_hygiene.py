@@ -111,8 +111,20 @@ PLACEHOLDER_MARKERS = (
     "your_",
     "your-",
 )
-UNVERIFIED_CONTACT_DOMAIN = "@openrgd" + ".org"
 UNVERIFIED_URL_DOMAIN = "openrgd" + ".org"
+# The three EXT-01B.3D declarations name one offline build type.
+# Limit recognition to the original field, path and a single occurrence.
+BUILD_TYPE_URI = f"https://{UNVERIFIED_URL_DOMAIN}/build-types/pure-python-wheel-review/v0.1-candidate"
+PROVENANCE_ROOT = "contracts/build-provenance/v0.1.0/"
+BUILD_TYPE_DECLARATIONS = {
+    PROVENANCE_ROOT + "README.md": f"\nBuildType: `{BUILD_TYPE_URI}`. ",
+    PROVENANCE_ROOT + "provenance.py": f'\nBUILD_TYPE="{BUILD_TYPE_URI}"\n',
+    PROVENANCE_ROOT + "schemas/build-provenance.schema.json": (
+        '\n        "build_type": {\n'
+        f'          "const": "{BUILD_TYPE_URI}"\n'
+        '        },\n'
+    ),
+}
 LOCAL_PATH_PATTERNS = (
     re.compile(r"(?<![A-Za-z0-9_])/home/[A-Za-z0-9._-]+/"),
     re.compile(r"(?<![A-Za-z0-9_])" + "/mnt" + r"/data/"),
@@ -234,10 +246,9 @@ def scan_tracked_files(paths: Iterable[str]) -> list[str]:
                 )
 
         if active_contact_scope(path):
-            if UNVERIFIED_CONTACT_DOMAIN in text or (
-                UNVERIFIED_URL_DOMAIN in text
-                and "github.com/OpenRGD/openrgd" not in text
-            ):
+            declaration = BUILD_TYPE_DECLARATIONS.get(path)
+            remaining = text.replace(declaration, "\n", 1) if declaration else text
+            if UNVERIFIED_URL_DOMAIN in remaining.casefold():
                 errors.append(
                     f"unverified OpenRGD contact/domain assertion outside "
                     f"the registered draft-spec scope: {path}"

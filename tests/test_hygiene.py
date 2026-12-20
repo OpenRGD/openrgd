@@ -100,3 +100,29 @@ def test_active_toolchain_metadata_has_no_unverified_contact() -> None:
     assert ("@" + unverified_domain) not in pyproject
     assert "Cognitive BIOS" not in pyproject
     assert "Cognitive BIOS" not in main
+
+
+def test_offline_build_type_has_exact_context_and_no_contact_exemption(tmp_path: Path) -> None:
+    module = _load_hygiene_module()
+    module.ROOT = tmp_path
+    uri = module.BUILD_TYPE_URI
+    for path in module.BUILD_TYPE_DECLARATIONS:
+        target = tmp_path / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        source = (ROOT / path).read_text(encoding="utf-8")
+        assert source.count(uri) == 1
+        target.write_text(source, encoding="utf-8")
+        assert module.scan_tracked_files([path]) == []
+        for changed in (
+            source + source,
+            source.replace(uri, uri + "/other"),
+            source.replace(uri, " " + uri),
+            source + "\nhttps://github.com/OpenRGD/openrgd\n" + uri,
+            source + "\noperator@" + module.UNVERIFIED_URL_DOMAIN.upper(),
+        ):
+            target.write_text(changed, encoding="utf-8")
+            assert any("unverified OpenRGD" in error for error in module.scan_tracked_files([path]))
+
+        other = "contracts/other.md"
+        (tmp_path / other).write_text(source, encoding="utf-8")
+        assert any("unverified OpenRGD" in error for error in module.scan_tracked_files([other]))

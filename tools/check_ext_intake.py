@@ -21,5 +21,8 @@ ADDED = {
 if __name__ == "__main__":
     check_intake(
         sys.argv[1] if len(sys.argv) > 1 else "HEAD",
-        base=BASE, inputs=INPUTS, added=ADDED, updated=UPDATED,
+        base=BASE, inputs=INPUTS, added=ADDED,
+        updated=UPDATED | {
+            "tools/check_common_abi_intake.py", "tools/validate_hygiene.py", "tests/test_hygiene.py",
+        },
     )

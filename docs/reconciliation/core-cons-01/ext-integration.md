@@ -17,8 +17,15 @@ The [source merge](https://github.com/OpenRGD/openrgd/commit/8c8973fbc84094013d8
 joins that baseline to the tip of the following stack. The [intake
 check](../../../tools/check_ext_intake.py) reuses the [#66 inventory](baseline.csv)
 and checks ancestry, all 61 original blobs and modes, including the eight
-workflows. The only other changes are eight new review paths and three
-documentation updates.
+workflows. The review adds eight paths, updates three documents and
+adapts the [shared intake check](../../../tools/check_common_abi_intake.py)
+to retain existing executable modes. New review files still require mode
+100644. Two further changes concern the [hygiene check](../../../tools/validate_hygiene.py) and
+[its tests](../../../tests/test_hygiene.py). The offline build type in #25
+is an identifier. The scanner recognizes its exact declaration once in
+each of the README, Python constant and schema. An extra domain, email or
+altered declaration still fails, even alongside a GitHub repository link.
+The draft-specification registry and release restrictions stay intact.
 
 | PR | Revision | Files | Package |
 |---|---|---:|---|
