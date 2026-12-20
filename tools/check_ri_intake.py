@@ -14,7 +14,6 @@ ADDED = {
     ".github/workflows/ri-integration.yml",
     "tools/check_ri_intake.py",
     "tests_ri/exchange.py",
-    "tests_ri/receiver_order.py",
     REGISTER + "/reality-ingress.md",
 }
 

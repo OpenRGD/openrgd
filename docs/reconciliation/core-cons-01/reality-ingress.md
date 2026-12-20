@@ -15,7 +15,7 @@ describe their historical snapshots.
 |---|---|
 | Stored RI #23 | **ACCEPT** the reference and offline checks. The original [schema blob](https://github.com/OpenRGD/rgd-reality-ingress/blob/8f1929b9cf6663caae9b6e1abfed411ed46be58d/contracts/consumer-observation-ref.v0.1-candidate.schema.json) remains `3d92e074e71593bf6db0a735394c628ea131668d`. Availability, payload access, purpose, consent and local integrity remain separate. |
 | D02 | **ACCEPT** local checks with independent fixture owners. PERIPH replays denials against the stored RI reader and the COG Work session separately. A ready checkpoint carries no grant. **HOLD** real authorization and current consent. |
-| D03 | **ACCEPT** conservative interval arithmetic in the fixture. **CHANGE** receiver order on RI #22. **HOLD** operational time and joint acceptance. |
+| D03 | **ACCEPT** conservative interval arithmetic in the fixture. RI #24 passes the order checks. **CHANGE** the C1 timestamp compatibility evidence. **HOLD** operational time and joint acceptance. |
 | D04 | **ACCEPT** explicit loss notification in a local test. **HOLD** automatic end-to-end cancellation, propagation bounds and authenticated recovery. |
 
 The retained [COG archive test](https://github.com/OpenRGD/rgd-reality-ingress/blob/8f1929b9cf6663caae9b6e1abfed411ed46be58d/tests_temporal_external/test_cog_temporal_boundary.py)
@@ -28,16 +28,17 @@ and [EVOL](https://github.com/OpenRGD/openrgd/pull/44#issuecomment-7318794596)
 boundaries. RI-H10 still requires an appropriate versioned payload and
 independent authority before any canonical History append.
 
-## Receiver order · CHANGE
+## Receiver order on RI #22 and RI #24
 
 [RI's handoff](https://github.com/OpenRGD/rgd-reality-ingress/pull/15#issuecomment-7892001080)
 and [Chronograf's review](https://github.com/OpenRGD/rgd-reality-ingress/pull/15#issuecomment-7894266287)
 concern the B.2D fixture. [RI's stored disposition](https://github.com/OpenRGD/rgd-reality-ingress/pull/15#issuecomment-7894466509)
-keeps the two tracks separate. The [order probe](../../../tests_ri/receiver_order.py)
-uses RI's reservation, submission and take operations. Ordinal 1 has a receiver
+keeps the two tracks separate. The [RI order suite](https://github.com/OpenRGD/rgd-reality-ingress/blob/b99f6712e04ae43f2fd0d5d02e75c52353a7bc04/tests_live_order/test_receiver_order.py)
+provides the historical probe and strict controls. Ordinal 1 has a receiver
 marker at 150 ns and lacks a source acknowledgement. Ordinal 3 may have a marker
 at 180 ns. Ordinal 2 submits its receiver marker around ordinal 1's exclusive
 association deadline. All four combinations of source halves 1 and 3 are tested.
+The following table describes **frozen #22**.
 
 | Marker 2 | Marker 3 | One tick before expiry | At expiry | One tick after |
 |---|---|---|---|---|
@@ -51,29 +52,47 @@ when the first pending reservation expires. The third marker supplies only
 an upper bound for the second. The test checks the actual pair, ticket,
 terminal reason and reservation accounting. It never forwards these bytes.
 
-**Required return.** RI M2.1B.2D.1 must retain the relevant bounds through
-discard or withhold ambiguous order within the existing budget. Each proven
-regression must yield `STREAM_LOST` with `RECEIVER_ORDER_REGRESSION` and no
-bytes. Chronograf CHR-0.3B.2C.1 should repeat the independent check on the
-corrected revision. Keep operational D03 on hold pending actual receiver
-capture and a qualified clock relation, including boot, domain and uncertainty.
+**Corrected candidate.** [RI #24](https://github.com/OpenRGD/rgd-reality-ingress/pull/24)
+retains the lower and upper acceptance bounds of each outstanding slot
+through discard. On the [D.1R revision](https://github.com/OpenRGD/rgd-reality-ingress/pull/15#issuecomment-7896476590)
+all 24 regressions yield `STREAM_LOST` with `RECEIVER_ORDER_REGRESSION` and
+no payload. The 48 controls keep ordinary FIFO. The owner suite also covers
+nine symmetric upper-bound cases, expired joins and uncertainty after release.
+Core reran the same [initial probe](https://github.com/OpenRGD/openrgd/blob/f6389120805f0fc72fd5c889b2b6290deed458f9/tests_ri/receiver_order.py)
+against both revisions locally. CI reuses RI's suite to keep one maintained
+matrix. Chronograf owns independent CHR-0.3B.2C.1 revalidation. Actual
+receiver capture and a qualified clock relation, including boot, domain and
+uncertainty, remain prerequisites to operational D03.
 
 ## What crosses the consumer boundary
 
-The [three Core tests](../../../tests_ri/exchange.py) use the existing RI and
+The [four Core tests](../../../tests_ri/exchange.py) use the existing RI and
 COG drivers. With a synthetic interval of [100.25, 100.75] and the existing
 age A, the exclusive use limit is 100 + A. Lease and consent must each cover
 through 101 + A exclusive. Native receipt (9,000,000), receiver acceptance
 (158), release (200) and arrival (220) remain separate. RI completes fixture
-accounting only. The unmodified normalized sample reaches the COG negative
-probe and fails with `SOURCE_SCOPE_CHANGED` before receipt validation.
-The historical COG equality test remains intact. Matching source binding and
-a qualified distinct receipt path require the paired B.3B review.
+accounting only. The unmodified normalized sample then reaches COG #21.
 
-In two other cases, independent COG fixture Work is already running.
+**CHANGE · UTC fraction compatibility.** The [RI fixture](https://github.com/OpenRGD/rgd-reality-ingress/blob/b99f6712e04ae43f2fd0d5d02e75c52353a7bc04/tests_live_pairing/test_live_pairing.py)
+supplies `console_received_at` with nine fractional digits. The
+[C1 format checker](https://github.com/OpenRGD/rgd-cognition/blob/3e745b3c66698d55f0de0914ad6dfe314e90e4b3/src/rgd_cognition/attention_c1.py)
+calls `datetime.fromisoformat`. On Python 3.10, the checker raises
+`ValueError` on this value. The validator reports only that field's
+`format` error and the session closes with `CONTEXT_CLOCK_OR_WORK_INVALID`.
+On 3.12, validation succeeds and the foreign fixture binding closes the
+session with `SOURCE_SCOPE_CHANGED`. Both paths withhold input before
+receipt validation. Neither proves receipt equality or a clock relation.
+
+COG and the producer should agree on accepted UTC precision and test exact
+records across both interpreters before B.3B. Keep the original label,
+the historical equality rule and the original evidence deadline intact.
+A positive pairing still needs matching scope and a qualified receipt.
+
+In three other cases, independent COG fixture Work is already running.
 `NO_SAMPLE` permits supervision without new input. A mid-read revocation
 and an unavailable projection withhold all bytes and retain different RI
-reasons. On explicit test notification of `STREAM_LOST`, COG closes Work,
+reasons. The third case triggers RI #24's order fence exactly at expiry.
+On explicit test notification of `STREAM_LOST`, COG closes Work,
 releases reservations and refuses late completion. The test supplies that
 notification directly. It measures no transport latency and establishes no
 shared lease. B.4 transport and a physical trial require separate acceptance.
@@ -92,28 +111,21 @@ preserve both histories from the [inventory](baseline.csv). The
 #44 files before review edits. Both original workflows now scope historical
 diffs to their original commits and check ancestry. Their dependencies and
 tests stay pinned. A second comparison permits only those workflow edits,
-three documentation updates and five new review files. The original
+three documentation updates and four new review files. The original
 conformance script, handoff and two design records stay byte-identical.
 
 | Owner | Exact checkout | Reused checks |
 |---|---|---|
 | [RI #23 merge](https://github.com/OpenRGD/rgd-reality-ingress/commit/8f1929b9cf6663caae9b6e1abfed411ed46be58d) | `8f1929b9cf6663caae9b6e1abfed411ed46be58d` | #17 producer against integrated Core-B/C/D, intake, access, A06 and COG archive |
-| [RI #22](https://github.com/OpenRGD/rgd-reality-ingress/pull/22) | `0ac1502e805dbb060b5eab6bdda09e48a7d83161` | Pairing, delivery, lease and continuity |
+| [RI #22](https://github.com/OpenRGD/rgd-reality-ingress/pull/22) | `0ac1502e805dbb060b5eab6bdda09e48a7d83161` | Frozen counterexample only |
+| [RI #24](https://github.com/OpenRGD/rgd-reality-ingress/pull/24) | `b99f6712e04ae43f2fd0d5d02e75c52353a7bc04` | Pairing, delivery, lease, continuity and strict receiver order |
 | [COG #21](https://github.com/OpenRGD/rgd-cognition/pull/21) | `3e745b3c66698d55f0de0914ad6dfe314e90e4b3` | C1 consumer and session fencing against integrated Core |
 | [PERIPH #12](https://github.com/OpenRGD/rgd-periph/pull/12) | `bc898bf45f85ba5d77b0e0d9c34dff777a6f48e3` | Stored RI release and COG Work denial labs |
 
 The [integration workflow](../../../.github/workflows/ri-integration.yml)
 runs on Python 3.10 and 3.12 in normal and optimized modes. Separate
-processes isolate the two RI revisions. CI uses `--characterize-ri-22` only
-on the pinned revision and warns on the recorded eight deliveries. Any
-change in that set requires review. A passing replay confirms reproducibility.
-
-For strict receiver order, use a checkout at `.upstream/live` and run from
-the Core root. The command exits 1 on RI #22. Require zero discrepancies on
-a corrected revision, followed by independent revalidation.
-
-```sh
-live="$PWD/.upstream/live"
-export PYTHONPATH="$live/src:$live/tests_live_pairing:$live/tests_live_lease:$live/tests_live_continuity"
-RI_PAIR_ACTUAL_IMU=0 python -B tests_ri/receiver_order.py
-```
+processes isolate the stored, frozen and corrected RI checkouts. The
+historical probe requires the original three outcomes on #22. The corrected
+suite requires zero order violations on #24. CI verifies the precise
+negative outcomes at the COG boundary on each interpreter. A passing run
+does not qualify the live stream.

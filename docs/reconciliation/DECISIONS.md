@@ -293,7 +293,8 @@ The current interfaces, Foundation root and hardware permissions stay unchanged.
 
 **Status** · Candidate, 21 December 2026. Preserve CORE-RI-01 and CORE-RI-02.
 The [R06 review](core-cons-01/reality-ingress.md) confirms the stored
-reference boundary and local Work fencing. RI #22 can lose an acceptance
-bound when an earlier reservation expires. Require RI correction and
-independent Chronograf revalidation. Operational D02–D04, live consumption,
-History writes and physical trials remain on hold.
+reference boundary and local Work fencing. RI #24 corrects the observed
+ordering defect in #22 in the tested schedules. COG #21 handles the same
+fractional timestamp differently on the two Python versions. Require
+independent Chronograf review and consumer compatibility evidence.
+Operational D02–D04, History writes and physical trials remain on hold.

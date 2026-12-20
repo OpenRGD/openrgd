@@ -11,7 +11,7 @@ records the first candidate lot and its consumer checks. The
 [Feedback and visual assets](feedback-visual.md) records two separate
 candidate reviews and their consumer checks.
 [Reality Ingress and observation authority](reality-ingress.md) records the
-stored evidence review and the open receiver ordering defect.
+stored evidence review, the RI ordering correction and the C1 parser gap.
 
 A disposition applies only to the named question. **ACCEPT** permits reuse in
 candidate work. **CHANGE** identifies a specific gap and its proposed remedy.
@@ -26,7 +26,7 @@ physical operation remain separate decisions under [governance](../../../GOVERNA
 | [R03](#r03) | ACCEPT · Evolution declaration payload | Core-D and EVOL preserve the payload boundary. History owns any future append |
 | [R04](#r04) | CHANGE · Package source and admission | EXT and Visual review the [passive replay](ext-integration.md) and qualify build provenance |
 | [R05](#r05) | CHANGE · Inference under Work | Core-B and Cognition bind a single evaluation to a single completion |
-| [R06](#r06) | ACCEPT · Conservative timing for paired review | RI corrects [receiver order](reality-ingress.md) before Chronograf revalidation |
+| [R06](#r06) | ACCEPT · Conservative timing for paired review | Chronograf reviews [RI #24](reality-ingress.md) and COG checks timestamp compatibility |
 | [R07](#r07) | HOLD · Canonical historical reads | History and Physics supply a verifiable scoped snapshot |
 | [R08](#r08) | ACCEPT · One hardware inventory | PERIPH and Console show a read-only projection. Applied-action evidence remains on hold |
 | [R09](#r09) | SUPERSEDED · Mandatory WAM dependency | Research may cite exact public sources. Optional integration stays deferred |
@@ -233,9 +233,10 @@ For example, `[100.25, 100.75]` with `A = 10` gives exclusive use expiry
 `110` and required coverage through `111` exclusive. A lease ending at
 `110` fails even at tick 105. At 110, use fails even with full coverage.
 
-**CHANGE · Receiver acceptance order.** The [three-record replay](reality-ingress.md)
-reproduces the Chronograf finding on RI #22. Preserve observed acceptance
-bounds across expiry. Recheck the corrected revision independently.
+**Integration update.** The [three-record replay](reality-ingress.md)
+reproduces the Chronograf finding on RI #22 and passes on RI #24. Keep
+independent revalidation separate. **CHANGE** the consumer compatibility
+evidence for nine-digit UTC fractions before pairing.
 
 **HOLD · Operational time and release.** Require the actual acceptance
 evidence, independent clock relation, live authority and paired B.3B checks.

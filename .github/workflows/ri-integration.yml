@@ -71,7 +71,13 @@ jobs:
         with:
           repository: OpenRGD/rgd-reality-ingress
           ref: 0ac1502e805dbb060b5eab6bdda09e48a7d83161
-          path: .upstream/live
+          path: .upstream/frozen
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-reality-ingress
+          ref: b99f6712e04ae43f2fd0d5d02e75c52353a7bc04
+          path: .upstream/corrected
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -93,7 +99,8 @@ jobs:
           persist-credentials: false
       - name: Verify owner revisions and install the COG lab dependencies
         run: |
-          test "$(git -C .upstream/live rev-parse HEAD)" = 0ac1502e805dbb060b5eab6bdda09e48a7d83161
+          test "$(git -C .upstream/frozen rev-parse HEAD)" = 0ac1502e805dbb060b5eab6bdda09e48a7d83161
+          test "$(git -C .upstream/corrected rev-parse HEAD)" = b99f6712e04ae43f2fd0d5d02e75c52353a7bc04
           test "$(git -C .upstream/stored rev-parse HEAD)" = 8f1929b9cf6663caae9b6e1abfed411ed46be58d
           test "$(git -C .upstream/cog rev-parse HEAD)" = 3e745b3c66698d55f0de0914ad6dfe314e90e4b3
           test "$(git -C .upstream/periph rev-parse HEAD)" = bc898bf45f85ba5d77b0e0d9c34dff777a6f48e3
@@ -120,23 +127,23 @@ jobs:
             python "$mode" -m unittest discover -s "$COG_CHECKOUT/tests_m2_fence" -v
             python "$mode" .upstream/periph/labs/cog_work/conformance.py
           done
-      - name: B.2D fixture ports, scope rejection and explicit loss notification
+      - name: Reproduce the historical RI 22 counterexample with the RI 24 probe
         run: |
-          live="$PWD/.upstream/live"
-          export PYTHONPATH="$PWD/src:$COG_CHECKOUT/src:$COG_CHECKOUT/tests_m2_fence:$live/src:$live/tests_live_pairing:$live/tests_live_lease:$live/tests_live_continuity"
+          old="$PWD/.upstream/frozen"
+          export PYTHONPATH="$old/src:$old/tests_live_pairing:$old/tests_live_lease:$old/tests_live_continuity"
+          python -B .upstream/corrected/tests_live_order/test_receiver_order.py --historical-probe
+          python -BO .upstream/corrected/tests_live_order/test_receiver_order.py --historical-probe
+      - name: Require strict receiver order on RI 24 and test explicit loss notification
+        run: |
+          live="$PWD/.upstream/corrected"
+          export PYTHONPATH="$PWD/src:$COG_CHECKOUT/src:$COG_CHECKOUT/tests_m2_fence:$live/src:$live/tests_live_pairing:$live/tests_live_lease:$live/tests_live_continuity:$live/tests_live_order"
           for mode in -B -BO; do
-            for suite in tests_live_pairing tests_live_delivery tests_live_lease tests_live_continuity; do
+            for suite in tests_live_pairing tests_live_delivery tests_live_lease tests_live_continuity tests_live_order; do
               python "$mode" -m unittest discover -s "$live/$suite" -v
             done
             python "$mode" tests_ri/exchange.py
           done
-      - name: Reproduce frozen RI 22 receiver order defect · live HOLD
-        run: |
-          live="$PWD/.upstream/live"
-          export PYTHONPATH="$live/src:$live/tests_live_pairing:$live/tests_live_lease:$live/tests_live_continuity"
-          python -B tests_ri/receiver_order.py --characterize-ri-22
-          python -BO tests_ri/receiver_order.py --characterize-ri-22
           git diff --exit-code HEAD --
-          for owner in stored live periph cog; do
+          for owner in stored frozen corrected periph cog; do
             git -C ".upstream/$owner" diff --exit-code HEAD --
           done
