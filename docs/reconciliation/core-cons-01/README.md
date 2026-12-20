@@ -7,6 +7,7 @@ The [review baseline](evidence.md) pins the 56 incoming pull requests. The
 [Foundation profile](foundation.md) details R01. The [Common ABI integration](common-abi.md)
 records the first candidate lot and its consumer checks. The
 [Foundation integration](foundation-integration.md) covers the second lot.
+[Module distribution and Manager ABI](ext-integration.md) covers the third.
 
 A disposition applies only to the named question. **ACCEPT** permits reuse in
 candidate work. **CHANGE** identifies a specific gap and its proposed remedy.
@@ -19,7 +20,7 @@ physical operation remain separate decisions under [governance](../../../GOVERNA
 | [R01](#r01) | CHANGE · Model composition and units | Foundation and Forge exercise the detached CAL and ACT inputs against one pinned design |
 | [R02](#r02) | ACCEPT · Optional Life and AsBuilt claim | Core-C and EVOL validate exact references. Physical applicability remains on hold |
 | [R03](#r03) | ACCEPT · Evolution declaration payload | Core-D and EVOL preserve the payload boundary. History owns any future append |
-| [R04](#r04) | CHANGE · Package source and admission | EXT and Visual replay the real module from selected Git blobs |
+| [R04](#r04) | CHANGE · Package source and admission | EXT and Visual review the [passive replay](ext-integration.md) and qualify build provenance |
 | [R05](#r05) | CHANGE · Inference under Work | Core-B and Cognition bind a single evaluation to a single completion |
 | [R06](#r06) | ACCEPT · Conservative timing for paired review | RI and Cognition exercise delivery loss and fencing with qualified bounds |
 | [R07](#r07) | HOLD · Canonical historical reads | History and Physics supply a verifiable scoped snapshot |
@@ -121,6 +122,9 @@ examines the whole commit. The [Visual review](https://github.com/OpenRGD/openrg
 recorded 134 entries against a limit of 128 and `SOURCE_ENTRY_LIMIT` before
 path checks. The layout and generated files would still require explicit rules
 even with a larger limit. Keep #25 and its refusal as regression evidence.
+The [EXT integration](ext-integration.md) reproduces the passive wheel from
+24 selected blobs and two generated files. Builder qualification, admission
+and deployment remain open.
 
 | Lead | Candidate work to proceed | Evidence needed before advancing |
 |---|---|---|

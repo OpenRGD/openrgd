@@ -67,7 +67,9 @@ def check_intake(revision, *, base, inputs, added, updated):
     require(original.keys() <= actual.keys(), "Deleted baseline path")
     require({p for p in original if original[p] != actual[p]} == updated, "Baseline drift")
     for path in added | updated:
-        require(actual[path].startswith("100644 blob "), f"Unexpected mode at {path}")
+        mode = original[path].split()[0] if path in updated else "100644"
+        require(mode in {"100644", "100755"} and actual[path].startswith(f"{mode} blob "),
+                f"Unexpected mode at {path}")
     git("diff", "--check", base, target)
     print(f"PASS {target}  {len(incoming)} original files, {len(added | updated)} review files")
 

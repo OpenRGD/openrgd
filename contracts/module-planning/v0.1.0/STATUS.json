@@ -1,0 +1,17 @@
+{
+  "package": "openrgd-module-planning",
+  "version": "0.1.0",
+  "maturity": "candidate",
+  "normative": false,
+  "accepted": false,
+  "stable_release_allowed": false,
+  "runtime_implemented": false,
+  "scope": "READ_ONLY_DISCOVERY_AND_EXACT_PREVIEW_GRAPH",
+  "promotion_requires": [
+    "reviewed production release admission and artifact profiles",
+    "authenticated durable catalog/cache state",
+    "host policy/compatibility and package dependency verification",
+    "approved installer transaction and lifecycle contracts",
+    "independent second module flow and explicit acceptance"
+  ]
+}

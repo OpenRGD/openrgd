@@ -1,0 +1,15 @@
+{
+  "package": "openrgd-manager-service",
+  "version": "0.1.0",
+  "maturity": "candidate",
+  "normative": false,
+  "accepted": false,
+  "stable_release_allowed": false,
+  "scope": "READ_ONLY_CONSUMER_ABI",
+  "promotion_requires": [
+    "cross-language consumer conformance",
+    "authenticated deployment and authorization review",
+    "durable service/process recovery",
+    "production admission and explicit governance acceptance"
+  ]
+}
