@@ -1,0 +1,69 @@
+name: CORE-RI-02 pinned local fencing evidence
+on:
+  pull_request:
+    paths:
+      - 'docs/reconciliation/ri/CORE_RI_02.md'
+      - '.github/workflows/core-ri-02-conformance.yml'
+permissions:
+  contents: read
+jobs:
+  owner-fencing:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12']
+    env:
+      CORE_B_CHECKOUT: ${{ github.workspace }}/.upstream/core-b
+      RGD_CORE_CHECKOUT: ${{ github.workspace }}/.upstream/core
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/openrgd
+          ref: afe1a831b950a4e6560f0285a0103fc4eaa343b7
+          path: .upstream/core
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/openrgd
+          ref: 55a034ceb1cdaab8bed6848fcdde85c9436bc9e0
+          path: .upstream/core-b
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-cognition
+          ref: 3e745b3c66698d55f0de0914ad6dfe314e90e4b3
+          path: .upstream/cog
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Exact source and non-runtime delta
+        run: |
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          test "$(git -C .upstream/core rev-parse HEAD)" = afe1a831b950a4e6560f0285a0103fc4eaa343b7
+          test "$(git -C .upstream/core-b rev-parse HEAD)" = 55a034ceb1cdaab8bed6848fcdde85c9436bc9e0
+          test "$(git -C .upstream/cog rev-parse HEAD)" = 3e745b3c66698d55f0de0914ad6dfe314e90e4b3
+          test "$(git hash-object .upstream/cog/src/rgd_cognition/attention_c1.py)" = 02897d95aff6b427ee9393f19e4c039d77637a00
+          test "$(git hash-object .upstream/cog/src/rgd_cognition/attention_session_lab.py)" = dd214bc0319c31f73ca1973f99afffa454300c90
+          test "$(git hash-object .upstream/cog/tests_m2_fence/test_attention_session.py)" = 2df63b652bb7fb91ecc20aeb9424702f01473271
+          git merge-base --is-ancestor 1a0f3f0408df8b6f86ab2bf1dcfe5eccc9e826a7 HEAD
+          test "$(git diff --name-only 1a0f3f0408df8b6f86ab2bf1dcfe5eccc9e826a7 HEAD | sort)" = "$(printf '%s\n' .github/workflows/core-ri-02-conformance.yml docs/reconciliation/ri/CORE_RI_02.md | sort)"
+          git diff --check 1a0f3f0408df8b6f86ab2bf1dcfe5eccc9e826a7 HEAD
+      - name: Install exact owner checkout and reviewed dependencies
+        working-directory: .upstream/cog
+        run: |
+          python -m pip install -r requirements-ci.txt -r requirements-rgd-ci.txt
+          python -m pip install --no-build-isolation --no-deps -e "$RGD_CORE_CHECKOUT" -e .
+          python -m pip check
+      - name: Actual unchanged C1 Core-B fixture tests, no live grant
+        working-directory: .upstream/cog
+        run: |
+          python -m unittest discover -s tests_m2_fence -v
+          python -O -m unittest discover -s tests_m2_fence -v
