@@ -298,3 +298,14 @@ ordering defect in #22 in the tested schedules. COG #21 handles the same
 fractional timestamp differently on the two Python versions. Require
 independent Chronograf review and consumer compatibility evidence.
 Operational D02–D04, History writes and physical trials remain on hold.
+
+## CORE-CONS-01 · Evolution and evidence
+
+**Status** · Candidate, 21 December 2026. Preserve both EVOL versions and
+the final changes to the Foundation resolver, evidence and continuity checks.
+The [integrated review](core-cons-01/evolution.md) covers supplied claims,
+historical comparisons and a detached Console export. Keep the legacy
+Evolution proposal inactive. Enrollment, calibration acceptance, canonical
+History reads and writes, and hardware changes need independent authority.
+[Issue #15](https://github.com/OpenRGD/openrgd/issues/15) stays open for
+the outstanding governance and migration decisions.
