@@ -1,0 +1,127 @@
+name: CORE-C.2B principal binding conformance
+on:
+  pull_request:
+    paths:
+      - 'contracts/identity/principal-binding/**'
+      - '.github/workflows/core-c-2b-principal-binding.yml'
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/openrgd
+          ref: 55a034ceb1cdaab8bed6848fcdde85c9436bc9e0
+          path: .upstream/core-b
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-periph
+          ref: a17c841a21755aa3c72fc8a4d3137937b52137c8
+          path: .upstream/periph
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Exact source and additive scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+          test "$BASE_SHA" = "e20d9c4a7c82fabef9b6f745de000be8292c5d39"
+          git merge-base --is-ancestor "$BASE_SHA" HEAD
+          test "$(git -C .upstream/core-b rev-parse HEAD)" = 55a034ceb1cdaab8bed6848fcdde85c9436bc9e0
+          test "$(git -C .upstream/periph rev-parse HEAD)" = a17c841a21755aa3c72fc8a4d3137937b52137c8
+          test "$(git hash-object contracts/identity/v0.1.0/schemas/identity.schema.json)" = 0a6820a809c053cf4fa46c850826636cdf671107
+          test "$(git hash-object contracts/identity/v0.1.0/validate.py)" = a2392c4bb7de5cf34f967cebbbf0b3f4e92872b4
+          test "$(git hash-object .upstream/periph/authorization_candidate/provider_identity.py)" = 14246e84dd40e1fc6e32f6cdfe1ece29e0bd3127
+          test "$(git hash-object .upstream/periph/authorization_candidate/tests/test_provider_identity.py)" = 2e285570d0686854296904b664513d820e9bcda1
+          git diff --check "$BASE_SHA" HEAD
+          python - <<'PY'
+          import subprocess
+          expected={".github/workflows/core-c-2b-principal-binding.yml"}
+          expected.update("contracts/identity/principal-binding/v0.1.0/"+name for name in ("README.md","STATUS.json","schemas/principal-binding.schema.json","principal_binding.py","conformance.py","actual_provider_review.py"))
+          rows=set(subprocess.check_output(["git","diff","--name-status","e20d9c4a7c82fabef9b6f745de000be8292c5d39","HEAD"],text=True).splitlines())
+          if rows!={"A\t"+p for p in expected}:
+              raise SystemExit("UNEXPECTED_C2B_DELTA")
+          PY
+      - name: Install exact PERIPH source-lab dependency lock
+        env:
+          MATRIX_PYTHON: ${{ matrix.python }}
+        run: |
+          case "$MATRIX_PYTHON" in
+            3.10)
+              lock=.upstream/periph/requirements-host.py310-linux-x86_64.lock.txt
+              expected=b1647a07730085b744fc2fc127ce1e7a68a54d0f
+              ;;
+            3.12)
+              lock=.upstream/periph/requirements-host.lock.txt
+              expected=e9ae4582542aa07327691ab5c4352589377c0c5b
+              ;;
+            *) exit 2 ;;
+          esac
+          test "$(git hash-object "$lock")" = "$expected"
+          python -m pip install --require-hashes --only-binary=:all: --no-deps -r "$lock"
+          python -m pip check
+      - name: Original provider projection and actual Core-C plus new linkage fixtures
+        env:
+          PYTHONPATH: ${{ github.workspace }}/.upstream/periph
+          CORE_B_SCHEMA: ${{ github.workspace }}/.upstream/core-b/contracts/kernel/v0.1.0/schemas/kernel-goal-effect.schema.json
+        run: |
+          python -m unittest discover -s .upstream/periph/authorization_candidate/tests -p test_provider_identity.py -v
+          python -O -m unittest discover -s .upstream/periph/authorization_candidate/tests -p test_provider_identity.py -v
+          python contracts/identity/principal-binding/v0.1.0/conformance.py
+          python -O contracts/identity/principal-binding/v0.1.0/conformance.py
+          python contracts/identity/v0.1.0/validate.py
+          python contracts/identity/v0.1.0/conformance.py
+          python -O contracts/identity/v0.1.0/conformance.py
+          python contracts/identity/v0.1.0/parser_conformance.py
+          python -O contracts/identity/v0.1.0/parser_conformance.py
+  actual-provider:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-periph
+          ref: a17c841a21755aa3c72fc8a4d3137937b52137c8
+          path: .upstream/periph
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Verify actual owner lab pins
+        run: |
+          test "$(git -C .upstream/periph rev-parse HEAD)" = a17c841a21755aa3c72fc8a4d3137937b52137c8
+          test "$(git hash-object .upstream/periph/labs/keycloak/run_lab.py)" = ba826d29cf2b2869a24e76ede613ba6e31bc84a8
+          test "$(git hash-object .upstream/periph/labs/keycloak/provider_checks.py)" = 75cb9074dbc2a85e9bc12a59848662e9a0e9e5fc
+          test "$(git hash-object .upstream/periph/labs/keycloak/revocation_checks.py)" = a0041b3bee3156ff6dddfc63b85b64568921c822
+          test "$(git hash-object .upstream/periph/authorization_candidate/provider_identity.py)" = 14246e84dd40e1fc6e32f6cdfe1ece29e0bd3127
+          test "$(git hash-object .upstream/periph/requirements-host.lock.txt)" = e9ae4582542aa07327691ab5c4352589377c0c5b
+      - name: Actual disposable provider and inert principal comparison
+        env:
+          RGD_IDENTITY_LAB: DISPOSABLE_DEVELOPMENT_ONLY
+          PERIPH_CHECKOUT: ${{ github.workspace }}/.upstream/periph
+          PYTHONPATH: ${{ github.workspace }}/.upstream/periph
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: --no-deps -r .upstream/periph/requirements-host.lock.txt
+          python -m pip check
+          python contracts/identity/principal-binding/v0.1.0/actual_provider_review.py
+          git -C .upstream/periph diff --exit-code

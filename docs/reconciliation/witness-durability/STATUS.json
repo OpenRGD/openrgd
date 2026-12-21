@@ -1,0 +1,17 @@
+{
+  "maturity": "candidate",
+  "normative": false,
+  "accepted": false,
+  "runtime_implemented": false,
+  "stable_release_allowed": false,
+  "identity_verified": false,
+  "current_authority_verified": false,
+  "witness_durable_verified": false,
+  "independent_source_verified": false,
+  "disclosure_authorized": false,
+  "grants_authority": false,
+  "actuation_enabled": false,
+  "extraction_approved": false,
+  "operational": "HOLD",
+  "profile": "failure_surface_inventory_and_owner_boundary_characterization"
+}

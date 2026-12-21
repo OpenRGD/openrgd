@@ -1,0 +1,92 @@
+name: CORE-C.2A identity authority source inventory
+on:
+  pull_request:
+    paths:
+      - 'docs/reconciliation/identity/**'
+      - '.github/workflows/core-c-2a-inventory.yml'
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/openrgd
+          ref: 55a034ceb1cdaab8bed6848fcdde85c9436bc9e0
+          path: .upstream/core-b
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/openrgd
+          ref: 4286f632120d94d8f042737fcf5ce92e55adaeb4
+          path: .upstream/association
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-periph
+          ref: a17c841a21755aa3c72fc8a4d3137937b52137c8
+          path: .upstream/periph
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Verify source inventory, independent pins and additive scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+          test "$BASE_SHA" = "fa5e8ff713a28b69b7d39b2c18e8c9e0f6c72ee0"
+          git merge-base --is-ancestor "$BASE_SHA" HEAD
+          git diff --check "$BASE_SHA" HEAD
+          python - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          def git(*args):
+              return subprocess.check_output(["git", *args], text=True).strip()
+          doc = Path("docs/reconciliation/identity")
+          data = json.loads((doc / "IDENTITY_AUTHORITY_INVENTORY.json").read_bytes())
+          def need(ok, msg):
+              if not ok:
+                  raise SystemExit(msg)
+          need(data["status"] == "candidate" and all(data[k] is False for k in ("normative", "accepted", "grants_authority")), "MATURITY")
+          expected = {".github/workflows/core-c-2a-inventory.yml", str(doc / "CORE_C_2A.md"), str(doc / "IDENTITY_AUTHORITY_INVENTORY.json")}
+          need(set(git("diff", "--name-status", data["pins"]["core_c"], "HEAD").splitlines()) == {"A\t" + p for p in expected}, "SCOPE")
+          for path, key in [(".upstream/core-b", "core_b"), (".upstream/association", "association"), (".upstream/periph", "periph_revocation")]:
+              need(git("-C", path, "rev-parse", "HEAD") == data["pins"][key], "PIN:" + path)
+          roots = {"core": Path("."), "association": Path(".upstream/association"), "periph": Path(".upstream/periph")}
+          for scope, rows in data["blobs"].items():
+              for path, sha in rows.items():
+                  need(git("hash-object", str(roots[scope] / path)) == sha, "BLOB:" + scope + ":" + path)
+          core = json.loads(Path("contracts/identity/v0.1.0/schemas/identity.schema.json").read_bytes())
+          names = {name for name, value in core["$defs"].items() if "properties" in value and "record_type" in value["properties"]}
+          need(names == {"LifeIdentity", "AgentDescriptor", "RobotLifeBinding", "LifeActivation", "RuntimeInstance", "RoleLease", "ContinuityStatus"}, "RECORD_TYPES")
+          for name in names:
+              need(core["$defs"][name]["properties"]["grants_authority"]["const"] is False, "AUTHORITY:" + name)
+          need(all(row["disposition"] == "PROPOSED" and row["operational"] == "HOLD" for row in data["decisions"]), "DECISION_STATUS")
+          print("IDENTITY_INVENTORY_PASS", sum(len(x) for x in data["blobs"].values()), "blob commitments")
+          PY
+      - run: python -m pip install jsonschema==4.26.0
+      - name: Original Core-C and independent #38 fixture regressions
+        env:
+          CORE_B_SCHEMA: ${{ github.workspace }}/.upstream/core-b/contracts/kernel/v0.1.0/schemas/kernel-goal-effect.schema.json
+        run: |
+          python contracts/identity/v0.1.0/validate.py
+          python contracts/identity/v0.1.0/conformance.py
+          python -O contracts/identity/v0.1.0/conformance.py
+          python contracts/identity/v0.1.0/parser_conformance.py
+          python -O contracts/identity/v0.1.0/parser_conformance.py
+          cd .upstream/association
+          python contracts/identity/embodiment-association/v0.1.0/conformance.py
+          python -O contracts/identity/embodiment-association/v0.1.0/conformance.py

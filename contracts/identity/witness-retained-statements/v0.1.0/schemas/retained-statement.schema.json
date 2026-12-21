@@ -1,0 +1,237 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openrgd.org/contracts/identity/witness-retained-statements/v0.1.0/retained-statement.schema.json",
+  "title": "Private retained-head-only signature candidate",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/LocalRetainedStatementProfile"
+    },
+    {
+      "$ref": "#/$defs/RetainedHeadChallenge"
+    },
+    {
+      "$ref": "#/$defs/RetainedHeadStatement"
+    }
+  ],
+  "$defs": {
+    "LocalRetainedStatementProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "purpose",
+        "profile",
+        "grants_authority",
+        "disclosure_authorized",
+        "actuation_enabled",
+        "record_type",
+        "configuration_sha256",
+        "registry_state_sha256",
+        "registration_sha256"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "openrgd_retained_head_statement_v0.1-candidate"
+        },
+        "purpose": {
+          "const": "RETAINED_HEAD_REVIEW"
+        },
+        "profile": {
+          "const": "LOCAL_PRIVATE_LAB_ONLY"
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "disclosure_authorized": {
+          "const": false
+        },
+        "actuation_enabled": {
+          "const": false
+        },
+        "record_type": {
+          "const": "LocalRetainedStatementProfile"
+        },
+        "configuration_sha256": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+        },
+        "registry_state_sha256": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+        },
+        "registration_sha256": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+        }
+      }
+    },
+    "RetainedHeadChallenge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "purpose",
+        "profile",
+        "grants_authority",
+        "disclosure_authorized",
+        "actuation_enabled",
+        "record_type",
+        "role",
+        "lane_ref",
+        "endpoint_ref",
+        "audience_ref",
+        "requester_ref",
+        "session_ref",
+        "nonce"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "openrgd_retained_head_statement_v0.1-candidate"
+        },
+        "purpose": {
+          "const": "RETAINED_HEAD_REVIEW"
+        },
+        "profile": {
+          "const": "LOCAL_PRIVATE_LAB_ONLY"
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "disclosure_authorized": {
+          "const": false
+        },
+        "actuation_enabled": {
+          "const": false
+        },
+        "record_type": {
+          "const": "RetainedHeadChallenge"
+        },
+        "role": {
+          "const": "WITNESS"
+        },
+        "lane_ref": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+        },
+        "endpoint_ref": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+        },
+        "audience_ref": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+        },
+        "requester_ref": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+        },
+        "session_ref": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+        },
+        "nonce": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "RetainedHeadStatement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "purpose",
+        "profile",
+        "grants_authority",
+        "disclosure_authorized",
+        "actuation_enabled",
+        "record_type",
+        "attestation",
+        "request_sha256",
+        "profile_sha256",
+        "evidence_sha256",
+        "issued_at_s",
+        "review_upper_s",
+        "expires_at_s",
+        "time_basis",
+        "current_authority_state",
+        "identity_verified",
+        "requester_verified",
+        "holder_verified",
+        "current_authority_verified",
+        "independent_source_verified",
+        "witness_durable_verified",
+        "clock_qualified",
+        "retention_policy_verified"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "openrgd_retained_head_statement_v0.1-candidate"
+        },
+        "purpose": {
+          "const": "RETAINED_HEAD_REVIEW"
+        },
+        "profile": {
+          "const": "LOCAL_PRIVATE_LAB_ONLY"
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "disclosure_authorized": {
+          "const": false
+        },
+        "actuation_enabled": {
+          "const": false
+        },
+        "record_type": {
+          "const": "RetainedHeadStatement"
+        },
+        "attestation": {
+          "const": "RETAINED_HEAD_ONLY"
+        },
+        "request_sha256": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+        },
+        "profile_sha256": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+        },
+        "evidence_sha256": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+        },
+        "issued_at_s": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/UInt"
+        },
+        "review_upper_s": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/UInt"
+        },
+        "expires_at_s": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/UInt"
+        },
+        "time_basis": {
+          "const": "UNQUALIFIED_SUPPLIED_UTC_BOUNDS"
+        },
+        "current_authority_state": {
+          "const": "UNKNOWN_NOT_QUERIED"
+        },
+        "identity_verified": {
+          "const": false
+        },
+        "requester_verified": {
+          "const": false
+        },
+        "holder_verified": {
+          "const": false
+        },
+        "current_authority_verified": {
+          "const": false
+        },
+        "independent_source_verified": {
+          "const": false
+        },
+        "witness_durable_verified": {
+          "const": false
+        },
+        "clock_qualified": {
+          "const": false
+        },
+        "retention_policy_verified": {
+          "const": false
+        }
+      }
+    }
+  }
+}
