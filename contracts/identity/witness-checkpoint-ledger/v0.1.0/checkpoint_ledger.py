@@ -150,17 +150,28 @@ def _read_file(dirfd,*,sync=False):
         if sync:os.fsync(stream.fileno())
     return raw
 
-def _atomic(dirfd,raw):
-    fd=os.open(PENDING,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600,dir_fd=dirfd)
-    try:
-        with os.fdopen(fd,"wb") as stream:
-            os.fchmod(stream.fileno(),0o600);d._file_identity(stream.fileno())
-            stream.write(raw);stream.flush();os.fsync(stream.fileno())
-        os.replace(PENDING,STATE,src_dir_fd=dirfd,dst_dir_fd=dirfd)
-        os.fsync(dirfd)
-    finally:
-        try:os.unlink(PENDING,dir_fd=dirfd)
-        except FileNotFoundError:pass
+def _atomic(dirfd, raw, *, check_owner=None):
+    # Never unlink by name on an uncertain outcome. Only a verified reopen
+    # can discard an abandoned private stage. Initialization stays creation-only.
+    fd = os.open(PENDING, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+                 0o600, dir_fd=dirfd)
+    with d._closing(lambda: os.close(fd)):
+        os.fchmod(fd, 0o600)
+        identity = d._file_identity(fd)
+        stream = os.fdopen(fd, "wb", buffering=0, closefd=False)
+        with d._closing(stream.close):
+            count = stream.write(raw)
+            require(type(count) is int and count == len(raw), "STAGE_WRITE_INCOMPLETE")
+            stream.flush()
+        os.fsync(fd)
+        require(os.pread(fd, len(raw) + 1, 0) == raw and os.fstat(fd).st_size == len(raw),
+                "STAGE_BYTES_MISMATCH")
+        require(d._file_identity(fd) == identity, "PRIVATE_STAGE_CHANGED")
+    if check_owner is not None:
+        check_owner()
+    d._check_private_name(dirfd, PENDING, identity)
+    os.replace(PENDING, STATE, src_dir_fd=dirfd, dst_dir_fd=dirfd)
+    os.fsync(dirfd)
 
 def _result(raw,rows,blobs,*,status):
     # Private administrative result only. Never return checkpoint bytes or
@@ -195,7 +206,7 @@ class CheckpointLedger:
     def initialize(cls,path,*,selection,genesis_raw,expected_genesis_sha256,utc_bounds):
         path=d._path(path)
         book,config=_open_registry(selection,utc_bounds)
-        try:
+        with d._closing(book.close):
             require(path!=book.path,"LEDGER_REGISTRY_PATH_CONFLICT")
             first=_clock(utc_bounds)
             _pin(genesis_raw,expected_genesis_sha256)
@@ -206,22 +217,29 @@ class CheckpointLedger:
             raw=_encode(selection,[_entry(genesis_raw,bounds)])
             try:path.mkdir(mode=0o700)
             except FileExistsError:raise LedgerError("LEDGER_ALREADY_EXISTS") from None
-            dirfd=d._directory(path);lockfd=None
+            dirfd = d._directory(path)
             try:
-                lockfd=os.open(LOCK,os.O_RDWR|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600,dir_fd=dirfd)
-                os.fchmod(lockfd,0o600);d._file_identity(lockfd)
-                fcntl.flock(lockfd,fcntl.LOCK_EX|fcntl.LOCK_NB);os.fsync(lockfd)
-                _atomic(dirfd,raw)
-                require(_read_file(dirfd)==raw,"INITIALIZATION_STATE_MISMATCH")
-                parent=os.open(path.parent,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
-                try:os.fsync(parent)
-                finally:os.close(parent)
-            except OSError:raise LedgerError("LEDGER_INITIALIZATION_UNCERTAIN") from None
-            finally:
-                if lockfd is not None:os.close(lockfd)
-                os.close(dirfd)
+                with d._closing(lambda: os.close(dirfd)):
+                    lockfd = os.open(LOCK, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+                                     0o600, dir_fd=dirfd)
+                    with d._closing(lambda: os.close(lockfd)):
+                        os.fchmod(lockfd, 0o600)
+                        lock_identity = d._file_identity(lockfd)
+                        fcntl.flock(lockfd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                        os.fsync(lockfd)
+
+                        def check_owner():
+                            d._check_location(path, dirfd, lock_identity)
+
+                        _atomic(dirfd, raw, check_owner=check_owner)
+                        require(_read_file(dirfd) == raw, "INITIALIZATION_STATE_MISMATCH")
+                        parent = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+                        with d._closing(lambda: os.close(parent)):
+                            os.fsync(parent)
+                        check_owner()
+            except OSError as exc:
+                raise d._io_error(LedgerError("LEDGER_INITIALIZATION_UNCERTAIN"), exc) from None
             return _result(raw,[row],[genesis_raw],status="GENESIS_RETAINED_ONLY")
-        finally:book.close()
 
     @classmethod
     def open(cls,path,*,selection,expected_ledger_state_sha256,utc_bounds):
@@ -252,8 +270,9 @@ class CheckpointLedger:
             self._healthy=True
             return self
         except BaseException as exc:
-            self.close()
-            if isinstance(exc,OSError):raise LedgerError("LEDGER_UNAVAILABLE") from None
+            d._close_preserving(self.close, exc)
+            if isinstance(exc, OSError):
+                raise d._io_error(LedgerError("LEDGER_UNAVAILABLE"), exc) from None
             raise
 
     def _owner_check(self):
@@ -271,11 +290,15 @@ class CheckpointLedger:
         return _read_file(self._dir,sync=sync)
 
     def _discard_stage(self):
-        try:fd=os.open(PENDING,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK,dir_fd=self._dir)
-        except FileNotFoundError:return
-        try:d._file_identity(fd)
-        finally:os.close(fd)
-        os.unlink(PENDING,dir_fd=self._dir);os.fsync(self._dir)
+        try:
+            fd = os.open(PENDING, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=self._dir)
+        except FileNotFoundError:
+            return
+        with d._closing(lambda: os.close(fd)):
+            identity = d._file_identity(fd)
+            d._check_private_name(self._dir, PENDING, identity)
+            os.unlink(PENDING, dir_fd=self._dir)
+        os.fsync(self._dir)
 
     def _live(self):
         self._owner_check();require(self._healthy,"LEDGER_FAULTED_OR_CLOSED")
@@ -284,7 +307,8 @@ class CheckpointLedger:
             require(self._read()==self._raw,"LEDGER_CHANGED_WHILE_OPEN")
         except BaseException as exc:
             self._healthy=False
-            if isinstance(exc,OSError):raise LedgerError("LEDGER_UNAVAILABLE") from None
+            if isinstance(exc, OSError):
+                raise d._io_error(LedgerError("LEDGER_UNAVAILABLE"), exc) from None
             raise
 
     def _now(self):
@@ -334,12 +358,13 @@ class CheckpointLedger:
         raw=_encode(self._selection,entries)
         try:
             self._live()
-            _atomic(self._dir,raw)
+            _atomic(self._dir, raw, check_owner=self._live)
             require(self._read()==raw,"COMMITTED_LEDGER_MISMATCH")
             self._registry_check()
         except BaseException as exc:
             self._healthy=False
-            if isinstance(exc,OSError):raise LedgerError("LEDGER_COMMIT_UNCERTAIN") from None
+            if isinstance(exc, OSError):
+                raise d._io_error(LedgerError("LEDGER_COMMIT_UNCERTAIN"), exc) from None
             raise
         self._raw,self._entries=raw,entries
         self._rows.append(row);self._blobs.append(checkpoint_raw)
@@ -350,12 +375,18 @@ class CheckpointLedger:
         if owner is not None and owner[0]==os.getpid():
             self._owner_check();require(not self._busy,"LEDGER_REENTRANT")
         self._healthy=False
-        try:
-            for name in ("_lock","_dir"):
-                fd=getattr(self,name,None)
-                if fd is not None:os.close(fd);setattr(self,name,None)
-        finally:
-            book=getattr(self,"_book",None)
-            if book is not None:book.close();self._book=None
-    def __enter__(self):return self
-    def __exit__(self,*_):self.close()
+        # A failed close can already have released its descriptor. Never retry
+        # that number, and still attempt to release the other resources.
+        lock, directory = self._lock, self._dir
+        self._lock = self._dir = None
+        book, self._book = self._book, None
+        with d._closing(lambda: book is not None and book.close()), \
+                d._closing(lambda: directory is not None and os.close(directory)):
+            if lock is not None:
+                os.close(lock)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc, traceback):
+        d._close_preserving(self.close, exc)

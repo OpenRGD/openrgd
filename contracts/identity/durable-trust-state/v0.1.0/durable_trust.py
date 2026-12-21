@@ -10,7 +10,9 @@ or a hostile same-UID owner remains outside the local filesystem model.
 from __future__ import annotations
 
 import base64
+from contextlib import contextmanager
 from dataclasses import dataclass
+from functools import wraps
 import fcntl
 import json
 import os
@@ -208,6 +210,46 @@ def _file_identity(fd):
             stat.S_IMODE(s.st_mode) == 0o600 and s.st_nlink == 1, "UNSAFE_STATE_FILE")
     return s.st_dev, s.st_ino
 
+def _check_location(path, dirfd, lock_identity):
+    current, opened = path.lstat(), os.fstat(dirfd)
+    require((current.st_dev, current.st_ino) == (opened.st_dev, opened.st_ino) and
+            stat.S_ISDIR(current.st_mode) and current.st_uid == os.getuid() and
+            stat.S_IMODE(current.st_mode) == 0o700, "STATE_DIRECTORY_CHANGED")
+    fd = os.open(LOCK, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=dirfd)
+    with _closing(lambda: os.close(fd)):
+        require(_file_identity(fd) == lock_identity, "STATE_LOCK_CHANGED")
+
+def _check_private_name(dirfd, name, identity):
+    # The private directory and cooperating single writer remain prerequisites.
+    entry = os.stat(name, dir_fd=dirfd, follow_symlinks=False)
+    require((entry.st_dev, entry.st_ino) == identity and stat.S_ISREG(entry.st_mode)
+            and entry.st_uid == os.getuid() and stat.S_IMODE(entry.st_mode) == 0o600
+            and entry.st_nlink == 1, "PRIVATE_STAGE_CHANGED")
+
+def _close_preserving(close, primary):
+    """Keep the original diagnostic if closing also fails."""
+    try:
+        close()
+    except OSError:
+        if primary is None:
+            raise
+        primary.cleanup_failed = True
+
+@contextmanager
+def _closing(close):
+    try:
+        yield
+    except BaseException as primary:
+        _close_preserving(close, primary)
+        raise
+    else:
+        close()
+
+def _io_error(error, cause):
+    # Transfer only the cleanup flag to the stable private diagnostic.
+    error.cleanup_failed = getattr(cause, "cleanup_failed", False)
+    return error
+
 def _directory(path):
     fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     try:
@@ -215,8 +257,8 @@ def _directory(path):
         require(stat.S_ISDIR(s.st_mode) and s.st_uid == os.getuid() and
                 stat.S_IMODE(s.st_mode) == 0o700, "UNSAFE_STATE_DIRECTORY")
         return fd
-    except BaseException:
-        os.close(fd)
+    except BaseException as exc:
+        _close_preserving(lambda: os.close(fd), exc)
         raise
 
 def _read_state_file(dirfd, *, sync=False):
@@ -229,25 +271,28 @@ def _read_state_file(dirfd, *, sync=False):
             os.fsync(stream.fileno())
     return raw
 
-def _atomic(dirfd, raw):
-    # Fixed private staging name: never adopt it as state. On open it may
-    # be removed only after the independent retained pin has matched.
-    fd = os.open(PENDING, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+def _atomic(dirfd, raw, *, check_owner=None):
+    # Never unlink by name on an uncertain outcome. Only a verified reopen
+    # can discard an abandoned private stage. Initialization stays creation-only.
+    fd = os.open(PENDING, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
                  0o600, dir_fd=dirfd)
-    try:
-        with os.fdopen(fd, "wb") as stream:
-            os.fchmod(stream.fileno(), 0o600)
-            _file_identity(stream.fileno())
-            stream.write(raw)
+    with _closing(lambda: os.close(fd)):
+        os.fchmod(fd, 0o600)
+        identity = _file_identity(fd)
+        stream = os.fdopen(fd, "wb", buffering=0, closefd=False)
+        with _closing(stream.close):
+            count = stream.write(raw)
+            require(type(count) is int and count == len(raw), "STAGE_WRITE_INCOMPLETE")
             stream.flush()
-            os.fsync(stream.fileno())
-        os.replace(PENDING, STATE, src_dir_fd=dirfd, dst_dir_fd=dirfd)
-        os.fsync(dirfd)
-    finally:
-        try:
-            os.unlink(PENDING, dir_fd=dirfd)
-        except FileNotFoundError:
-            pass
+        os.fsync(fd)
+        require(os.pread(fd, len(raw) + 1, 0) == raw and os.fstat(fd).st_size == len(raw),
+                "STAGE_BYTES_MISMATCH")
+        require(_file_identity(fd) == identity, "PRIVATE_STAGE_CHANGED")
+    if check_owner is not None:
+        check_owner()
+    _check_private_name(dirfd, PENDING, identity)
+    os.replace(PENDING, STATE, src_dir_fd=dirfd, dst_dir_fd=dirfd)
+    os.fsync(dirfd)
 
 def _snapshot(raw, cp_raw, row, *, reviewed=False):
     return {"status": ("LOCAL_TERMINAL_DENIAL_RETAINED" if row["state"] != "ACTIVE" else
@@ -256,6 +301,18 @@ def _snapshot(raw, cp_raw, row, *, reviewed=False):
             "checkpoint_sequence": row["sequence"], "checkpoint_state": row["state"],
             "identity_verified": False, "target_verified": False, "holder_verified": False,
             "current_authority_verified": False, "grants_authority": False, "actuation_enabled": False}
+
+def _owner_operation(fn):
+    @wraps(fn)
+    def guarded(self, *args, **kwargs):
+        self._check_owner()
+        require(not self._busy, "STORE_REENTRANT")
+        self._busy = True
+        try:
+            return fn(self, *args, **kwargs)
+        finally:
+            self._busy = False
+    return guarded
 
 class DurableTrustStore:
     """One local writer/owner thread, fixed lane, compare-and-swap only.
@@ -280,27 +337,27 @@ class DurableTrustStore:
         except FileExistsError:
             raise StoreError("STORE_ALREADY_EXISTS") from None
         dirfd = _directory(path)
-        lockfd = None
         try:
-            lockfd = os.open(LOCK, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
-                             0o600, dir_fd=dirfd)
-            os.fchmod(lockfd, 0o600)
-            _file_identity(lockfd)
-            fcntl.flock(lockfd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            os.fsync(lockfd)
-            _atomic(dirfd, raw)
-            require(_read_state_file(dirfd) == raw, "INITIALIZATION_STATE_MISMATCH")
-            parent = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
-            try:
-                os.fsync(parent)
-            finally:
-                os.close(parent)
-        except OSError:
-            raise StoreError("INITIALIZATION_UNCERTAIN") from None
-        finally:
-            if lockfd is not None:
-                os.close(lockfd)
-            os.close(dirfd)
+            with _closing(lambda: os.close(dirfd)):
+                lockfd = os.open(LOCK, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+                                 0o600, dir_fd=dirfd)
+                with _closing(lambda: os.close(lockfd)):
+                    os.fchmod(lockfd, 0o600)
+                    lock_identity = _file_identity(lockfd)
+                    fcntl.flock(lockfd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    os.fsync(lockfd)
+
+                    def check_owner():
+                        _check_location(path, dirfd, lock_identity)
+
+                    _atomic(dirfd, raw, check_owner=check_owner)
+                    require(_read_state_file(dirfd) == raw, "INITIALIZATION_STATE_MISMATCH")
+                    parent = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+                    with _closing(lambda: os.close(parent)):
+                        os.fsync(parent)
+                    check_owner()
+        except OSError as exc:
+            raise _io_error(StoreError("INITIALIZATION_UNCERTAIN"), exc) from None
         return _snapshot(raw, checkpoint_raw, row, reviewed=True)
 
     @classmethod
@@ -314,6 +371,7 @@ class DurableTrustStore:
         instance.pins, instance.material, instance.lane = pins, material, lane
         instance._owner = (os.getpid(), threading.get_ident())
         instance._dir = instance._lock = None
+        instance._busy = False
         instance._healthy = False
         try:
             instance._dir = _directory(instance.path)
@@ -341,24 +399,16 @@ class DurableTrustStore:
             instance._healthy = True
             return instance
         except BaseException as exc:
-            instance.close()
+            _close_preserving(instance.close, exc)
             if isinstance(exc, OSError):
-                raise StoreError("STORE_UNAVAILABLE") from None
+                raise _io_error(StoreError("STORE_UNAVAILABLE"), exc) from None
             raise
 
     def _check_owner(self):
         require((os.getpid(), threading.get_ident()) == self._owner, "WRONG_STORE_OWNER")
 
     def _check_path(self):
-        current, opened = self.path.lstat(), os.fstat(self._dir)
-        require((current.st_dev, current.st_ino) == (opened.st_dev, opened.st_ino) and
-                stat.S_ISDIR(current.st_mode) and current.st_uid == os.getuid() and
-                stat.S_IMODE(current.st_mode) == 0o700, "STATE_DIRECTORY_CHANGED")
-        fd = os.open(LOCK, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=self._dir)
-        try:
-            require(_file_identity(fd) == self._lock_identity, "STATE_LOCK_CHANGED")
-        finally:
-            os.close(fd)
+        _check_location(self.path, self._dir, self._lock_identity)
 
     def _read(self, *, sync=False):
         self._check_path()
@@ -369,11 +419,10 @@ class DurableTrustStore:
             fd = os.open(PENDING, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=self._dir)
         except FileNotFoundError:
             return
-        try:
-            _file_identity(fd)
-        finally:
-            os.close(fd)
-        os.unlink(PENDING, dir_fd=self._dir)
+        with _closing(lambda: os.close(fd)):
+            identity = _file_identity(fd)
+            _check_private_name(self._dir, PENDING, identity)
+            os.unlink(PENDING, dir_fd=self._dir)
         os.fsync(self._dir)
 
     def _live(self):
@@ -384,14 +433,16 @@ class DurableTrustStore:
         except BaseException as exc:
             self._healthy = False
             if isinstance(exc, OSError):
-                raise StoreError("STORE_UNAVAILABLE") from None
+                raise _io_error(StoreError("STORE_UNAVAILABLE"), exc) from None
             raise
 
+    @_owner_operation
     def inspect(self):
         self._live()
         # This is deliberately not a fresh provider/clock review on restart.
         return _snapshot(self._raw, self._cp_raw, self._row)
 
+    @_owner_operation
     def reconcile(self, *, checkpoint_raw, expected_checkpoint_sha256, expected_state_sha256,
                   utc_lower_s, utc_upper_s, projection=None):
         self._live()
@@ -405,12 +456,12 @@ class DurableTrustStore:
             raw = _encode_state(self.pins, checkpoint_raw)
             try:
                 self._live()
-                _atomic(self._dir, raw)
+                _atomic(self._dir, raw, check_owner=self._live)
                 require(self._read() == raw, "COMMITTED_STATE_MISMATCH")
             except BaseException as exc:
                 self._healthy = False
                 if isinstance(exc, OSError):
-                    raise StoreError("COMMIT_UNCERTAIN_REOPEN_REQUIRED") from None
+                    raise _io_error(StoreError("COMMIT_UNCERTAIN_REOPEN_REQUIRED"), exc) from None
                 raise
             self._raw, self._cp_raw, self._row = raw, checkpoint_raw, row
         return _snapshot(self._raw, self._cp_raw, self._row, reviewed=True)
@@ -422,15 +473,18 @@ class DurableTrustStore:
         owner = getattr(self, "_owner", None)
         if owner is not None and os.getpid() == owner[0]:
             self._check_owner()
+            require(not self._busy, "STORE_REENTRANT")
         self._healthy = False
-        for name in ("_lock", "_dir"):
-            fd = getattr(self, name, None)
-            if fd is not None:
-                os.close(fd)
-                setattr(self, name, None)
+        # A failed close can already have released its descriptor. Never retry
+        # that number, and still attempt to release the other resources.
+        lock, directory = self._lock, self._dir
+        self._lock = self._dir = None
+        with _closing(lambda: directory is not None and os.close(directory)):
+            if lock is not None:
+                os.close(lock)
 
     def __enter__(self):
         return self
 
-    def __exit__(self, *_):
-        self.close()
+    def __exit__(self, exc_type, exc, traceback):
+        _close_preserving(self.close, exc)
