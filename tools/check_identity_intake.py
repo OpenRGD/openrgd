@@ -63,7 +63,9 @@ def check_review(previous, revision):
     for path in incoming - workflows:
         require(after[path] == intake[path], f"Modified owner file {path}")
     for path in workflows | ADDED | CHANGED:
-        require(after[path].startswith("100644 blob "), f"Unexpected file mode {path}")
+        mode = before[path].split()[0] if path in CHANGED else "100644"
+        require(mode in {"100644", "100755"} and after[path].startswith(f"{mode} blob "),
+                f"Unexpected file mode {path}")
     require(all(intake[p] != after[p] for p in workflows), "Unscoped historical workflow")
     git("diff", "--check", previous, target)
     print("PASS 14 Core-C reviews, 22 commits, 67 exact non-workflow files, 14 scoped workflows")
