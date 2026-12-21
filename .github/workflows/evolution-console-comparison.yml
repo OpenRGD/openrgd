@@ -585,11 +585,15 @@ jobs:
           RGD_CORE_CHECKOUT: ${{ github.workspace }}
           PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}/.evol-cog-fence-review/src
         run: |
-          python -m pip install -r requirements-ci.txt -r requirements-rgd-ci.txt
-          python -B -m unittest discover -s tests_m2_fence -v
-          python -O -B -m unittest discover -s tests_m2_fence -v
+          # COG pins typing-extensions and jsonschema independently of Core.
+          python -m venv "$RUNNER_TEMP/cog-owner-venv"
+          P="$RUNNER_TEMP/cog-owner-venv/bin/python"
+          "$P" -m pip install -r requirements-ci.txt -r requirements-rgd-ci.txt
+          "$P" -m pip check
+          "$P" -B -m unittest discover -s tests_m2_fence -v
+          "$P" -O -B -m unittest discover -s tests_m2_fence -v
           git diff --exit-code
-          python -m pip install jsonschema==4.23.0
+          python -m pip check
       - name: Integrated immutable case and actual CAL dual-root exchange
         env:
           EVOL_CORE_CHECKOUT: ${{ github.workspace }}
