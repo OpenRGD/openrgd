@@ -2,6 +2,8 @@
 
 **20 December 2026 · Candidate · Owner review**
 
+[Consolidated roadmap](#consolidated-roadmap) · Integration coverage and next checks
+
 Revision 1 covers common interfaces and the next checks each project can run.
 The [review baseline](evidence.md) pins the 56 incoming pull requests. The
 [Foundation profile](foundation.md) details R01. The [Common ABI integration](common-abi.md)
@@ -42,6 +44,87 @@ The [historical architecture review](architecture.md) maps the ten items
 in issue #9 to current evidence, especially R02, R03, R05 and R07.
 It preserves the original review records and inventories World and Cognition
 dependencies before any migration.
+
+## Consolidated roadmap
+
+**Decision for the candidate baseline.** Use the integrated reviews as the
+starting point for further work. Preserve every source branch. Closing a
+review records where its evidence went. Each contract keeps its declared
+maturity and each owner retains its decision on operational use.
+
+### Coverage of the original inventory
+
+[PR #66](https://github.com/OpenRGD/openrgd/pull/66) froze the
+[56 original revisions](baseline.csv). The counts below assign each revision
+once. The 53 inputs through [#73](https://github.com/OpenRGD/openrgd/commit/f8c37ee8da9562295631dc53974fee884fa86f45)
+and the three independent reviews in [#74](https://github.com/OpenRGD/openrgd/pull/74)
+cover the inventory. Earlier counts and draft states in the individual
+reviews describe their respective snapshots.
+
+| Integration | Original PRs | Evidence retained |
+|---|---:|---|
+| [#67](https://github.com/OpenRGD/openrgd/pull/67) | 5 | [Core-B, C, D and two companions](common-abi.md) |
+| [#68](https://github.com/OpenRGD/openrgd/pull/68) | 3 | [Foundation and model composition](foundation-integration.md) |
+| [#69](https://github.com/OpenRGD/openrgd/pull/69) | 8 | [Distribution and Manager ABI](ext-integration.md) |
+| [#70](https://github.com/OpenRGD/openrgd/pull/70) | 2 | [Feedback and visual assets](feedback-visual.md) |
+| [#71](https://github.com/OpenRGD/openrgd/pull/71) | 2 | [Observation authority](reality-ingress.md) |
+| [#72](https://github.com/OpenRGD/openrgd/pull/72) | 19 | [Evolution and evidence](evolution.md) |
+| [#73](https://github.com/OpenRGD/openrgd/pull/73) | 14 | [Identity and persistence](identity-persistence.md) |
+| [#74](https://github.com/OpenRGD/openrgd/pull/74) | 3 | [Historical architecture and open decisions](architecture.md) |
+
+Comparing the 13 terminal source revisions with the starting main in
+[the original inventory](evidence.md) gives 337 distinct paths. In this
+integration, 318 retain their terminal Git blob IDs and modes. All 19
+differences are CI workflows. The original commits preserve earlier
+versions, including the three paths revised within EVOL.
+
+### P0 · First checks
+
+1. **Core-C · Process crash and uncertain commit (CORE-C.2D.3A.3.2D.2).**
+   Start with the [three short writes in #65](identity-persistence.md#operational-disposition).
+   For trust state, witness registration and the ledger, verify the staged
+   bytes before replacement. A failure before replacement must leave the
+   previous state readable. Test process exits at the missing boundaries
+   and report cleanup failures separately. Keep all 20 operational holds
+   pending evidence for the affected cases. Follow the
+   [existing D.2–D.4 sequence](../witness-durability/CORE_C_2D3A32D1.md#5-campaign-gates)
+   for restart, replay, rollback and independent review. A process exit
+   cannot establish behavior during power loss.
+2. **Core-B and Cognition · One result per admitted job ([R05](#r05)).**
+   Exercise two valid replies with the same prior outcome. Work must
+   distinguish them, consume only the selected result once and reject
+   a substituted, cancelled, replayed or expired result. Release budget
+   exactly once. This offline test can proceed independently of durable History.
+   Keep the advisory and action proposal types separate.
+
+### P1 · Consumer checks
+
+| Owners | Evidence needed for the next decision |
+|---|---|
+| Foundation, CAL, ACT and Forge | On one pinned design, verify unit mappings and reject a mismatched reference. Keep adoption separate from an offline preview. Check build provenance and publication independently with EXT and Registry ([R01](#r01), [R04](#r04)). |
+| RI, Chronograf and Cognition | Recheck nine-digit UTC fractions on both interpreters. Exercise expiry, revocation and late completion across the actual producer and consumer without renewing the receipt window ([R06](#r06)). |
+| Core-D, History, Physics and Chronograf | Demonstrate a scoped snapshot with a qualified cutoff and coverage. Reject later or foreign evidence and distinguish withheld data from an empty result before enabling canonical historical reads ([R07](#r07)). |
+| Core and Cognition | Use the [World inventory](architecture.md) to test separate observation, forecast, simulation and advisory roles. Preserve the selected world file and profile root until a versioned migration has consumer evidence. |
+
+[Chronograf's independent review](https://github.com/OpenRGD/rgd-reality-ingress/pull/15#issuecomment-7907748340)
+accepted the receiver ordering correction in RI #24 for the synthetic case.
+The [RI #25 integration report](https://github.com/OpenRGD/rgd-reality-ingress/pull/15#issuecomment-7928903616)
+covers the combined source. Joint temporal qualification and permission to
+release observations remain open. No downstream revision changes here.
+
+### P2 · Evolution and embodiment
+
+Core-C, EVOL and History can continue the [offline comparison](evolution.md).
+For historical reconstruction, verify identity and source coverage. Preserve
+separate references for Life, the installed body, calibration and observation
+([R02](#r02), [R03](#r03)). Require independent evidence for physical
+applicability. Keep PERIPH inventory read-only in this review ([R08](#r08))
+and WAM optional ([R09](#r09)).
+
+[Issue #9](https://github.com/OpenRGD/openrgd/issues/9) retains its provenance
+and compatibility questions. [Issue #15](https://github.com/OpenRGD/openrgd/issues/15)
+retains its continuity and History questions. The work plan leaves release,
+enrollment, hardware operation and contract promotion to separate decisions.
 
 ## R01
 

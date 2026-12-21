@@ -6,6 +6,7 @@ All notable changes to the OpenRGD repository and Python toolchain are documente
 
 ### Added
 
+- The [consolidated Core roadmap](docs/reconciliation/core-cons-01/README.md#consolidated-roadmap) maps 56 reviews to eight integration PRs and records the next checks for each owner.
 - [Evolution and evidence reconciliation](docs/reconciliation/core-cons-01/evolution.md) brings together 19 EVOL reviews and checks the detached comparison against the native Console reader.
 - [Reality Ingress and observation authority](docs/reconciliation/core-cons-01/reality-ingress.md) checks stored references, local revocation and receiver ordering across RI #22 and #24.
 - [Feedback and visual asset reconciliation](docs/reconciliation/core-cons-01/feedback-visual.md) checks two existing candidates with Voice, Visual, Console and EVOL.

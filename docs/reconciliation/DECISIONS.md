@@ -272,6 +272,15 @@ decisions. Keep the selected world file, source pin and both proposal
 types intact. Historical equivalence, a provider migration and formal
 acceptance remain open.
 
+## CORE-CONS-01 · Consolidated work plan
+
+**Status** · Candidate planning baseline. The [consolidated roadmap](core-cons-01/README.md#consolidated-roadmap)
+tracks all 56 original reviews across eight integration PRs. Prioritize
+Core-C process failures and uncertain commits, alongside the offline
+Work and Cognition check in R05. Preserve the 20 operational holds and
+keep the nine owner decisions in scope. This decision covers integration
+and work order only. Contract maturity and release policy stay unchanged.
+
 ## CORE-CONS-01 · Foundation and model composition
 
 **Status** · Candidate, 20 December 2026. Preserve the three source and
