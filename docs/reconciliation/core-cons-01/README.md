@@ -36,6 +36,11 @@ For PROPRIO, the three Core replies are [O04](#r08), [O05](#r02) and
 The [PROPRIO owner register](https://github.com/OpenRGD/rgd-proprioception/blob/348f86fd97fa19fd911e0ca4a6bc82079416e16a/docs/PROP-01D5-2A1-OWNER-CLOSURE.md)
 retains its own acceptance process.
 
+The [historical architecture review](architecture.md) maps the ten items
+in issue #9 to current evidence, especially R02, R03, R05 and R07.
+It preserves the original review records and inventories World and Cognition
+dependencies before any migration.
+
 ## R01
 
 **CHANGE · Use the [Foundation composition profile v0.1](foundation.md).**

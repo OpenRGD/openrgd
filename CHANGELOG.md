@@ -9,6 +9,7 @@ All notable changes to the OpenRGD repository and Python toolchain are documente
 - [Reality Ingress and observation authority](docs/reconciliation/core-cons-01/reality-ingress.md) checks stored references, local revocation and receiver ordering across RI #22 and #24.
 - [Feedback and visual asset reconciliation](docs/reconciliation/core-cons-01/feedback-visual.md) checks two existing candidates with Voice, Visual, Console and EVOL.
 - [Module distribution and Manager ABI](docs/reconciliation/core-cons-01/ext-integration.md) integrates eight EXT reviews and reproduces the passive Visual wheel from selected Git blobs.
+- [Historical architecture and roadmap](docs/reconciliation/core-cons-01/architecture.md) reconciles three original reviews with issue #9 and tests profile selection and proposal compatibility with Cognition.
 - [Foundation and model composition](docs/reconciliation/core-cons-01/foundation-integration.md) integrates three candidate reviews and checks one synthetic design with CAL, ACT and EVOL.
 - [Common ABI integration](docs/reconciliation/core-cons-01/common-abi.md) brings together the five candidate packages and checks their compatibility with the pinned Cognition consumer.
 - [CORE-CONS-01](docs/reconciliation/core-cons-01/README.md) records nine candidate coordination decisions, the Foundation review profile and the corresponding pull request revisions.

@@ -263,6 +263,15 @@ the original revisions, synthetic evidence boundaries and individual maturity
 declarations. The combined checks do not promote the contracts or grant
 runtime, identity, History or physical authority.
 
+## CORE-CONS-01 · Historical architecture and roadmap
+
+**Status** · Candidate, 21 December 2026. Preserve #8, #10 and #12 at
+their original revisions. The [roadmap review](core-cons-01/architecture.md)
+maps issue #9 to the existing contracts, consumer tests and open owner
+decisions. Keep the selected world file, source pin and both proposal
+types intact. Historical equivalence, a provider migration and formal
+acceptance remain open.
+
 ## CORE-CONS-01 · Foundation and model composition
 
 **Status** · Candidate, 20 December 2026. Preserve the three source and

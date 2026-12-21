@@ -9,6 +9,14 @@ on:
       - 'contracts/temporal-memory/v0.1.0/**'
       - 'contracts/temporal-memory/evolution-declaration/v0.1.0/**'
       - 'tools/check_common_abi_intake.py'
+      - 'tools/check_historical_intake.py'
+      - 'docs/reconciliation/CORE_COG_0001_*.md'
+      - 'docs/reconciliation/p0/**'
+      - 'docs/reconciliation/core-cons-01/architecture.md'
+      - 'contracts/agent/v0.1.0/schemas/cognition-proposal.schema.json'
+      - 'spec/**'
+      - 'standard/**'
+      - 'src/openrgd/**'
       - 'tests_abi/**'
       - '.github/workflows/common-abi.yml'
   push:
@@ -20,6 +28,14 @@ on:
       - 'contracts/temporal-memory/v0.1.0/**'
       - 'contracts/temporal-memory/evolution-declaration/v0.1.0/**'
       - 'tools/check_common_abi_intake.py'
+      - 'tools/check_historical_intake.py'
+      - 'docs/reconciliation/CORE_COG_0001_*.md'
+      - 'docs/reconciliation/p0/**'
+      - 'docs/reconciliation/core-cons-01/architecture.md'
+      - 'contracts/agent/v0.1.0/schemas/cognition-proposal.schema.json'
+      - 'spec/**'
+      - 'standard/**'
+      - 'src/openrgd/**'
       - 'tests_abi/**'
       - '.github/workflows/common-abi.yml'
   workflow_dispatch:
@@ -57,6 +73,15 @@ jobs:
           if ! git cat-file -e "$PREVIOUS:tools/check_common_abi_intake.py" 2>/dev/null; then
             python tools/check_common_abi_intake.py
           fi
+      - name: Reconcile historical architecture sources and roadmap
+        env:
+          PREVIOUS: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -n "$PREVIOUS" ] && ! git cat-file -e "$PREVIOUS:tools/check_historical_intake.py" 2>/dev/null; then
+            python tools/check_historical_intake.py --previous "$PREVIOUS"
+          else
+            python tools/check_historical_intake.py
+          fi
       - name: Run all five candidates from this checkout
         run: |
           python -m pip install jsonschema==4.26.0
@@ -71,11 +96,11 @@ jobs:
           ref: b601674bf3a539ce029e1c2253c2ae4b49e291e9
           path: .upstream/cog
           persist-credentials: false
-      - name: Exercise the Core-B and Core-D adapters against this same checkout
+      - name: Exercise Core-B, Core-D, profile and proposal boundaries against this checkout
         run: |
           test "$(git -C .upstream/cog rev-parse HEAD)" = b601674bf3a539ce029e1c2253c2ae4b49e291e9
           python -m pip install -r .upstream/cog/requirements-ci.txt -r .upstream/cog/requirements-rgd-ci.txt
           python -m pip install --no-build-isolation --no-deps -e . -e .upstream/cog
           python -m pip check
           python tests_abi/run.py --cog
-          git diff --exit-code HEAD -- contracts/ tests_abi/
+          git diff --exit-code HEAD -- contracts/ tests_abi/ spec/ standard/ src/openrgd/
