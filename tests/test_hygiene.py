@@ -126,3 +126,60 @@ def test_offline_build_type_has_exact_context_and_no_contact_exemption(tmp_path:
         other = "contracts/other.md"
         (tmp_path / other).write_text(source, encoding="utf-8")
         assert any("unverified OpenRGD" in error for error in module.scan_tracked_files([other]))
+
+
+def test_identity_schema_ids_and_references_resolve_offline() -> None:
+    module = _load_hygiene_module()
+    domain = module.UNVERIFIED_URL_DOMAIN
+    targets = {}
+    references = []
+
+    def collect(value: object) -> None:
+        if isinstance(value, dict):
+            for key, child in value.items():
+                if key == "$ref" and isinstance(child, str) and domain in child:
+                    references.append(child)
+                collect(child)
+        elif isinstance(value, list):
+            for child in value:
+                collect(child)
+
+    occurrences = 0
+    for path in module.IDENTITY_SCHEMA_SHA256:
+        raw = (ROOT / path).read_text(encoding="utf-8")
+        schema = json.loads(raw)
+        expected = f"https://{domain}/" + path.replace("/schemas/", "/")
+        assert schema["$id"] == expected
+        assert expected not in targets
+        targets[expected] = schema
+        occurrences += raw.casefold().count(domain)
+        collect(schema)
+    assert (len(targets), len(references), occurrences) == (11, 144, 155)
+    for ref in references:
+        uri, separator, name = ref.partition("#/$defs/")
+        assert separator and name in targets[uri]["$defs"]
+
+
+def test_only_reviewed_identity_schema_text_at_its_original_path(tmp_path: Path) -> None:
+    module = _load_hygiene_module()
+    module.ROOT = tmp_path
+    domain = module.UNVERIFIED_URL_DOMAIN
+    for path in module.IDENTITY_SCHEMA_SHA256:
+        target = tmp_path / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        source = (ROOT / path).read_text(encoding="utf-8")
+        target.write_text(source, encoding="utf-8")
+        assert module.scan_tracked_files([path]) == []
+        for changed in (
+            source + "\n",
+            source.replace('"$id"', '"description"', 1),
+            source.replace(domain, domain + ".invalid", 1),
+            source + "\noperator@" + domain.upper(),
+            source + source,
+        ):
+            target.write_text(changed, encoding="utf-8")
+            assert any("unverified OpenRGD" in error for error in module.scan_tracked_files([path]))
+        other = target.with_name("copy.schema.json")
+        other.write_text(source, encoding="utf-8")
+        errors = module.scan_tracked_files([other.relative_to(tmp_path).as_posix()])
+        assert any("unverified OpenRGD" in error for error in errors)

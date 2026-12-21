@@ -1,0 +1,344 @@
+{
+  "format": "openrgd-witness-durability-inventory-v1",
+  "date": "2026-12-06",
+  "maturity": "candidate",
+  "parent": "2976c847e2a73b7f657a9377a5f93170533c25d4",
+  "operational": "HOLD",
+  "normative": false,
+  "accepted": false,
+  "extraction_approved": false,
+  "grants_authority": false,
+  "actuation_enabled": false,
+  "pins": {
+    "core_sources": [
+      {
+        "path": "contracts/identity/durable-trust-state/v0.1.0/STATUS.json",
+        "blob": "13f8147c1448bbcb9905225c536e1b2317952ece"
+      },
+      {
+        "path": "contracts/identity/durable-trust-state/v0.1.0/conformance.py",
+        "blob": "9b8082961c8ffa1ca19fa71306780fcbcc21a462"
+      },
+      {
+        "path": "contracts/identity/durable-trust-state/v0.1.0/durable_trust.py",
+        "blob": "e752aca84199cf2f9dfeb2f6ca39269d3246cc6e"
+      },
+      {
+        "path": "contracts/identity/durable-trust-state/v0.1.0/schemas/local-state.schema.json",
+        "blob": "7a88ab41a6b7234ddd021b1f30ed8c898a9d0a1b"
+      },
+      {
+        "path": "contracts/identity/durable-witness-registration/v0.1.0/STATUS.json",
+        "blob": "5c91b4b5a8369903dccd64e92e2f2fb2a4472141"
+      },
+      {
+        "path": "contracts/identity/durable-witness-registration/v0.1.0/conformance.py",
+        "blob": "f67f04a30ebd22dcd9e375c2948bfe34fe990e0c"
+      },
+      {
+        "path": "contracts/identity/durable-witness-registration/v0.1.0/durable_registration.py",
+        "blob": "f6c0f2320cae9d6a449a5e02b9a46b8043b2bfc7"
+      },
+      {
+        "path": "contracts/identity/durable-witness-registration/v0.1.0/minimal_configuration.py",
+        "blob": "5525d69f44a911f2d2a808a7e99ebff6198bdab6"
+      },
+      {
+        "path": "contracts/identity/durable-witness-registration/v0.1.0/provisioning.py",
+        "blob": "5f816696d3599ca881769f390e6674cb0e8ce100"
+      },
+      {
+        "path": "contracts/identity/durable-witness-registration/v0.1.0/schemas/durable-registration.schema.json",
+        "blob": "642c79f424325012b7ec265bf6702d8cf6a21392"
+      },
+      {
+        "path": "contracts/identity/witness-checkpoint-ledger/v0.1.0/STATUS.json",
+        "blob": "a9b8bfaea75757476d5f0e00e168b38075cc72af"
+      },
+      {
+        "path": "contracts/identity/witness-checkpoint-ledger/v0.1.0/checkpoint_ledger.py",
+        "blob": "7f5af09aa3284540bd4d1135e340adc87efd4111"
+      },
+      {
+        "path": "contracts/identity/witness-checkpoint-ledger/v0.1.0/conformance.py",
+        "blob": "49611bf42f8d0e7add9159312d1f07bfee82c2b7"
+      },
+      {
+        "path": "contracts/identity/witness-checkpoint-ledger/v0.1.0/schemas/ledger.schema.json",
+        "blob": "2946323d42b7f7a6a424b132ce31d18390563649"
+      },
+      {
+        "path": "contracts/identity/witness-disclosure-conformance/v0.1.0/STATUS.json",
+        "blob": "77a69dc648ff1e28bc1cf73fe039403f73273d8b"
+      },
+      {
+        "path": "contracts/identity/witness-disclosure-conformance/v0.1.0/conformance.py",
+        "blob": "5c2690b2bafba12022eb479136b42696c845a1a2"
+      },
+      {
+        "path": "contracts/identity/witness-disclosure-conformance/v0.1.0/disclosure_conformance.py",
+        "blob": "340dba06c0e9778c68c67d498e584305cdd2a281"
+      },
+      {
+        "path": "contracts/identity/witness-disclosure-conformance/v0.1.0/schemas/disclosure-review.schema.json",
+        "blob": "e3c4de051e20c6255fb9cee82aec2266389a8515"
+      },
+      {
+        "path": "contracts/identity/witness-retained-evidence/v0.1.0/STATUS.json",
+        "blob": "d79d65658ca909226da2ba9b89241d46a96ed38f"
+      },
+      {
+        "path": "contracts/identity/witness-retained-evidence/v0.1.0/conformance.py",
+        "blob": "425e03d166b9e943b9fa0a2d765bbd1b7e79ba8c"
+      },
+      {
+        "path": "contracts/identity/witness-retained-evidence/v0.1.0/retained_evidence.py",
+        "blob": "f9186b52fedbae16699c23238b7583d282983fa5"
+      },
+      {
+        "path": "contracts/identity/witness-retained-evidence/v0.1.0/schemas/retained-head.schema.json",
+        "blob": "d843e133bbf066eff316ac5ec2a8d5253e4a77b5"
+      },
+      {
+        "path": "contracts/identity/witness-retained-statements/v0.1.0/STATUS.json",
+        "blob": "fd4bb235e5349b3c97e2f06a2aba3b94bbfd59f8"
+      },
+      {
+        "path": "contracts/identity/witness-retained-statements/v0.1.0/conformance.py",
+        "blob": "783a612d8b459156729b72c847dd205f8cd3b491"
+      },
+      {
+        "path": "contracts/identity/witness-retained-statements/v0.1.0/retained_statement.py",
+        "blob": "62d8506c539677b41c9badd7dd56b79ea0028c14"
+      },
+      {
+        "path": "contracts/identity/witness-retained-statements/v0.1.0/schemas/retained-statement.schema.json",
+        "blob": "2a9fd391ddaed9f3da2e780a9e31d0b5e2cc1f5c"
+      }
+    ],
+    "periph_parity": {
+      "head": "6950697e5f1cc785800db2f5d82b4d5036e358a8",
+      "reviewed_core_head": "1128bbf6b3b6c0b6a3959ee70b2b7a1af96f0289",
+      "run_id": 47645704002,
+      "job_ids": [
+        146070018057,
+        146070018295
+      ],
+      "source_blobs": [
+        {
+          "path": "docs/INDEPENDENT-PERSISTENCE-PARITY.md",
+          "blob": "a776e69bf1d8e4a9fad78fe58c9c74dc1f09ef92"
+        },
+        {
+          "path": "docs/file-parity-baseline-2026-12-06.json",
+          "blob": "84a9958a06fd27d0881b9841bb8a9930b4cf320b"
+        },
+        {
+          "path": "labs/independent_file/parity.py",
+          "blob": "853e19b31a132bc0a8ef7b673114ec0a41543ff5"
+        },
+        {
+          "path": "labs/independent_file/test_parity.py",
+          "blob": "e26758d6c812537c6536f251cb8c64c8e014d2f0"
+        },
+        {
+          "path": "labs/independent_file/verify.py",
+          "blob": "448db0176d049045522696f37182bfeec8ca8a94"
+        }
+      ],
+      "classification_per_invocation": {
+        "PASS": 44,
+        "FAIL": 28,
+        "UNSUPPORTED": 40,
+        "UNOBSERVABLE": 8
+      },
+      "owner_process_cases_per_invocation": 18,
+      "core_process_cases_per_invocation": 9,
+      "distinct_methods": 156,
+      "execution_count": 624,
+      "kind": "HISTORICAL_INDEPENDENT_CHARACTERIZATION_NOT_RERUN"
+    }
+  },
+  "surfaces": [
+    {
+      "id": "DUR-01",
+      "family": "provisioning",
+      "failure": "Initialization interrupted before directory/lock/state/parent fsync",
+      "required_outcome": "No receipt; existing partial directory is not new provisioning",
+      "evidence": "Original D.2 and #57 partial initialization; full #58 initialization failure matrix open",
+      "next": "D.2",
+      "operational": "HOLD"
+    },
+    {
+      "id": "DUR-02",
+      "family": "owner_lock",
+      "failure": "Concurrent owner, fork, reentry or changed directory/lock",
+      "required_outcome": "Exclusive owner; no continuation after state/lock fault",
+      "evidence": "Original owner suites; no hostile same-UID isolation proof",
+      "next": "D.2",
+      "operational": "HOLD"
+    },
+    {
+      "id": "DUR-03",
+      "family": "private_stage",
+      "failure": "Exclusive creation, collision, lost fd, safe abandoned stage",
+      "required_outcome": "Never adopt or remove foreign stage; expected retained pin before known-stage cleanup",
+      "evidence": "PERIPH FILE-11/12/28; original reopen suites",
+      "next": "D.2",
+      "operational": "HOLD"
+    },
+    {
+      "id": "DUR-04",
+      "family": "write_progress",
+      "failure": "Short, zero or invalid reported write count",
+      "required_outcome": "Never acknowledge corrupted target; preserve old committed bytes before rename where feasible",
+      "evidence": "PERIPH FILE-02/14/15/29 FAIL at leaf; new owner short-write characterization",
+      "next": "D.2",
+      "operational": "HOLD"
+    },
+    {
+      "id": "DUR-05",
+      "family": "file_sync",
+      "failure": "Write or file fsync failure before replacement",
+      "required_outcome": "No success; old state only if verified; no blind retry",
+      "evidence": "PERIPH FILE-13/16/17/18; primary error/stage semantics not portable parity",
+      "next": "D.2",
+      "operational": "HOLD"
+    },
+    {
+      "id": "DUR-06",
+      "family": "replace",
+      "failure": "Process exit before replace",
+      "required_outcome": "Old exact committed target; no new receipt; stage not automatically adopted",
+      "evidence": "PERIPH #11 actual Core owner BEFORE_REPLACE subcases",
+      "next": "D.2",
+      "operational": "HOLD"
+    },
+    {
+      "id": "DUR-07",
+      "family": "dir_sync",
+      "failure": "Process exit after replace before directory fsync",
+      "required_outcome": "New visible bytes do not establish durable success; stale expected pin rejects",
+      "evidence": "PERIPH #11 actual Core owner AFTER_REPLACE subcases",
+      "next": "D.2",
+      "operational": "HOLD"
+    },
+    {
+      "id": "DUR-08",
+      "family": "receipt",
+      "failure": "Process exit after owner return before caller receipt",
+      "required_outcome": "Durable local bytes distinct from caller/peer acknowledgment",
+      "evidence": "PERIPH #11 actual Core owner AFTER_OWNER_RETURN subcases",
+      "next": "D.2",
+      "operational": "HOLD"
+    },
+    {
+      "id": "DUR-09",
+      "family": "cleanup",
+      "failure": "Cleanup error masks primary failure or leaves stage",
+      "required_outcome": "No positive result; preserve evidence and independent reconciliation",
+      "evidence": "PERIPH FILE-13/16/18/28; typed error precedence open",
+      "next": "D.2",
+      "operational": "HOLD"
+    },
+    {
+      "id": "DUR-10",
+      "family": "reopen",
+      "failure": "Missing/corrupt snapshot or wrong retained pin",
+      "required_outcome": "No implicit reset or pin derived from target; exact replay and resync",
+      "evidence": "Original D.2/#57/#58 and PERIPH #11 external pin",
+      "next": "D.3",
+      "operational": "HOLD"
+    },
+    {
+      "id": "DUR-11",
+      "family": "registry_ledger",
+      "failure": "Legitimate registry extension while ledger bound to frozen snapshot",
+      "required_outcome": "Reject stale and reselected registry pins until explicit governed migration",
+      "evidence": "New actual cross-store characterization; no migration in this profile",
+      "next": "D.3",
+      "operational": "HOLD"
+    },
+    {
+      "id": "DUR-12",
+      "family": "rollback",
+      "failure": "Joint rollback of state and external pins; same lane under new path",
+      "required_outcome": "Local comparison cannot prove external latest; no current grant, no auto recovery",
+      "evidence": "Original rollback limits and new duplicate-ledger characterization",
+      "next": "D.3",
+      "operational": "HOLD"
+    },
+    {
+      "id": "DUR-13",
+      "family": "terminal",
+      "failure": "Known terminal denial; gap or capacity prevents admission",
+      "required_outcome": "Preserve retained denial; scoped HOLD, no fabricated commit/skip/eviction",
+      "evidence": "Original #58 terminal, gap and capacity tests; later history reconciliation",
+      "next": "3A.3.3/3B",
+      "operational": "HOLD"
+    },
+    {
+      "id": "DUR-14",
+      "family": "conflict",
+      "failure": "Observed equivocation followed by restart",
+      "required_outcome": "Conflict knowledge unknown is not conflict-free; no operational signing/release",
+      "evidence": "New actual C.3 composition after volatile conflict loss",
+      "next": "3A.3.3",
+      "operational": "HOLD"
+    },
+    {
+      "id": "DUR-15",
+      "family": "evidence",
+      "failure": "Fault during C.1 replay or after ledger mutation",
+      "required_outcome": "No cached evidence; actual pre/post exact checks, faulted owner handle",
+      "evidence": "Original #59 tamper/replay/reentry tests",
+      "next": "D.2",
+      "operational": "HOLD"
+    },
+    {
+      "id": "DUR-16",
+      "family": "signature",
+      "failure": "Signature created but postcheck fails or process exits before return",
+      "required_outcome": "No returned statement or release; signature creation alone not receipt",
+      "evidence": "New C.3 transient signature observation; actual child-exit boundaries pending",
+      "next": "D.2",
+      "operational": "HOLD"
+    },
+    {
+      "id": "DUR-17",
+      "family": "disclosure",
+      "failure": "Rule withdrawn before/after signature/review; result not delivered",
+      "required_outcome": "Uniform HOLD, zero disclosed evidence bytes; no completed report on lost process",
+      "evidence": "Original #62 and new signature-before-HOLD characterization",
+      "next": "D.2",
+      "operational": "HOLD"
+    },
+    {
+      "id": "DUR-18",
+      "family": "nonce_time",
+      "failure": "Restart loses one-shot state, replayed challenge/rule or stale clock",
+      "required_outcome": "New bounded independently scoped attempt; no persistent replay or clock claim",
+      "evidence": "Original C.2/C.3 tests; full restart/replay matrix pending",
+      "next": "D.3",
+      "operational": "HOLD"
+    },
+    {
+      "id": "DUR-19",
+      "family": "external_authority",
+      "failure": "Unreceived denial, authority/witness partition or external reference loss",
+      "required_outcome": "UNKNOWN; no fabricated revocation or current authority; independent safety",
+      "evidence": "Original 3A.1/C.1 limitations; authenticated external reconciliation pending",
+      "next": "3A.4",
+      "operational": "HOLD"
+    },
+    {
+      "id": "DUR-20",
+      "family": "power_loss",
+      "failure": "Actual power loss, kernel/filesystem/device failure, hostile local owner",
+      "required_outcome": "Do not claim stable storage guarantees outside process-level lab",
+      "evidence": "PERIPH FILE-21/24 UNOBSERVABLE; external qualification not executed",
+      "next": "D.4",
+      "operational": "HOLD"
+    }
+  ]
+}

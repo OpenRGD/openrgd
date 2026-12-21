@@ -72,6 +72,11 @@ Keep the existing session-scoped, null-Life path for unbound Work.
 Issuer-qualified principals, workloads, robot enrollment and Life remain
 distinct. CAL applicability and History receipts need independent evidence.
 
+[Identity and persistence](identity-persistence.md) checks the workload
+boundary against this association and preserves all twenty durability holds.
+An offline declaration can still match after the local trust state records
+a denial. Reopening that state must preserve the denial.
+
 **PERIPH-HW-01B.** PERIPH records route and accessory changes in the device
 binding. A removable external accessory can change without altering the body.
 For a body slot, compare the actual instance, slot, frame and affected revision.

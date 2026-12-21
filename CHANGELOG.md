@@ -12,6 +12,7 @@ All notable changes to the OpenRGD repository and Python toolchain are documente
 - [Module distribution and Manager ABI](docs/reconciliation/core-cons-01/ext-integration.md) integrates eight EXT reviews and reproduces the passive Visual wheel from selected Git blobs.
 - [Foundation and model composition](docs/reconciliation/core-cons-01/foundation-integration.md) integrates three candidate reviews and checks one synthetic design with CAL, ACT and EVOL.
 - [Common ABI integration](docs/reconciliation/core-cons-01/common-abi.md) brings together the five candidate packages and checks their compatibility with the pinned Cognition consumer.
+- [Identity and persistence](docs/reconciliation/core-cons-01/identity-persistence.md) combines 14 Core-C reviews and keeps the three observed partial-write failures open.
 - [CORE-CONS-01](docs/reconciliation/core-cons-01/README.md) records nine candidate coordination decisions, the Foundation review profile and the corresponding pull request revisions.
 - Active GitHub Actions validation for Python 3.10 and 3.12.
 - Windows executable build and CI artifact publication.

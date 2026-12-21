@@ -1,0 +1,15 @@
+{
+  "maturity": "candidate",
+  "normative": false,
+  "accepted": false,
+  "runtime_implemented": false,
+  "stable_release_allowed": false,
+  "identity_verified": false,
+  "current_authority_verified": false,
+  "witness_verified": false,
+  "witness_durable_verified": false,
+  "requester_verified": false,
+  "grants_authority": false,
+  "actuation_enabled": false,
+  "profile": "offline_one_shot_role_scoped_challenge_signature_comparison"
+}

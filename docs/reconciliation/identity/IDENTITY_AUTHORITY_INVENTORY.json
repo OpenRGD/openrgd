@@ -1,0 +1,88 @@
+{
+  "status": "candidate",
+  "normative": false,
+  "accepted": false,
+  "grants_authority": false,
+  "pins": {
+    "core_main": "afe1a831b950a4e6560f0285a0103fc4eaa343b7",
+    "core_b": "55a034ceb1cdaab8bed6848fcdde85c9436bc9e0",
+    "core_c": "fa5e8ff713a28b69b7d39b2c18e8c9e0f6c72ee0",
+    "association": "4286f632120d94d8f042737fcf5ce92e55adaeb4",
+    "evol_d2": "4a14e72e0642d4a9345641f5aad70893daf20e8a",
+    "core_ri_02": "b1b52a0989060b1c6d3ef6f8f7445f5cc4f308bf",
+    "periph_provider": "2e47eac8eb9ff2aa85f4d033e7e1813bf2eea9ce",
+    "periph_revocation": "a17c841a21755aa3c72fc8a4d3137937b52137c8"
+  },
+  "blobs": {
+    "core": {
+      "spec/manifest.jsonc": "0f038dde7ae12c6ecaea2891b5afea86599a0624",
+      "spec/00_core/kernel.jsonc": "ad96b3b650a13356feca482b16ce56634eb0d5c2",
+      "spec/02_operation/social_identity.jsonc": "c72daf3af94a57fa94c8208c7e8a434f256753b1",
+      "spec/02_operation/oversight_interface.jsonc": "50b7beb9af843a4979f37b53aa547813a19161a2",
+      "spec/05_evolution/digital_resurrection.jsonc": "4d0a6c3c00f04fbe76dfd8af8d0a0d4e89ff91c4",
+      "spec/05_evolution/genealogy.jsonc": "a8a91cf5e08261045444ab4486e6656ff9d981e9",
+      "spec/05_evolution/replication.jsonc": "b60659b4f605b007b5423445f6517c8ff34c13c1",
+      "spec/05_evolution/termination.jsonc": "390a3c44c5c33227b2849399e9ced2bb93e2a11a",
+      "src/openrgd/core/profile.py": "c436ee4cc0fa1bece4b575cdbfc590c0695ff5dc",
+      "contracts/identity/v0.1.0/schemas/identity.schema.json": "0a6820a809c053cf4fa46c850826636cdf671107",
+      "contracts/identity/v0.1.0/validate.py": "a2392c4bb7de5cf34f967cebbbf0b3f4e92872b4"
+    },
+    "association": {
+      "contracts/identity/embodiment-association/v0.1.0/schemas/association.schema.json": "1a101802722ce439099136e14c42a6184c3a8d25",
+      "contracts/identity/embodiment-association/v0.1.0/association.py": "02fea99e3a203ee2abedc34900867a9ea685b158"
+    },
+    "periph": {
+      "authorization_candidate/provider_identity.py": "14246e84dd40e1fc6e32f6cdfe1ece29e0bd3127",
+      "docs/KEYCLOAK-PROVIDER-LAB.md": "23024706b10314375289200e247ca23efdd9a020",
+      "docs/AUTHENTICATED-REVOCATION.md": "80cf167d8fa9199f5d3bf793faefcd9c9500cd29",
+      "authorization_candidate/revocation_delivery.py": "6ed17fa491674b35f562cb0d7a0108f2c9643f4b"
+    }
+  },
+  "provider_evidence": {
+    "run": 46695231656,
+    "conclusion": "success",
+    "scope": "actual disposable provider and revocation lab, not operational authority"
+  },
+  "decisions": [
+    {
+      "id": "C2A-01",
+      "disposition": "PROPOSED",
+      "operational": "HOLD"
+    },
+    {
+      "id": "C2A-02",
+      "disposition": "PROPOSED",
+      "operational": "HOLD"
+    },
+    {
+      "id": "C2A-03",
+      "disposition": "PROPOSED",
+      "operational": "HOLD"
+    },
+    {
+      "id": "C2A-04",
+      "disposition": "PROPOSED",
+      "operational": "HOLD"
+    },
+    {
+      "id": "C2A-05",
+      "disposition": "PROPOSED",
+      "operational": "HOLD"
+    },
+    {
+      "id": "C2A-06",
+      "disposition": "PROPOSED",
+      "operational": "HOLD"
+    },
+    {
+      "id": "C2A-07",
+      "disposition": "PROPOSED",
+      "operational": "HOLD"
+    },
+    {
+      "id": "C2A-08",
+      "disposition": "PROPOSED",
+      "operational": "HOLD"
+    }
+  ]
+}

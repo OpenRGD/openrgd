@@ -289,6 +289,15 @@ EVOL jointly verify the supplied bytes. A nominal link does not establish
 physical geometry. Both RFCs retain their original acceptance criteria.
 The current interfaces, Foundation root and hardware permissions stay unchanged.
 
+## CORE-CONS-01 · Identity and persistence
+
+**Status** · Candidate, 21 December 2026. Preserve the 14 Core-C reviews
+above the existing #13 identity package. The [integration review](core-cons-01/identity-persistence.md)
+keeps the identity, appointment, Life and historical evidence checks separate.
+A declaration match cannot lift a retained denial. All twenty durability
+items remain on hold. Require complete staged writes, independent reopening
+checks and owner review before considering operational use.
+
 ## CORE-CONS-01 · Reality Ingress and observation authority
 
 **Status** · Candidate, 21 December 2026. Preserve CORE-RI-01 and CORE-RI-02.

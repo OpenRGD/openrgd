@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openrgd.org/contracts/identity/witness-checkpoint-ledger/v0.1.0/ledger.schema.json",
+  "title": "Private supplied signed checkpoint history (candidate)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "purpose",
+    "grants_authority",
+    "actuation_enabled",
+    "record_type",
+    "registry_id",
+    "registry_state_sha256",
+    "configuration_sha256",
+    "revision",
+    "entries"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "openrgd_witness_checkpoint_ledger_v0.1-candidate"
+    },
+    "purpose": {
+      "const": "IDENTITY_STATE_REVIEW"
+    },
+    "grants_authority": {
+      "const": false
+    },
+    "actuation_enabled": {
+      "const": false
+    },
+    "record_type": {
+      "const": "LocalWitnessCheckpointLedger"
+    },
+    "registry_id": {
+      "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+    },
+    "registry_state_sha256": {
+      "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+    },
+    "configuration_sha256": {
+      "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 16
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "checkpoint_sha256",
+          "checkpoint_b64",
+          "received_utc_lower_s",
+          "received_utc_upper_s",
+          "source_profile"
+        ],
+        "properties": {
+          "checkpoint_sha256": {
+            "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+          },
+          "checkpoint_b64": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 5464,
+            "pattern": "^[A-Za-z0-9+/]+={0,2}$"
+          },
+          "received_utc_lower_s": {
+            "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/UInt"
+          },
+          "received_utc_upper_s": {
+            "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/UInt"
+          },
+          "source_profile": {
+            "const": "SUPPLIED_SIGNED_STATUS_EVIDENCE"
+          }
+        }
+      }
+    }
+  }
+}
