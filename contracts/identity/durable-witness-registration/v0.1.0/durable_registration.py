@@ -56,17 +56,28 @@ def _read_file(dirfd,*,sync=False):
         if sync:os.fsync(stream.fileno())
     return raw
 
-def _atomic(dirfd,raw):
-    fd=os.open(PENDING,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600,dir_fd=dirfd)
-    try:
-        with os.fdopen(fd,"wb") as stream:
-            os.fchmod(stream.fileno(),0o600);d._file_identity(stream.fileno())
-            stream.write(raw);stream.flush();os.fsync(stream.fileno())
-        os.replace(PENDING,STATE,src_dir_fd=dirfd,dst_dir_fd=dirfd)
-        os.fsync(dirfd)
-    finally:
-        try:os.unlink(PENDING,dir_fd=dirfd)
-        except FileNotFoundError:pass
+def _atomic(dirfd, raw, *, check_owner=None):
+    # Never unlink by name on an uncertain outcome. Only a verified reopen
+    # can discard an abandoned private stage. Initialization stays creation-only.
+    fd = os.open(PENDING, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+                 0o600, dir_fd=dirfd)
+    with d._closing(lambda: os.close(fd)):
+        os.fchmod(fd, 0o600)
+        identity = d._file_identity(fd)
+        stream = os.fdopen(fd, "wb", buffering=0, closefd=False)
+        with d._closing(stream.close):
+            count = stream.write(raw)
+            require(type(count) is int and count == len(raw), "STAGE_WRITE_INCOMPLETE")
+            stream.flush()
+        os.fsync(fd)
+        require(os.pread(fd, len(raw) + 1, 0) == raw and os.fstat(fd).st_size == len(raw),
+                "STAGE_BYTES_MISMATCH")
+        require(d._file_identity(fd) == identity, "PRIVATE_STAGE_CHANGED")
+    if check_owner is not None:
+        check_owner()
+    d._check_private_name(dirfd, PENDING, identity)
+    os.replace(PENDING, STATE, src_dir_fd=dirfd, dst_dir_fd=dirfd)
+    os.fsync(dirfd)
 
 def _receipt(raw,entries):
     # Private owner/admin result; unlike query, conveys CAS token.
@@ -96,20 +107,28 @@ class DurableRegistration:
         path=d._path(path)
         try:path.mkdir(mode=0o700)
         except FileExistsError:raise RegistryError("REGISTRY_ALREADY_EXISTS") from None
-        dirfd=d._directory(path);lockfd=None
+        dirfd = d._directory(path)
         try:
-            lockfd=os.open(LOCK,os.O_RDWR|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600,dir_fd=dirfd)
-            os.fchmod(lockfd,0o600);d._file_identity(lockfd)
-            fcntl.flock(lockfd,fcntl.LOCK_EX|fcntl.LOCK_NB);os.fsync(lockfd)
-            _atomic(dirfd,raw)
-            require(_read_file(dirfd)==raw,"INITIALIZATION_STATE_MISMATCH")
-            parent=os.open(path.parent,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
-            try:os.fsync(parent)
-            finally:os.close(parent)
-        except OSError:raise RegistryError("INITIALIZATION_UNCERTAIN") from None
-        finally:
-            if lockfd is not None:os.close(lockfd)
-            os.close(dirfd)
+            with d._closing(lambda: os.close(dirfd)):
+                lockfd = os.open(LOCK, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+                                 0o600, dir_fd=dirfd)
+                with d._closing(lambda: os.close(lockfd)):
+                    os.fchmod(lockfd, 0o600)
+                    lock_identity = d._file_identity(lockfd)
+                    fcntl.flock(lockfd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    os.fsync(lockfd)
+
+                    def check_owner():
+                        d._check_location(path, dirfd, lock_identity)
+
+                    _atomic(dirfd, raw, check_owner=check_owner)
+                    require(_read_file(dirfd) == raw, "INITIALIZATION_STATE_MISMATCH")
+                    parent = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+                    with d._closing(lambda: os.close(parent)):
+                        os.fsync(parent)
+                    check_owner()
+        except OSError as exc:
+            raise d._io_error(RegistryError("INITIALIZATION_UNCERTAIN"), exc) from None
         return _receipt(raw,[])
 
     @classmethod
@@ -138,8 +157,9 @@ class DurableRegistration:
             self._healthy=True
             return self
         except BaseException as exc:
-            self.close()
-            if isinstance(exc,OSError):raise RegistryError("REGISTRY_UNAVAILABLE") from None
+            d._close_preserving(self.close, exc)
+            if isinstance(exc, OSError):
+                raise d._io_error(RegistryError("REGISTRY_UNAVAILABLE"), exc) from None
             raise
 
     def _owner_check(self):
@@ -157,18 +177,23 @@ class DurableRegistration:
         self._check_path();return _read_file(self._dir,sync=sync)
 
     def _discard_stage(self):
-        try:fd=os.open(PENDING,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK,dir_fd=self._dir)
-        except FileNotFoundError:return
-        try:d._file_identity(fd)
-        finally:os.close(fd)
-        os.unlink(PENDING,dir_fd=self._dir);os.fsync(self._dir)
+        try:
+            fd = os.open(PENDING, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=self._dir)
+        except FileNotFoundError:
+            return
+        with d._closing(lambda: os.close(fd)):
+            identity = d._file_identity(fd)
+            d._check_private_name(self._dir, PENDING, identity)
+            os.unlink(PENDING, dir_fd=self._dir)
+        os.fsync(self._dir)
 
     def _live(self):
         self._owner_check();require(self._healthy,"REGISTRY_FAULTED_OR_CLOSED")
         try:require(self._read()==self._raw,"REGISTRY_CHANGED_WHILE_OPEN")
         except BaseException as exc:
             self._healthy=False
-            if isinstance(exc,OSError):raise RegistryError("REGISTRY_UNAVAILABLE") from None
+            if isinstance(exc, OSError):
+                raise d._io_error(RegistryError("REGISTRY_UNAVAILABLE"), exc) from None
             raise
 
     def _clock(self):
@@ -207,11 +232,13 @@ class DurableRegistration:
         entries=[*self._entries,entry];_unique(entries)
         raw=_state(self._pin,self._id,entries)
         try:
-            self._live();_atomic(self._dir,raw)
+            self._live()
+            _atomic(self._dir, raw, check_owner=self._live)
             require(self._read()==raw,"COMMITTED_REGISTRY_MISMATCH")
         except BaseException as exc:
             self._healthy=False
-            if isinstance(exc,OSError):raise RegistryError("REGISTRY_COMMIT_UNCERTAIN") from None
+            if isinstance(exc, OSError):
+                raise d._io_error(RegistryError("REGISTRY_COMMIT_UNCERTAIN"), exc) from None
             raise
         self._raw,self._entries=raw,entries
         return _receipt(raw,entries)
@@ -244,9 +271,16 @@ class DurableRegistration:
             self._owner_check()
             require(not self._busy,"REGISTRY_REENTRANT")
         self._healthy=False
-        for name in ("_lock","_dir"):
-            fd=getattr(self,name,None)
-            if fd is not None:os.close(fd);setattr(self,name,None)
+        # A failed close can already have released its descriptor. Never retry
+        # that number, and still attempt to release the other resources.
+        lock, directory = self._lock, self._dir
+        self._lock = self._dir = None
+        with d._closing(lambda: directory is not None and os.close(directory)):
+            if lock is not None:
+                os.close(lock)
 
-    def __enter__(self):return self
-    def __exit__(self,*_):self.close()
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc, traceback):
+        d._close_preserving(self.close, exc)

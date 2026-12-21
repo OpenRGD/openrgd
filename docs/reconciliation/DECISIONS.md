@@ -336,3 +336,14 @@ Evolution proposal inactive. Enrollment, calibration acceptance, canonical
 History reads and writes, and hardware changes need independent authority.
 [Issue #15](https://github.com/OpenRGD/openrgd/issues/15) stays open for
 the outstanding governance and migration decisions.
+
+## CORE-C.2D.3A.3.2D.2 · Process crash and uncertain commit
+
+**Status** · Candidate, 22 December 2026. Require complete progress and
+exact staged bytes before each owner replaces its private target. On a
+failed write, preserve the first error and record any secondary close
+failure. A visible change without a caller receipt needs independent
+reconciliation. Never adopt a stage or repeat initialization on that basis.
+The [D.2 process tests](witness-durability/CORE_C_2D3A32D2.md) retain
+the [D.1 observations](witness-durability/CORE_C_2D3A32D1.md) separately.
+All 20 operational holds remain. D.3 covers restart, replay and rollback.

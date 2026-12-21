@@ -4,6 +4,10 @@ All notable changes to the OpenRGD repository and Python toolchain are documente
 
 ## [Unreleased] — Historical reconciliation
 
+### Fixed
+
+- [Core-C process crash and uncertain commit](docs/reconciliation/witness-durability/CORE_C_2D3A32D2.md) checks complete writes and exact staged bytes before replacing trust state, witness registration and checkpoint ledger files. The candidate distinguishes local visibility from caller receipt and retains all 20 operational holds.
+
 ### Added
 
 - The [consolidated Core roadmap](docs/reconciliation/core-cons-01/README.md#consolidated-roadmap) maps 56 reviews to eight integration PRs and records the next checks for each owner.
@@ -14,7 +18,7 @@ All notable changes to the OpenRGD repository and Python toolchain are documente
 - [Historical architecture and roadmap](docs/reconciliation/core-cons-01/architecture.md) reconciles three original reviews with issue #9 and tests profile selection and proposal compatibility with Cognition.
 - [Foundation and model composition](docs/reconciliation/core-cons-01/foundation-integration.md) integrates three candidate reviews and checks one synthetic design with CAL, ACT and EVOL.
 - [Common ABI integration](docs/reconciliation/core-cons-01/common-abi.md) brings together the five candidate packages and checks their compatibility with the pinned Cognition consumer.
-- [Identity and persistence](docs/reconciliation/core-cons-01/identity-persistence.md) combines 14 Core-C reviews and keeps the three observed partial-write failures open.
+- [Identity and persistence](docs/reconciliation/core-cons-01/identity-persistence.md) combines 14 Core-C reviews and preserves the three original partial-write reproductions.
 - [CORE-CONS-01](docs/reconciliation/core-cons-01/README.md) records nine candidate coordination decisions, the Foundation review profile and the corresponding pull request revisions.
 - Active GitHub Actions validation for Python 3.10 and 3.12.
 - Windows executable build and CI artifact publication.
