@@ -12,6 +12,8 @@ records the first candidate lot and its consumer checks. The
 candidate reviews and their consumer checks.
 [Reality Ingress and observation authority](reality-ingress.md) records the
 stored evidence review, the RI ordering correction and the C1 parser gap.
+[Evolution and evidence](evolution.md) reconciles the 19 EVOL reviews with
+R01, R02, R03 and R07 and tests the native Console comparison reader.
 
 A disposition applies only to the named question. **ACCEPT** permits reuse in
 candidate work. **CHANGE** identifies a specific gap and its proposed remedy.
@@ -104,7 +106,8 @@ checks actual lifecycle assertions, case order, predecessor, before/after
 revisions, source roots and optional association bytes. A correction requires
 its successor. A failed or partial report can lack one. Exclude proposals,
 cancellations and bare comparisons. Preserve unknown source time and optional
-Life context. A declaration records what was reported.
+Life context. A declaration records what was reported. The [EVOL integration](evolution.md)
+retains the distinction through timeline projection and Console export.
 
 **HOLD · D3-02 through D3-05, canonical append.** Keep the five existing
 `HistoryCommitRequest` payload kinds unchanged. The v0.1 validator must continue to
