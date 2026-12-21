@@ -263,6 +263,24 @@ the original revisions, synthetic evidence boundaries and individual maturity
 declarations. The combined checks do not promote the contracts or grant
 runtime, identity, History or physical authority.
 
+## CORE-CONS-01 · Historical architecture and roadmap
+
+**Status** · Candidate, 21 December 2026. Preserve #8, #10 and #12 at
+their original revisions. The [roadmap review](core-cons-01/architecture.md)
+maps issue #9 to the existing contracts, consumer tests and open owner
+decisions. Keep the selected world file, source pin and both proposal
+types intact. Historical equivalence, a provider migration and formal
+acceptance remain open.
+
+## CORE-CONS-01 · Consolidated work plan
+
+**Status** · Candidate planning baseline. The [consolidated roadmap](core-cons-01/README.md#consolidated-roadmap)
+tracks all 56 original reviews across eight integration PRs. Prioritize
+Core-C process failures and uncertain commits, alongside the offline
+Work and Cognition check in R05. Preserve the 20 operational holds and
+keep the nine owner decisions in scope. This decision covers integration
+and work order only. Contract maturity and release policy stay unchanged.
+
 ## CORE-CONS-01 · Foundation and model composition
 
 **Status** · Candidate, 20 December 2026. Preserve the three source and

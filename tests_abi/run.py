@@ -16,7 +16,12 @@ SUITES = (
     "contracts/temporal-memory/evolution-declaration/v0.1.0/conformance.py",
     "tests_abi/conformance.py",
 )
-COG_SUITES = (".upstream/cog/tests_core_b/test*.py", ".upstream/cog/tests_core_d/test*.py")
+COG_SUITES = (
+    ".upstream/cog/tests_core_b/test*.py",
+    ".upstream/cog/tests_core_d/test*.py",
+    ".upstream/cog/tests_integration/test_rgd_core.py",
+    "tests_abi/architecture.py",
+)
 
 
 def run_one(pattern):
