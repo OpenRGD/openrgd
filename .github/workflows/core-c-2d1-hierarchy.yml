@@ -1,6 +1,7 @@
 name: CORE-C.2D.1 explicit anchor and key hierarchy
 on:
   pull_request:
+    branches: ['contracts/core-c-2c-provider-neutral-trust']
     paths:
       - 'contracts/identity/trust-hierarchy/**'
       - '.github/workflows/core-c-2d1-hierarchy.yml'

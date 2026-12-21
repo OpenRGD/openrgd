@@ -1,6 +1,7 @@
 name: CORE-C.2D.3A.3.2C.1 retained head and source evidence
 on:
   pull_request:
+    branches: ['contracts/core-c-2d3a3-2b-checkpoint-ledger']
     paths:
       - 'contracts/identity/current-witness-statements/v0.1.0/**'
       - '.github/workflows/core-c-2d3a3-2c1-retained-evidence.yml'

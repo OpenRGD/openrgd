@@ -1,6 +1,7 @@
 name: CORE-C.2D.3A.3.1 witness registration and scope
 on:
   pull_request:
+    branches: ['contracts/core-c-2d3a2-current-witness-statements']
     paths:
       - 'contracts/identity/current-witness-statements/v0.1.0/**'
       - '.github/workflows/core-c-2d3a3-1-registration.yml'

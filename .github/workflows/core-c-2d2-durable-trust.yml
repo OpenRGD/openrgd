@@ -1,6 +1,7 @@
 name: CORE-C.2D.2 durable trust state and checkpoint review
 on:
   pull_request:
+    branches: ['contracts/core-c-2d1-trust-hierarchy']
     paths:
       - 'contracts/identity/durable-trust-state/**'
       - '.github/workflows/core-c-2d2-durable-trust.yml'

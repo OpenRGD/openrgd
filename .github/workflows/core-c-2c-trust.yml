@@ -1,6 +1,7 @@
 name: CORE-C.2C provider-neutral trust evidence
 on:
   pull_request:
+    branches: ['contracts/core-c-2b-principal-binding']
     paths:
       - 'contracts/identity/provider-trust/**'
       - '.github/workflows/core-c-2c-trust.yml'

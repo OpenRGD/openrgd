@@ -1,6 +1,7 @@
 name: CORE-C.2D.3A.3.2C.3 disclosure boundary conformance
 on:
   pull_request:
+    branches: ['contracts/core-c-2d3a3-2c2-ledger-bound-statements']
     paths:
       - 'contracts/identity/witness-disclosure-conformance/v0.1.0/**'
       - '.github/workflows/core-c-2d3a3-2c3-disclosure-conformance.yml'

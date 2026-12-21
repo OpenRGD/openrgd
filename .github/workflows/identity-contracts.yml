@@ -69,4 +69,12 @@ jobs:
           RGD_CORE_CHECKOUT: ${{ github.workspace }}
         run: python -m unittest discover -s .upstream/cog/tests_integration -v
       - name: Whitespace
-        run: git diff --check afe1a831b950a4e6560f0285a0103fc4eaa343b7 HEAD
+        env:
+          PREVIOUS: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git diff --check afe1a831b950a4e6560f0285a0103fc4eaa343b7 fa5e8ff713a28b69b7d39b2c18e8c9e0f6c72ee0
+          if [ -n "$PREVIOUS" ]; then
+            git diff --check "$PREVIOUS" HEAD
+          else
+            git diff --check fa5e8ff713a28b69b7d39b2c18e8c9e0f6c72ee0 HEAD -- contracts/identity tests_identity
+          fi

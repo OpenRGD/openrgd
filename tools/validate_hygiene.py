@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import collections
+import hashlib
 import json
 import re
 import subprocess
@@ -123,6 +124,44 @@ BUILD_TYPE_DECLARATIONS = {
         '\n        "build_type": {\n'
         f'          "const": "{BUILD_TYPE_URI}"\n'
         '        },\n'
+    ),
+}
+# The frozen Core-C schemas contain only offline $id and $ref uses of the
+# domain. Pin the path and complete UTF-8 text (universal newlines) together.
+# Any change requires review. All secret and local path rules still apply.
+IDENTITY_SCHEMA_SHA256 = {
+    "contracts/identity/current-witness-statements/v0.1.0/schemas/current-witness.schema.json": (
+        "b11b29cb71dc97510e90c3f5e3e2d8c8f1f94b8fa5e003466975b6d3aef28bdd"
+    ),
+    "contracts/identity/durable-trust-state/v0.1.0/schemas/local-state.schema.json": (
+        "6f447f1e3e79396c5e7bc6a2894b469052fc00f84f04c2d0d232ba59305ade0f"
+    ),
+    "contracts/identity/durable-witness-registration/v0.1.0/schemas/durable-registration.schema.json": (
+        "94fb501fbf307d7852c20796c908e0900c6abb380fbec2c68a80751839627adc"
+    ),
+    "contracts/identity/principal-binding/v0.1.0/schemas/principal-binding.schema.json": (
+        "f953b8d5c714393879b2e3967b79e522d595bf58d5191f23f740f967c433dce6"
+    ),
+    "contracts/identity/provider-trust/v0.1.0/schemas/provider-trust.schema.json": (
+        "3f14936280861d72d3ae3eaf5df8614884efbb2e847c139e25ff0b2041db243e"
+    ),
+    "contracts/identity/trust-hierarchy/v0.1.0/schemas/trust-hierarchy.schema.json": (
+        "3e4b747358d86e47c69cbb0bdaa6b8eb599d6fcaaff61f52f69c391580de5026"
+    ),
+    "contracts/identity/witness-checkpoint-ledger/v0.1.0/schemas/ledger.schema.json": (
+        "280032049924dabc4477b6009a9cd729a6b3d9edea1e516f111706fe0cb54986"
+    ),
+    "contracts/identity/witness-disclosure-conformance/v0.1.0/schemas/disclosure-review.schema.json": (
+        "795a5d9acbecc60f9040a7bf1c4b92d491516a80060f56527d96817695bd00bf"
+    ),
+    "contracts/identity/witness-registration/v0.1.0/schemas/witness-registration.schema.json": (
+        "2c5835d0cd14c59bdfe5b98e4bfeba678b1f8a9042ce33cddbb474ff3e69f91a"
+    ),
+    "contracts/identity/witness-retained-evidence/v0.1.0/schemas/retained-head.schema.json": (
+        "01367168662d9d57ab7c3c5cc058a3bf6814d8efd549607bb7634d1feb2549d6"
+    ),
+    "contracts/identity/witness-retained-statements/v0.1.0/schemas/retained-statement.schema.json": (
+        "0167df3405d937bc4983fa61c7741647663191f280fe4f2b10c6e5c443f401a6"
     ),
 }
 LOCAL_PATH_PATTERNS = (
@@ -248,7 +287,10 @@ def scan_tracked_files(paths: Iterable[str]) -> list[str]:
         if active_contact_scope(path):
             declaration = BUILD_TYPE_DECLARATIONS.get(path)
             remaining = text.replace(declaration, "\n", 1) if declaration else text
-            if UNVERIFIED_URL_DOMAIN in remaining.casefold():
+            if (
+                UNVERIFIED_URL_DOMAIN in remaining.casefold()
+                and hashlib.sha256(text.encode("utf-8")).hexdigest() != IDENTITY_SCHEMA_SHA256.get(path)
+            ):
                 errors.append(
                     f"unverified OpenRGD contact/domain assertion outside "
                     f"the registered draft-spec scope: {path}"

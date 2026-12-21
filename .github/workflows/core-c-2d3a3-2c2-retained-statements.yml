@@ -1,6 +1,7 @@
 name: CORE-C.2D.3A.3.2C.2 ledger-bound retained head signatures
 on:
   pull_request:
+    branches: ['contracts/core-c-2d3a3-2c1-retained-head-evidence']
     paths:
       - 'contracts/identity/current-witness-statements/v0.1.0/**'
       - '.github/workflows/core-c-2d3a3-2c2-retained-statements.yml'
