@@ -77,10 +77,13 @@ canonical hash, version or runtime changes are part of this review.
 
 The [existing E.5 workflow](../../../.github/workflows/evolution-console-comparison.yml)
 now runs the historical suites against the integrated Core. It keeps the
-original independent CAL, RI, PERIPH, COG and Console revisions, including
-the isolated #43 input required by the CAL producer. The v0.1 and E.5
-historical diff checks use their original heads. The per-stage review
-branches retain their workflows.
+original independent CAL, RI, PERIPH, COG and Console revisions. The
+CAL 01D.1 producer checks Git identities and needs separate #24, #40 and
+#43 inputs. The workflow compares the exact Foundation, source, seed and
+temporal contract trees with integrated Core before running that fixture.
+It switches the editable Core install back to the integration checkout
+after the last CAL producer case. The v0.1 and E.5 historical diff checks
+use their original heads. The per-stage branches retain their workflows.
 
 The [native Console reader](https://github.com/OpenRGD/rgd-console/blob/e6252cccc6665a2316f07bd016edd5dc64d591cc/apps/web/src/lib/evol-comparison.ts)
 already pins #64. Its schema matches the Core file byte for byte. The Rust

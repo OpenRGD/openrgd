@@ -42,6 +42,20 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Checkout exact independent Core-CAL-01C review
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/openrgd
+          ref: 06fd57f37b7dd810734873608e694e105258e0e0
+          path: .evol-core-review
+          persist-credentials: false
+      - name: Checkout exact Core-D evolution payload owner proposal
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/openrgd
+          ref: e793d29ea51b95635ed052e55feb88a56853bf34
+          path: .evol-temporal-review
+          persist-credentials: false
       - name: Checkout exact independent CAL package candidate
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -133,6 +147,12 @@ jobs:
           test "$(git -C .native rev-parse HEAD)" = "e6252cccc6665a2316f07bd016edd5dc64d591cc"
           cmp contracts/evolution/v0.2.0/schemas/console-comparison.schema.json .native/apps/web/src/fixtures/evol-console-comparison.v01.schema.json
           cmp .evol-console-review/services/api/src/model_import.rs .native/services/api/src/model_import.rs
+          # CAL 01D.1 checks Git identities as well as file contents. Keep its
+          # producer pins and verify that Core consumes the same source trees.
+          test "$(git -C .evol-core-review rev-parse HEAD)" = 06fd57f37b7dd810734873608e694e105258e0e0
+          test "$(git -C .evol-temporal-review rev-parse HEAD)" = e793d29ea51b95635ed052e55feb88a56853bf34
+          git diff --exit-code 06fd57f37b7dd810734873608e694e105258e0e0 HEAD -- contracts/source-assessment contracts/source-conformance contracts/foundation-consistency src spec standard pyproject.toml
+          git diff --exit-code e793d29ea51b95635ed052e55feb88a56853bf34 HEAD -- contracts/temporal-memory
           git merge-base --is-ancestor f7788983d1f20320b5e1d2dea353e1acb75099b1 HEAD
           git merge-base --is-ancestor 06fd57f37b7dd810734873608e694e105258e0e0 HEAD
           test "$(git -C .evol-cal-review rev-parse HEAD)" = "292d42aab5e04392b736693233811734bffb603e"
@@ -170,7 +190,7 @@ jobs:
               raise SystemExit("Unexpected change outside additive E.5 scope")
           PY
       - name: Install reviewed Core and test dependencies
-        run: python -m pip install -e . jsonschema==4.23.0
+        run: python -m pip install -e .evol-core-review jsonschema==4.23.0
       - name: Build actual CAL synthetic RI exchange example
         working-directory: .evol-cal-review
         run: cargo build --locked --features ri-candidate --example contract_exchange
@@ -180,11 +200,11 @@ jobs:
       - name: Actual CAL 01D.1 original owner conformance
         working-directory: .evol-cal-applicability-review
         env:
-          EVOL_CORE_CHECKOUT: ${{ github.workspace }}
+          EVOL_CORE_CHECKOUT: ${{ github.workspace }}/.evol-core-review
           EVOL_CAL_CHECKOUT: ${{ github.workspace }}/.evol-cal-review
           EVOL_CAL_BINARY: ${{ github.workspace }}/.evol-cal-review/target/debug/rgd-calibration
           CAL_01D_EVOL: ${{ github.workspace }}/.evol-d5-baseline
-          CAL_01D_HISTORY: ${{ github.workspace }}
+          CAL_01D_HISTORY: ${{ github.workspace }}/.evol-temporal-review
         run: |
           python -m pip install jsonschema==4.23.0
           python -B -m unittest discover -s tests -p test_cal_applicability_review.py -v
@@ -192,7 +212,7 @@ jobs:
           git diff --exit-code
       - name: D.5A isolated actual CAL producer and temporal consumer exchange
         env:
-          EVOL_CORE_CHECKOUT: ${{ github.workspace }}
+          EVOL_CORE_CHECKOUT: ${{ github.workspace }}/.evol-core-review
           EVOL_ASSOCIATION_CHECKOUT: ${{ github.workspace }}
           EVOL_TEMPORAL_CHECKOUT: ${{ github.workspace }}
           EVOL_RI_CHECKOUT: ${{ github.workspace }}/.evol-ri-review
@@ -202,8 +222,8 @@ jobs:
           EVOL_CAL_OWNER_CHECKOUT: ${{ github.workspace }}/.evol-cal-applicability-review
           EVOL_CORE_RI_CHECKOUT: ${{ github.workspace }}
           CAL_01D_EVOL: ${{ github.workspace }}/.evol-d5-baseline
-          CAL_01D_HISTORY: ${{ github.workspace }}
-          PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}/.evol-ri-review/src
+          CAL_01D_HISTORY: ${{ github.workspace }}/.evol-temporal-review
+          PYTHONPATH: ${{ github.workspace }}/.evol-core-review/src:${{ github.workspace }}/.evol-ri-review/src
         run: |
           python -m pip install jsonschema==4.26.0
           python contracts/evolution/v0.2.0/cal_temporal_reconciliation_conformance.py
@@ -214,7 +234,7 @@ jobs:
           git diff --exit-code
       - name: E.5 actual bounded detached Console comparison export
         env:
-          EVOL_CORE_CHECKOUT: ${{ github.workspace }}
+          EVOL_CORE_CHECKOUT: ${{ github.workspace }}/.evol-core-review
           EVOL_ASSOCIATION_CHECKOUT: ${{ github.workspace }}
           EVOL_TEMPORAL_CHECKOUT: ${{ github.workspace }}
           EVOL_RI_CHECKOUT: ${{ github.workspace }}/.evol-ri-review
@@ -224,8 +244,8 @@ jobs:
           EVOL_CAL_OWNER_CHECKOUT: ${{ github.workspace }}/.evol-cal-applicability-review
           EVOL_CORE_RI_CHECKOUT: ${{ github.workspace }}
           CAL_01D_EVOL: ${{ github.workspace }}/.evol-d5-baseline
-          CAL_01D_HISTORY: ${{ github.workspace }}
-          PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}/.evol-ri-review/src
+          CAL_01D_HISTORY: ${{ github.workspace }}/.evol-temporal-review
+          PYTHONPATH: ${{ github.workspace }}/.evol-core-review/src:${{ github.workspace }}/.evol-ri-review/src
           EVOL_VIS_CHECKOUT: ${{ github.workspace }}
           EVOL_CONSOLE_CHECKOUT: ${{ github.workspace }}/.evol-console-review
           EVOL_CONSOLE_EXPORT_DIR: ${{ runner.temp }}/evol-console-export
@@ -246,7 +266,7 @@ jobs:
           retention-days: 30
       - name: E.4 actual E.2 and C.4 historical comparison
         env:
-          EVOL_CORE_CHECKOUT: ${{ github.workspace }}
+          EVOL_CORE_CHECKOUT: ${{ github.workspace }}/.evol-core-review
           EVOL_ASSOCIATION_CHECKOUT: ${{ github.workspace }}
           EVOL_TEMPORAL_CHECKOUT: ${{ github.workspace }}
           EVOL_RI_CHECKOUT: ${{ github.workspace }}/.evol-ri-review
@@ -256,8 +276,8 @@ jobs:
           EVOL_CAL_OWNER_CHECKOUT: ${{ github.workspace }}/.evol-cal-applicability-review
           EVOL_CORE_RI_CHECKOUT: ${{ github.workspace }}
           CAL_01D_EVOL: ${{ github.workspace }}/.evol-d5-baseline
-          CAL_01D_HISTORY: ${{ github.workspace }}
-          PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}/.evol-ri-review/src
+          CAL_01D_HISTORY: ${{ github.workspace }}/.evol-temporal-review
+          PYTHONPATH: ${{ github.workspace }}/.evol-core-review/src:${{ github.workspace }}/.evol-ri-review/src
           EVOL_VIS_CHECKOUT: ${{ github.workspace }}
           EVOL_CONSOLE_CHECKOUT: ${{ github.workspace }}/.evol-console-review
           EVOL_COMPARISON_DEMO_DIR: ${{ runner.temp }}/evol-comparison-demo
@@ -278,7 +298,7 @@ jobs:
           retention-days: 30
       - name: E.3 exact subject knowledge and original Core-D synthetic query semantics
         env:
-          EVOL_CORE_CHECKOUT: ${{ github.workspace }}
+          EVOL_CORE_CHECKOUT: ${{ github.workspace }}/.evol-core-review
           EVOL_ASSOCIATION_CHECKOUT: ${{ github.workspace }}
           EVOL_TEMPORAL_CHECKOUT: ${{ github.workspace }}
           EVOL_RI_CHECKOUT: ${{ github.workspace }}/.evol-ri-review
@@ -288,8 +308,8 @@ jobs:
           EVOL_CAL_OWNER_CHECKOUT: ${{ github.workspace }}/.evol-cal-applicability-review
           EVOL_CORE_RI_CHECKOUT: ${{ github.workspace }}
           CAL_01D_EVOL: ${{ github.workspace }}/.evol-d5-baseline
-          CAL_01D_HISTORY: ${{ github.workspace }}
-          PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}/.evol-ri-review/src
+          CAL_01D_HISTORY: ${{ github.workspace }}/.evol-temporal-review
+          PYTHONPATH: ${{ github.workspace }}/.evol-core-review/src:${{ github.workspace }}/.evol-ri-review/src
           EVOL_VIS_CHECKOUT: ${{ github.workspace }}
           EVOL_CONSOLE_CHECKOUT: ${{ github.workspace }}/.evol-console-review
           EVOL_KNOWLEDGE_DEMO_DIR: ${{ runner.temp }}/evol-knowledge-demo
@@ -310,7 +330,7 @@ jobs:
           retention-days: 30
       - name: E.2 exact historical body and actual VIS owner exchange
         env:
-          EVOL_CORE_CHECKOUT: ${{ github.workspace }}
+          EVOL_CORE_CHECKOUT: ${{ github.workspace }}/.evol-core-review
           EVOL_ASSOCIATION_CHECKOUT: ${{ github.workspace }}
           EVOL_TEMPORAL_CHECKOUT: ${{ github.workspace }}
           EVOL_RI_CHECKOUT: ${{ github.workspace }}/.evol-ri-review
@@ -320,8 +340,8 @@ jobs:
           EVOL_CAL_OWNER_CHECKOUT: ${{ github.workspace }}/.evol-cal-applicability-review
           EVOL_CORE_RI_CHECKOUT: ${{ github.workspace }}
           CAL_01D_EVOL: ${{ github.workspace }}/.evol-d5-baseline
-          CAL_01D_HISTORY: ${{ github.workspace }}
-          PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}/.evol-ri-review/src
+          CAL_01D_HISTORY: ${{ github.workspace }}/.evol-temporal-review
+          PYTHONPATH: ${{ github.workspace }}/.evol-core-review/src:${{ github.workspace }}/.evol-ri-review/src
           EVOL_VIS_CHECKOUT: ${{ github.workspace }}
           EVOL_CONSOLE_CHECKOUT: ${{ github.workspace }}/.evol-console-review
           EVOL_EMBODIMENT_DEMO_DIR: ${{ runner.temp }}/evol-embodiment-demo
@@ -388,7 +408,7 @@ jobs:
           retention-days: 30
       - name: E.1 actual D.5A timeline projection and synthetic examples
         env:
-          EVOL_CORE_CHECKOUT: ${{ github.workspace }}
+          EVOL_CORE_CHECKOUT: ${{ github.workspace }}/.evol-core-review
           EVOL_ASSOCIATION_CHECKOUT: ${{ github.workspace }}
           EVOL_TEMPORAL_CHECKOUT: ${{ github.workspace }}
           EVOL_RI_CHECKOUT: ${{ github.workspace }}/.evol-ri-review
@@ -398,8 +418,8 @@ jobs:
           EVOL_CAL_OWNER_CHECKOUT: ${{ github.workspace }}/.evol-cal-applicability-review
           EVOL_CORE_RI_CHECKOUT: ${{ github.workspace }}
           CAL_01D_EVOL: ${{ github.workspace }}/.evol-d5-baseline
-          CAL_01D_HISTORY: ${{ github.workspace }}
-          PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}/.evol-ri-review/src
+          CAL_01D_HISTORY: ${{ github.workspace }}/.evol-temporal-review
+          PYTHONPATH: ${{ github.workspace }}/.evol-core-review/src:${{ github.workspace }}/.evol-ri-review/src
           EVOL_TIMELINE_DEMO_DIR: ${{ runner.temp }}/evol-timeline-demo
         run: |
           python -m pip install jsonschema==4.26.0
@@ -416,6 +436,12 @@ jobs:
           path: ${{ runner.temp }}/evol-timeline-demo/*.json
           if-no-files-found: error
           retention-days: 30
+      - name: Switch from the isolated CAL producer to integrated Core
+        run: |
+          git -C .evol-core-review diff --exit-code
+          git -C .evol-temporal-review diff --exit-code
+          python -m pip uninstall -y rgd
+          python -m pip install -e .
       - name: D.4 actual RI CAL Core-D evidence exchange
         env:
           EVOL_ASSOCIATION_CHECKOUT: ${{ github.workspace }}
