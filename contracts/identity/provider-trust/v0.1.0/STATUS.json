@@ -1,0 +1,11 @@
+{
+  "maturity": "candidate",
+  "normative": false,
+  "accepted": false,
+  "runtime_implemented": false,
+  "stable_release_allowed": false,
+  "identity_verified": false,
+  "grants_authority": false,
+  "actuation_enabled": false,
+  "profile": "direct_scoped_dsse_ed25519_offline_evidence_review"
+}

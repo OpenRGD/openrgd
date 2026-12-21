@@ -1,0 +1,122 @@
+name: EVOL-0.2C.4 Cross-model mapping candidate conformance
+on:
+  pull_request:
+    branches: ['contracts/evol-02c3-calibration-impact']
+    paths:
+      - 'contracts/evolution/v0.2.0/morphology_mapping*'
+      - 'contracts/evolution/v0.2.0/schemas/morphology-mapping.schema.json'
+      - 'contracts/evolution/v0.2.0/MORPHOLOGY_MAPPING.md'
+      - '.github/workflows/evolution-morphology-mapping.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: evolution-morphology-mapping-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  morphology-mapping:
+    name: evol-v0.2c4-py${{ matrix.python }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Checkout exact independent Core-CAL-01C review
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/openrgd
+          ref: 06fd57f37b7dd810734873608e694e105258e0e0
+          path: .evol-core-review
+          persist-credentials: false
+      - name: Checkout exact independent CAL package candidate
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-calibration
+          ref: 292d42aab5e04392b736693233811734bffb603e
+          path: .evol-cal-review
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Verify exact pinned parent and Core review; additive-only scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          PARENT=546eed9aa2b64fe1431e47c8b00d4eb452d71291
+          if [ -n "$BASE_SHA" ]; then test "$BASE_SHA" = "$PARENT"; fi
+          git merge-base --is-ancestor "$PARENT" HEAD
+          test "$(git -C .evol-core-review rev-parse HEAD)" = "06fd57f37b7dd810734873608e694e105258e0e0"
+          test "$(git -C .evol-cal-review rev-parse HEAD)" = "292d42aab5e04392b736693233811734bffb603e"
+          git diff --check "$PARENT" HEAD
+          python - <<'PY'
+          import subprocess
+          parent = "546eed9aa2b64fe1431e47c8b00d4eb452d71291"
+          allowed = {
+              ".github/workflows/evolution-morphology-mapping.yml",
+              *("contracts/evolution/v0.2.0/" + p for p in (
+                  "morphology_mapping.py", "morphology_mapping_conformance.py", "MORPHOLOGY_MAPPING.md", "schemas/morphology-mapping.schema.json")),
+          }
+          lines = subprocess.check_output(["git", "diff", "--name-status", parent, "HEAD"], text=True).splitlines()
+          actual = set()
+          for line in lines:
+              kind, path = line.split("\t", 1)
+              if kind != "A" or path not in allowed:
+                  raise SystemExit("Unexpected change outside additive mapping candidate")
+              actual.add(path)
+          if actual != allowed:
+              raise SystemExit("Missing candidate file")
+          PY
+      - name: Install reviewed Core and test dependencies
+        run: python -m pip install -e .evol-core-review jsonschema==4.23.0
+      - name: Actual dual-root model mapping conformance
+        env:
+          EVOL_CORE_CHECKOUT: ${{ github.workspace }}/.evol-core-review
+          PYTHONPATH: ${{ github.workspace }}/.evol-core-review/src
+        run: |
+          python contracts/evolution/v0.2.0/morphology_mapping_conformance.py
+          python -O contracts/evolution/v0.2.0/morphology_mapping_conformance.py
+      - name: Build exact CAL default passive binary (no install)
+        working-directory: .evol-cal-review
+        run: cargo build --locked --bin rgd-calibration
+      - name: Actual CAL passive producer and EVOL impact conformance
+        env:
+          EVOL_CORE_CHECKOUT: ${{ github.workspace }}/.evol-core-review
+          EVOL_CAL_CHECKOUT: ${{ github.workspace }}/.evol-cal-review
+          EVOL_CAL_BINARY: ${{ github.workspace }}/.evol-cal-review/target/debug/rgd-calibration
+          PYTHONPATH: ${{ github.workspace }}/.evol-core-review/src
+        run: |
+          python contracts/evolution/v0.2.0/calibration_impact_conformance.py
+          python -O contracts/evolution/v0.2.0/calibration_impact_conformance.py
+          git -C .evol-cal-review diff --exit-code
+      - name: Real Core structural graph and C.1 regression
+        env:
+          EVOL_CORE_CHECKOUT: ${{ github.workspace }}/.evol-core-review
+          PYTHONPATH: ${{ github.workspace }}/.evol-core-review/src
+        run: |
+          python contracts/evolution/v0.2.0/structural_graph_conformance.py
+          python -O contracts/evolution/v0.2.0/structural_graph_conformance.py
+          python contracts/evolution/v0.2.0/foundation_conformance.py
+          python -O contracts/evolution/v0.2.0/foundation_conformance.py
+      - name: Preserve unchanged EVOL lifecycle regressions
+        run: |
+          python contracts/evolution/v0.2.0/validate.py
+          python contracts/evolution/v0.2.0/conformance.py
+          python -O contracts/evolution/v0.2.0/conformance.py
+          python contracts/evolution/v0.1.0/validate.py
+          python contracts/evolution/v0.1.0/conformance.py
+          python -O contracts/evolution/v0.1.0/conformance.py
+      - name: Preserve actual pinned CORE-CAL-01A/B/C regressions
+        env:
+          PYTHONPATH: ${{ github.workspace }}/.evol-core-review/src
+        working-directory: .evol-core-review
+        run: |
+          python contracts/source-assessment/v0.1.0/conformance.py
+          python contracts/source-conformance/v0.1.0/conformance.py
+          python contracts/foundation-consistency/v0.1.0/conformance.py
+          git diff --exit-code

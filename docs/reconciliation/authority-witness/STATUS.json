@@ -1,0 +1,58 @@
+{
+  "status": "candidate",
+  "normative": false,
+  "accepted": false,
+  "runtime_implemented": false,
+  "identity_verified": false,
+  "current_authority_verified": false,
+  "witness_verified": false,
+  "grants_authority": false,
+  "actuation_enabled": false,
+  "parent": "8605c834b79420a8ef20b8370d65c041d83f8d23",
+  "stage": "C2D3A.1",
+  "operational": "HOLD",
+  "decisions": [
+    {
+      "id": "A3A1-01",
+      "subject": "separate_propositions",
+      "disposition": "PROPOSED",
+      "operational": "HOLD"
+    },
+    {
+      "id": "A3A1-02",
+      "subject": "scoped_lane_registration",
+      "disposition": "PROPOSED",
+      "operational": "HOLD"
+    },
+    {
+      "id": "A3A1-03",
+      "subject": "independent_challenge_proofs",
+      "disposition": "PROPOSED",
+      "operational": "HOLD"
+    },
+    {
+      "id": "A3A1-04",
+      "subject": "monotone_floor_and_divergence",
+      "disposition": "PROPOSED",
+      "operational": "HOLD"
+    },
+    {
+      "id": "A3A1-05",
+      "subject": "deny_asymmetry_and_safety",
+      "disposition": "PROPOSED",
+      "operational": "HOLD"
+    },
+    {
+      "id": "A3A1-06",
+      "subject": "privacy_and_appeal",
+      "disposition": "PROPOSED",
+      "operational": "HOLD"
+    },
+    {
+      "id": "A3A1-07",
+      "subject": "staged_acceptance",
+      "disposition": "PROPOSED",
+      "operational": "HOLD"
+    }
+  ]
+}

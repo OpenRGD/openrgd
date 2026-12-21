@@ -12,6 +12,8 @@ records the first candidate lot and its consumer checks. The
 candidate reviews and their consumer checks.
 [Reality Ingress and observation authority](reality-ingress.md) records the
 stored evidence review, the RI ordering correction and the C1 parser gap.
+[Evolution and evidence](evolution.md) reconciles the 19 EVOL reviews with
+R01, R02, R03 and R07 and tests the native Console comparison reader.
 
 A disposition applies only to the named question. **ACCEPT** permits reuse in
 candidate work. **CHANGE** identifies a specific gap and its proposed remedy.
@@ -75,6 +77,11 @@ Keep the existing session-scoped, null-Life path for unbound Work.
 Issuer-qualified principals, workloads, robot enrollment and Life remain
 distinct. CAL applicability and History receipts need independent evidence.
 
+[Identity and persistence](identity-persistence.md) checks the workload
+boundary against this association and preserves all twenty durability holds.
+An offline declaration can still match after the local trust state records
+a denial. Reopening that state must preserve the denial.
+
 **PERIPH-HW-01B.** PERIPH records route and accessory changes in the device
 binding. A removable external accessory can change without altering the body.
 For a body slot, compare the actual instance, slot, frame and affected revision.
@@ -104,7 +111,8 @@ checks actual lifecycle assertions, case order, predecessor, before/after
 revisions, source roots and optional association bytes. A correction requires
 its successor. A failed or partial report can lack one. Exclude proposals,
 cancellations and bare comparisons. Preserve unknown source time and optional
-Life context. A declaration records what was reported.
+Life context. A declaration records what was reported. The [EVOL integration](evolution.md)
+retains the distinction through timeline projection and Console export.
 
 **HOLD · D3-02 through D3-05, canonical append.** Keep the five existing
 `HistoryCommitRequest` payload kinds unchanged. The v0.1 validator must continue to

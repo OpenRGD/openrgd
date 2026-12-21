@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openrgd.org/contracts/identity/durable-witness-registration/v0.1.0/durable-registration.schema.json",
+  "title": "Minimal witness configuration and local durable registration candidate",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/MinimalWitnessConfiguration"
+    },
+    {
+      "$ref": "#/$defs/LocalWitnessRegistrationState"
+    }
+  ],
+  "$defs": {
+    "Interval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start_s",
+        "end_s"
+      ],
+      "properties": {
+        "start_s": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/UInt"
+        },
+        "end_s": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/UInt"
+        }
+      }
+    },
+    "MinimalWitnessConfiguration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "purpose",
+        "grants_authority",
+        "actuation_enabled",
+        "record_type",
+        "registry_policy_sha256",
+        "witness_ref",
+        "retention_policy_ref",
+        "statement_policy_sha256",
+        "registration_ref",
+        "acceptance_ref",
+        "trust_domain",
+        "anchor_ref",
+        "hierarchy_ref",
+        "receipt_ref",
+        "claim_ref",
+        "status_key",
+        "scope",
+        "receipt_window",
+        "scope_window",
+        "genesis_ref",
+        "disclosure"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "openrgd_durable_witness_registration_v0.1-candidate"
+        },
+        "purpose": {
+          "const": "IDENTITY_STATE_REVIEW"
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "actuation_enabled": {
+          "const": false
+        },
+        "record_type": {
+          "const": "MinimalWitnessConfiguration"
+        },
+        "registry_policy_sha256": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+        },
+        "witness_ref": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+        },
+        "retention_policy_ref": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+        },
+        "statement_policy_sha256": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+        },
+        "registration_ref": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/ExactRef"
+        },
+        "acceptance_ref": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/ExactRef"
+        },
+        "trust_domain": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+        },
+        "anchor_ref": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/ExactRef"
+        },
+        "hierarchy_ref": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/ExactRef"
+        },
+        "receipt_ref": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/ExactRef"
+        },
+        "claim_ref": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/ExactRef"
+        },
+        "status_key": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Key"
+        },
+        "scope": {
+          "$ref": "https://openrgd.org/contracts/identity/current-witness-statements/v0.1.0/current-witness.schema.json#/$defs/RoleContext"
+        },
+        "receipt_window": {
+          "$ref": "#/$defs/Interval"
+        },
+        "scope_window": {
+          "$ref": "#/$defs/Interval"
+        },
+        "genesis_ref": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/ExactRef"
+        },
+        "disclosure": {
+          "const": "EXACT_SIGNED_CHECKPOINT_ONLY"
+        }
+      }
+    },
+    "LocalWitnessRegistrationState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "purpose",
+        "grants_authority",
+        "actuation_enabled",
+        "record_type",
+        "registry_policy_sha256",
+        "registry_id",
+        "revision",
+        "entries"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "openrgd_durable_witness_registration_v0.1-candidate"
+        },
+        "purpose": {
+          "const": "IDENTITY_STATE_REVIEW"
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "actuation_enabled": {
+          "const": false
+        },
+        "record_type": {
+          "const": "LocalWitnessRegistrationState"
+        },
+        "registry_policy_sha256": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+        },
+        "registry_id": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "entries": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "configuration_sha256",
+              "configuration"
+            ],
+            "properties": {
+              "configuration_sha256": {
+                "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+              },
+              "configuration": {
+                "$ref": "#/$defs/MinimalWitnessConfiguration"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

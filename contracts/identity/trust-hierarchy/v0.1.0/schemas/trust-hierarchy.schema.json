@@ -1,0 +1,323 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openrgd.org/contracts/identity/trust-hierarchy/v0.1.0/trust-hierarchy.schema.json",
+  "title": "Explicit trust anchor and scoped key hierarchy review (candidate)",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/TrustAnchorSet"
+    },
+    {
+      "$ref": "#/$defs/KeyHierarchy"
+    },
+    {
+      "$ref": "#/$defs/HierarchicalBindingReceipt"
+    },
+    {
+      "$ref": "#/$defs/HierarchicalBindingCheckpoint"
+    }
+  ],
+  "$defs": {
+    "TrustAnchorSet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "record_id",
+        "trust_domain",
+        "purpose",
+        "identity_verified",
+        "grants_authority",
+        "actuation_enabled",
+        "record_type",
+        "anchor_generation",
+        "scope",
+        "root_keys",
+        "root_threshold",
+        "excluded_public_keys"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "openrgd_trust_hierarchy_v0.1-candidate"
+        },
+        "record_id": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+        },
+        "trust_domain": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+        },
+        "purpose": {
+          "const": "IDENTITY_BINDING"
+        },
+        "identity_verified": {
+          "const": false
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "actuation_enabled": {
+          "const": false
+        },
+        "record_type": {
+          "const": "TrustAnchorSet"
+        },
+        "anchor_generation": {
+          "const": 1
+        },
+        "scope": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Scope"
+        },
+        "root_keys": {
+          "type": "array",
+          "items": {
+            "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Key"
+          },
+          "minItems": 1,
+          "maxItems": 5,
+          "uniqueItems": true
+        },
+        "root_threshold": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "excluded_public_keys": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 64,
+            "maxLength": 64,
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "minItems": 0,
+          "maxItems": 32,
+          "uniqueItems": true
+        }
+      }
+    },
+    "KeyHierarchy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "record_id",
+        "trust_domain",
+        "purpose",
+        "identity_verified",
+        "grants_authority",
+        "actuation_enabled",
+        "record_type",
+        "anchor_ref",
+        "hierarchy_epoch",
+        "scope",
+        "subject",
+        "issuer_key",
+        "status_key",
+        "issued_at_s",
+        "expires_at_s"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "openrgd_trust_hierarchy_v0.1-candidate"
+        },
+        "record_id": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+        },
+        "trust_domain": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+        },
+        "purpose": {
+          "const": "IDENTITY_BINDING"
+        },
+        "identity_verified": {
+          "const": false
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "actuation_enabled": {
+          "const": false
+        },
+        "record_type": {
+          "const": "KeyHierarchy"
+        },
+        "anchor_ref": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/ExactRef"
+        },
+        "hierarchy_epoch": {
+          "const": 1
+        },
+        "scope": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Scope"
+        },
+        "subject": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Opaque"
+        },
+        "issuer_key": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Key"
+        },
+        "status_key": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Key"
+        },
+        "issued_at_s": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/UInt"
+        },
+        "expires_at_s": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/UInt"
+        }
+      }
+    },
+    "HierarchicalBindingReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "record_id",
+        "trust_domain",
+        "purpose",
+        "identity_verified",
+        "grants_authority",
+        "actuation_enabled",
+        "anchor_ref",
+        "hierarchy_ref",
+        "record_type",
+        "binding_issuer_ref",
+        "claim_ref",
+        "issued_at_s",
+        "expires_at_s"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "openrgd_trust_hierarchy_v0.1-candidate"
+        },
+        "record_id": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+        },
+        "trust_domain": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+        },
+        "purpose": {
+          "const": "IDENTITY_BINDING"
+        },
+        "identity_verified": {
+          "const": false
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "actuation_enabled": {
+          "const": false
+        },
+        "anchor_ref": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/ExactRef"
+        },
+        "hierarchy_ref": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/ExactRef"
+        },
+        "record_type": {
+          "const": "HierarchicalBindingReceipt"
+        },
+        "binding_issuer_ref": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+        },
+        "claim_ref": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/ExactRef"
+        },
+        "issued_at_s": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/UInt"
+        },
+        "expires_at_s": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/UInt"
+        }
+      }
+    },
+    "HierarchicalBindingCheckpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "record_id",
+        "trust_domain",
+        "purpose",
+        "identity_verified",
+        "grants_authority",
+        "actuation_enabled",
+        "anchor_ref",
+        "hierarchy_ref",
+        "record_type",
+        "receipt_ref",
+        "claim_ref",
+        "sequence",
+        "previous_checkpoint_sha256",
+        "state",
+        "issued_at_s",
+        "expires_at_s"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "openrgd_trust_hierarchy_v0.1-candidate"
+        },
+        "record_id": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+        },
+        "trust_domain": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Ref"
+        },
+        "purpose": {
+          "const": "IDENTITY_BINDING"
+        },
+        "identity_verified": {
+          "const": false
+        },
+        "grants_authority": {
+          "const": false
+        },
+        "actuation_enabled": {
+          "const": false
+        },
+        "anchor_ref": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/ExactRef"
+        },
+        "hierarchy_ref": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/ExactRef"
+        },
+        "record_type": {
+          "const": "HierarchicalBindingCheckpoint"
+        },
+        "receipt_ref": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/ExactRef"
+        },
+        "claim_ref": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/ExactRef"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "previous_checkpoint_sha256": {
+          "anyOf": [
+            {
+              "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "state": {
+          "enum": [
+            "ACTIVE",
+            "REVOKED",
+            "WITHDRAWN"
+          ]
+        },
+        "issued_at_s": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/UInt"
+        },
+        "expires_at_s": {
+          "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/UInt"
+        }
+      }
+    }
+  }
+}

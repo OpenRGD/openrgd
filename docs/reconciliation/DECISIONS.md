@@ -298,6 +298,15 @@ EVOL jointly verify the supplied bytes. A nominal link does not establish
 physical geometry. Both RFCs retain their original acceptance criteria.
 The current interfaces, Foundation root and hardware permissions stay unchanged.
 
+## CORE-CONS-01 · Identity and persistence
+
+**Status** · Candidate, 21 December 2026. Preserve the 14 Core-C reviews
+above the existing #13 identity package. The [integration review](core-cons-01/identity-persistence.md)
+keeps the identity, appointment, Life and historical evidence checks separate.
+A declaration match cannot lift a retained denial. All twenty durability
+items remain on hold. Require complete staged writes, independent reopening
+checks and owner review before considering operational use.
+
 ## CORE-CONS-01 · Reality Ingress and observation authority
 
 **Status** · Candidate, 21 December 2026. Preserve CORE-RI-01 and CORE-RI-02.
@@ -307,3 +316,14 @@ ordering defect in #22 in the tested schedules. COG #21 handles the same
 fractional timestamp differently on the two Python versions. Require
 independent Chronograf review and consumer compatibility evidence.
 Operational D02–D04, History writes and physical trials remain on hold.
+
+## CORE-CONS-01 · Evolution and evidence
+
+**Status** · Candidate, 21 December 2026. Preserve both EVOL versions and
+the final changes to the Foundation resolver, evidence and continuity checks.
+The [integrated review](core-cons-01/evolution.md) covers supplied claims,
+historical comparisons and a detached Console export. Keep the legacy
+Evolution proposal inactive. Enrollment, calibration acceptance, canonical
+History reads and writes, and hardware changes need independent authority.
+[Issue #15](https://github.com/OpenRGD/openrgd/issues/15) stays open for
+the outstanding governance and migration decisions.
