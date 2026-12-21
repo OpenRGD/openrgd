@@ -1,0 +1,149 @@
+name: Reality Ingress and observation authority
+
+on:
+  pull_request:
+    branches: [main]
+    paths: &inputs
+      - 'docs/reconciliation/ri/**'
+      - 'docs/reconciliation/core-cons-01/reality-ingress.md'
+      - 'contracts/agent/**'
+      - 'contracts/kernel/**'
+      - 'contracts/identity/**'
+      - 'contracts/temporal-memory/**'
+      - 'tests_ri/**'
+      - 'tools/check_ri_intake.py'
+      - 'tools/check_common_abi_intake.py'
+      - '.github/workflows/core-ri*-conformance.yml'
+      - '.github/workflows/ri-integration.yml'
+  push:
+    branches: [main]
+    paths: *inputs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ri-integration-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  integration:
+    name: RI, PERIPH and COG fixtures on Python ${{ matrix.python }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12']
+    env:
+      CORE_B_CHECKOUT: ${{ github.workspace }}
+      CORE_C_CHECKOUT: ${{ github.workspace }}
+      CORE_D_CHECKOUT: ${{ github.workspace }}
+      RGD_CORE_CHECKOUT: ${{ github.workspace }}
+      COG_CHECKOUT: ${{ github.workspace }}/.upstream/cog
+      RI_CHECKOUT: ${{ github.workspace }}/.upstream/stored
+      RI_PAIR_ACTUAL_IMU: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Verify the historical intakes and the incoming pair
+        env:
+          PREVIOUS: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          python tools/check_common_abi_intake.py 02d127a7859bc30c71c59a22fe981de588ebe9e1
+          python tools/check_foundation_intake.py 6c92a248405fced1a20e37b45bd98a3317b2f29d
+          python tools/check_ext_intake.py b06d556291883006d530590a12663059c510184e
+          python tools/check_feedback_assets_intake.py 41b0281752682421369d23dd61798d53c0b19434
+          if [ "$GITHUB_EVENT_NAME" != workflow_dispatch ]; then
+            git rev-parse --verify "$PREVIOUS^{commit}"
+            if ! git cat-file -e "$PREVIOUS:tools/check_ri_intake.py" 2>/dev/null; then
+              python tools/check_ri_intake.py
+            fi
+          fi
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-reality-ingress
+          ref: 0ac1502e805dbb060b5eab6bdda09e48a7d83161
+          path: .upstream/frozen
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-reality-ingress
+          ref: b99f6712e04ae43f2fd0d5d02e75c52353a7bc04
+          path: .upstream/corrected
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-reality-ingress
+          ref: 8f1929b9cf6663caae9b6e1abfed411ed46be58d
+          path: .upstream/stored
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-cognition
+          ref: 3e745b3c66698d55f0de0914ad6dfe314e90e4b3
+          path: .upstream/cog
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-periph
+          ref: bc898bf45f85ba5d77b0e0d9c34dff777a6f48e3
+          path: .upstream/periph
+          persist-credentials: false
+      - name: Verify owner revisions and install the COG lab dependencies
+        run: |
+          test "$(git -C .upstream/frozen rev-parse HEAD)" = 0ac1502e805dbb060b5eab6bdda09e48a7d83161
+          test "$(git -C .upstream/corrected rev-parse HEAD)" = b99f6712e04ae43f2fd0d5d02e75c52353a7bc04
+          test "$(git -C .upstream/stored rev-parse HEAD)" = 8f1929b9cf6663caae9b6e1abfed411ed46be58d
+          test "$(git -C .upstream/cog rev-parse HEAD)" = 3e745b3c66698d55f0de0914ad6dfe314e90e4b3
+          test "$(git -C .upstream/periph rev-parse HEAD)" = bc898bf45f85ba5d77b0e0d9c34dff777a6f48e3
+          python -m pip install -r "$COG_CHECKOUT/requirements-ci.txt" -r "$COG_CHECKOUT/requirements-rgd-ci.txt"
+          grep -E '^(rfc3339-validator|six)==' .upstream/periph/requirements-host.lock.txt > "$RUNNER_TEMP/periph-extra.lock"
+          test "$(wc -l < "$RUNNER_TEMP/periph-extra.lock")" = 2
+          python -m pip install --require-hashes --only-binary=:all: --no-deps -r "$RUNNER_TEMP/periph-extra.lock"
+          python -m pip check
+      - name: Stored evidence, historical grounding and local revocation
+        run: |
+          export PYTHONPATH="$PWD/src:$COG_CHECKOUT/src:$RI_CHECKOUT/src"
+          for mode in -B -BO; do
+            python "$mode" docs/reconciliation/ri/conformance.py
+            for suite in tests_intake tests_access tests_temporal tests_temporal_external; do
+              python "$mode" -m unittest discover -s "$RI_CHECKOUT/$suite" -v
+            done
+            python "$mode" .upstream/periph/labs/ri_release/conformance.py
+          done
+      - name: Actual C1 and Core-B fixtures with independent PERIPH denials
+        run: |
+          export PYTHONPATH="$PWD/src:$COG_CHECKOUT/src"
+          for mode in -B -BO; do
+            python "$mode" -m unittest discover -s "$COG_CHECKOUT/tests_m2_live" -v
+            python "$mode" -m unittest discover -s "$COG_CHECKOUT/tests_m2_fence" -v
+            python "$mode" .upstream/periph/labs/cog_work/conformance.py
+          done
+      - name: Reproduce the historical RI 22 counterexample with the RI 24 probe
+        run: |
+          old="$PWD/.upstream/frozen"
+          export PYTHONPATH="$old/src:$old/tests_live_pairing:$old/tests_live_lease:$old/tests_live_continuity"
+          python -B .upstream/corrected/tests_live_order/test_receiver_order.py --historical-probe
+          python -BO .upstream/corrected/tests_live_order/test_receiver_order.py --historical-probe
+      - name: Require strict receiver order on RI 24 and test explicit loss notification
+        run: |
+          live="$PWD/.upstream/corrected"
+          export PYTHONPATH="$PWD/src:$COG_CHECKOUT/src:$COG_CHECKOUT/tests_m2_fence:$live/src:$live/tests_live_pairing:$live/tests_live_lease:$live/tests_live_continuity:$live/tests_live_order"
+          for mode in -B -BO; do
+            for suite in tests_live_pairing tests_live_delivery tests_live_lease tests_live_continuity tests_live_order; do
+              python "$mode" -m unittest discover -s "$live/$suite" -v
+            done
+            python "$mode" tests_ri/exchange.py
+          done
+          git diff --exit-code HEAD --
+          for owner in stored frozen corrected periph cog; do
+            git -C ".upstream/$owner" diff --exit-code HEAD --
+          done
