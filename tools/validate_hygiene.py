@@ -148,6 +148,9 @@ IDENTITY_SCHEMA_SHA256 = {
     "contracts/identity/trust-hierarchy/v0.1.0/schemas/trust-hierarchy.schema.json": (
         "3e4b747358d86e47c69cbb0bdaa6b8eb599d6fcaaff61f52f69c391580de5026"
     ),
+    "contracts/identity/witness-checkpoint-ledger/v0.1.0/schemas/conflict.schema.json": (
+        "9ebb5ddb1b514fef27df3ec7b16abf088ab541a2168ce3d64d85257cbbf10afb"
+    ),
     "contracts/identity/witness-checkpoint-ledger/v0.1.0/schemas/ledger.schema.json": (
         "280032049924dabc4477b6009a9cd729a6b3d9edea1e516f111706fe0cb54986"
     ),
