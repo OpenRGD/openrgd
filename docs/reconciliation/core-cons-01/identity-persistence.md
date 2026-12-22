@@ -104,6 +104,12 @@ the same locks and restores the hold. The previous loss of conflict
 knowledge remains reproducible on the separate #77 checkout. All 20
 operational holds remain in force.
 
+[3A.4](../authority-witness/CORE_C_2D3A4.md) checks independent current
+and witness positions in separate processes. The consumer reopens the
+exact D.2 state before sending either receipt. A mismatch or missing
+confirmation requires review. This private lab preserves the D.4 register
+and leaves operational acceptance and independent review open.
+
 | Entries | Evidence and remaining review |
 |---|---|
 | DUR-01–09 and DUR-15–17 · D.2 | Review the owner fixes, 71 fault tests and 94 process and control tests. Check cleanup diagnostics and the separation between a visible file, a local response and a peer receipt. |

@@ -12,6 +12,7 @@ All notable changes to the OpenRGD repository and Python toolchain are documente
 
 ### Added
 
+- [Core-C independent current authority and witness reconciliation](docs/reconciliation/authority-witness/CORE_C_2D3A4.md) compares three separately retained positions over authenticated private lab channels. An exact D.2 update must survive reopen before the requester sends either receipt. Divergence, replay and uncertain confirmation keep operational use on hold.
 - [Core-C integrated durability review](docs/reconciliation/witness-durability/CORE_C_2D3A32D4.md) links 20 failure surfaces to the evidence and remaining limits. New tests cover interrupted cleanup, split revocation updates and private reports after restart. Operational use remains on hold.
 - The [consolidated Core roadmap](docs/reconciliation/core-cons-01/README.md#consolidated-roadmap) maps 56 reviews to eight integration PRs and records the next checks for each owner.
 - [Evolution and evidence reconciliation](docs/reconciliation/core-cons-01/evolution.md) brings together 19 EVOL reviews and checks the detached comparison against the native Console reader.

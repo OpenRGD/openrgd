@@ -382,3 +382,14 @@ establish a conflicting signed branch. Keep ambiguous stages for review.
 The [owner procedure](witness-durability/CORE_C_2D3A33.md) leaves all
 operational holds in force. Current authority, independent custody,
 resolution, appeal and physical effects remain outside this decision.
+
+## CORE-C.2D.3A.4 · Independent current authority and witness reconciliation
+
+**Status** · Candidate, 22 December 2026. Compare the authenticated
+authority position and separately registered witness floor with the
+consumer's own signed state. Require exact agreement and a separately
+selected D.2 target for a direct advance. Verify the reopened bytes
+before either receipt. Preserve uncertainty when confirmation is lost.
+The [procedure](authority-witness/CORE_C_2D3A4.md) keeps denial, missing
+evidence and incomplete delivery distinct. Independent custody, qualified
+time, privacy review and operational authority remain open.

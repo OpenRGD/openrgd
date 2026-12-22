@@ -240,6 +240,27 @@ jobs:
             done
             python $flag "$lab/file_comparison.py" conflict
           done
+      - name: Verify independent current authority, registered witness and exact D.2 receipts
+        env:
+          PYTHONPATH: ${{ github.workspace }}/.upstream/periph
+          CORE_B_SCHEMA: ${{ github.workspace }}/contracts/kernel/v0.1.0/schemas/kernel-goal-effect.schema.json
+        run: |
+          set -eo pipefail
+          parent=684ae2c4a5bb09260e9b8a93923753bf8926f7af
+          git merge-base --is-ancestor "$parent" HEAD
+          git diff --exit-code "$parent" HEAD -- tests_identity/witness_durability \
+            contracts/identity/{current-witness-statements,durable-trust-state,durable-witness-registration} \
+            contracts/identity/{witness-registration,witness-checkpoint-ledger,witness-retained-evidence} \
+            contracts/identity/{witness-retained-statements,witness-disclosure-conformance}
+          periph=.upstream/periph/authorization_candidate
+          test "$(git hash-object "$periph/transport.py")" = c2d3de30b253bdf2387bdbb0a07555720f27a555
+          test "$(git hash-object "$periph/revocation_delivery.py")" = 6ed17fa491674b35f562cb0d7a0108f2c9643f4b
+          for flag in '' -O; do
+            log="$RUNNER_TEMP/three-owners$flag.log"
+            python $flag contracts/identity/authority-witness-reconciliation/v0.1.0/conformance.py 2>&1 | tee "$log"
+            grep -q '^Ran 42 tests in ' "$log"
+            grep -Fxq 'OK' "$log"
+          done
       - name: Check the owner contracts on the proposed tree
         env:
           PYTHONPATH: ${{ github.workspace }}/.upstream/periph
