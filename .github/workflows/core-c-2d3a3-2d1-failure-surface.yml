@@ -258,7 +258,7 @@ jobs:
           for flag in '' -O; do
             log="$RUNNER_TEMP/three-owners$flag.log"
             python $flag contracts/identity/authority-witness-reconciliation/v0.1.0/conformance.py 2>&1 | tee "$log"
-            grep -q '^Ran 42 tests in ' "$log"
+            grep -q '^Ran 44 tests in ' "$log"
             grep -Fxq 'OK' "$log"
           done
       - name: Check the owner contracts on the proposed tree

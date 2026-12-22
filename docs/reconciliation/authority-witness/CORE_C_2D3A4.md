@@ -64,11 +64,11 @@ transferable proof of remote disk state or atomic transaction across owners.
 | `REOPENED_EXACT` with incomplete confirmation | Preserve the committed state. Use fresh challenges and an exact retry. Never infer rollback from a lost ACK. |
 | `REOPENED_EXACT` with both confirmations | Record completion of this private comparison only. The same signed checkpoint cannot advance the sequence twice. |
 
-The [42 tests](../../../contracts/identity/authority-witness-reconciliation/v0.1.0/conformance.py)
+The [44 tests](../../../contracts/identity/authority-witness-reconciliation/v0.1.0/conformance.py)
 include genuine requester exits before replacement, after replacement before
 directory sync and after reopen before receipt. Other cases inject a sync
 failure, lost or incorrect acknowledgements, a mismatching store commitment,
-an expired permit, a valid signature over a wrong revision, stale pins,
+expiry during the consumer reread, a valid signature over a wrong revision, stale pins,
 a replay on a fresh channel, a unilateral denial and divergent histories.
 A consumer cannot synthesize a fresh confirmation from old response bytes.
 

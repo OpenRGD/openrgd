@@ -350,6 +350,31 @@ class AdmissionTests(Lab):
         self.assertEqual(result, r._report("HOLD_UNKNOWN", True, "NOT_ATTEMPTED"))
         self.unchanged()
 
+    def delayed_read(self, cp, upper):
+        if cp is not None:
+            for role in ("authority", "witness", "local"):
+                self.advance(role, cp)
+        attempt = r.Attempt(self.local, **self.args, utc_bounds=self.f.clock.utc)
+        check = b.Position.check
+
+        def delayed(position, store):
+            result = check(position, store)
+            self.f.clock.lower, self.f.clock.upper = upper - 1, upper
+            return result
+
+        with patch.object(b.Position, "check", delayed):
+            result = self.conduct(attempt=attempt)
+        self.unchanged()
+        return result
+
+    def test_statement_expires_during_consumer_read(self):
+        result = self.delayed_read(None, 114)
+        self.assertEqual(result, r._report("HOLD_UNAVAILABLE", False, "NOT_ATTEMPTED"))
+
+    def test_active_expires_during_consumer_read(self):
+        result = self.delayed_read(self.f.successor(expires_at_s=102), 102)
+        self.assertEqual(result, r._report("HOLD_ACTIVE_EXPIRED", False, "NOT_ATTEMPTED"))
+
     def test_clock_expired_on_reopen_stops_receipts(self):
         cp = self.agree()
         original = d.DurableTrustStore.reconcile

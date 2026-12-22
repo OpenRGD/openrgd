@@ -109,12 +109,14 @@ class Attempt:
                     replies[role] = reply
                     inputs[role.lower() + "_statement_raw"] = reply[1]
                     inputs[role.lower() + "_checkpoint_raw"] = reply[2]
-                verdict = x.review(**inputs)
-                terminal = verdict["terminal_status_evidence_seen"]
-                status = verdict["status"]
                 local, plan = self._local, self._plan
                 with local.open() as store:
                     local.check(store)
+                    # Opening and synchronizing the consumer can cross an expiry
+                    # boundary even when this is a comparison-only attempt.
+                    verdict = x.review(**inputs)
+                    terminal = verdict["terminal_status_evidence_seen"]
+                    status = verdict["status"]
                     if status not in ("HOLD_RECONCILIATION_REQUIRED", "STATEMENTS_CONSISTENT_ONLY",
                                       "HOLD_TERMINAL_DENIAL") or plan is None:
                         return _report(status, terminal, position)
@@ -149,7 +151,7 @@ class Attempt:
                         need(frames.receive(stream, deadline) == {"ack": digest(canonical(message))},
                              "ACK_MISMATCH")
                     target.check(retained)
-                    self._fresh(rows.values(), checkpoint)
+                self._fresh(rows.values(), checkpoint)
                 final = "HOLD_TERMINAL_DENIAL" if terminal else "RECONCILED_EVIDENCE_ONLY"
                 return _report(final, terminal, position, True)
         except Exception:
