@@ -404,3 +404,14 @@ shows that common omissions, joint restoration, time errors, linkability
 and already released bytes limit what agreement can establish. Independent
 review of this revision, real rights and retention, and emergency safety
 qualification remain open. No operational authority follows.
+
+## CORE-C.2D.3B · Revocation propagation and ordered missed-denial replay
+
+**Status** · Candidate, 22 December 2026. A terminal gap requires exact
+authority and witness agreement, an independently selected path and
+a separate authority disclosure decision. Verify every signed link from
+the retained checkpoint before committing only the final denial. Keep
+the original witness disclosure scope and confirm the exact reopened
+file before receipts. The [procedure](authority-witness/CORE_C_2D3B.md)
+covers incomplete history and uncertain commits. Separate archive intake,
+custody, privacy and operational validation remain open.

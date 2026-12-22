@@ -78,7 +78,8 @@ def _peer(sock, cert, rule, key, policy, control, fault):
         nonlocal reads
         reads += 1
         if (fault == "withdraw" or (fault == "late-withdraw" and reads >= 3)
-                or (fault == "ack-withdraw" and reads >= 4)):
+                or (fault == "ack-withdraw" and reads >= 4)
+                or (fault == "history-withdraw" and reads >= 5)):
             return replace(rule, decision="WITHHOLD")
         return rule
 
@@ -96,6 +97,10 @@ def _peer(sock, cert, rule, key, policy, control, fault):
             if fault == "substitute":
                 row["checkpoint"] = row["statement"]
             if fault == "lose-response":
+                raise OSError()
+        elif "intermediates" in row:
+            events.append("history")
+            if fault == "lose-history":
                 raise OSError()
         else:
             events.append("receipt")

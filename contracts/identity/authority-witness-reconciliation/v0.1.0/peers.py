@@ -1,6 +1,7 @@
 """One private synthetic query per authenticated PERIPH socket. No listener."""
 from __future__ import annotations
 
+import base64
 from dataclasses import dataclass
 from pathlib import Path
 import re
@@ -73,11 +74,23 @@ class Permit:
     target_ref: str | None
 
 
+@dataclass(frozen=True, repr=False)
+class ReplayPermit(Permit):
+    """Separate one-query authority scope. No witness history export."""
+    start_raw: bytes
+    history: d.DenialHistory
+
+
 def _admit(rule, read_current, clock):
     active = read_current()
-    need(type(active) is Permit and active == rule and
-         active.decision == "SYNTHETIC_EXACT_CHECKPOINT_AND_RECEIPT_ONLY",
-         "PERMIT_UNAVAILABLE")
+    need(type(active) is type(rule) and active == rule, "PERMIT_UNAVAILABLE")
+    if type(rule) is ReplayPermit:
+        need(rule.route.role == "AUTHORITY" and type(rule.history) is d.DenialHistory and
+             p.is_digest(rule.target_ref) and p.is_digest(rule.history.path_sha256) and
+             rule.decision == "SYNTHETIC_ORDERED_DENIAL_REPLAY_ONLY", "REPLAY_SCOPE")
+    else:
+        need(type(rule) is Permit and rule.decision == "SYNTHETIC_EXACT_CHECKPOINT_AND_RECEIPT_ONLY",
+             "PERMIT_UNAVAILABLE")
     lower, upper, _ = clock.sample()
     need(p.uint(rule.start_s) and p.uint(rule.end_s) and
          rule.start_s <= lower <= upper < rule.end_s <= rule.start_s + c.MAX_STATEMENT_S,
@@ -127,12 +140,23 @@ def scoped_target(role, request_sha256, checkpoint_sha256, state_sha256):
                              "state": state_sha256}))
 
 
-def receipt(role, request, statement, checkpoint, target_ref):
+def replay_ref(request, statement, target_ref, start_sha256, path_sha256):
+    """Bind the owner-selected path to this authority exchange only."""
+    need(all(p.is_digest(pin) for pin in (target_ref, start_sha256, path_sha256)), "REPLAY_PINS")
+    return digest(canonical({"kind": "ORDERED_DENIAL_REQUEST_V1",
+                             "request": digest(request), "statement": digest(statement),
+                             "target": target_ref, "start": start_sha256, "path": path_sha256}))
+
+
+def receipt(role, request, statement, checkpoint, target_ref, replay=None):
     # Created by the requester only under the verified, reopened D.2 handle.
     need(p.is_digest(target_ref), "NO_RECEIPT_SELECTED")
     binding = {"kind": "D2_REOPENED_CHECKPOINT", "role": role,
                "request": digest(request), "statement": digest(statement),
                "checkpoint": digest(checkpoint), "target": target_ref}
+    if replay is not None:
+        need(role == "AUTHORITY" and p.is_digest(replay), "REPLAY_RECEIPT_SCOPE")
+        binding["replay"] = replay
     return {"retained": digest(canonical(binding))}
 
 
@@ -163,7 +187,20 @@ def _respond(stream, deadline, rule, request, signer, clock, read_current, snaps
     if rule.target_ref is None:
         return False
     incoming = frames.receive(stream, deadline)
-    expected = receipt(role, request, statement, cp, rule.target_ref)
+    replay = None
+    if type(rule) is ReplayPermit:
+        replay = replay_ref(request, statement, rule.target_ref,
+                            digest(rule.start_raw), rule.history.path_sha256)
+        need(incoming == {"replay": replay}, "REPLAY_REQUEST_MISMATCH")
+        lower, upper = _admit(rule, read_current, clock)
+        source = rule.source
+        lane = d._lane(source.pins, source.material)
+        d._verified_denial_history(lane, rule.start_raw, rule.history, cp, lower, upper)
+        batch = [base64.b64encode(raw).decode("ascii") for raw in rule.history.intermediates]
+        recheck()
+        frames.send(stream, {"replay": replay, "intermediates": batch}, deadline)
+        incoming = frames.receive(stream, deadline)
+    expected = receipt(role, request, statement, cp, rule.target_ref, replay)
     need(incoming == expected, "RECEIPT_MISMATCH")
     recheck()
     frames.send(stream, {"ack": digest(canonical(expected))}, deadline)
@@ -177,7 +214,8 @@ def serve_once(sock, context, *, rule, read_current, signer, utc_bounds,
         with sock:
             clock = s._Clock(utc_bounds, time.monotonic_ns)
             deadline = clock.deadline / 1e9
-            need(type(rule) is Permit and type(rule.route) is Route, "RULE_REQUIRED")
+            need(type(rule) in (Permit, ReplayPermit) and type(rule.route) is Route,
+                 "RULE_REQUIRED")
             rule.route.validate()
             with tls.handshake(sock, context, server_side=True, deadline=deadline) as stream:
                 need(tls.peer_pin(stream) == rule.route.requester_pin, "REQUESTER_PIN")
@@ -202,8 +240,10 @@ def serve_once(sock, context, *, rule, read_current, signer, utc_bounds,
                     with src.open() as store:
                         def current():
                             cp, seq = src.check(store)
-                            need(d._checkpoint(cp, lane)["issued_at_s"] <= clock.sample()[0],
-                                 "FUTURE_HEAD")
+                            head = d._checkpoint(cp, lane)
+                            need(head["issued_at_s"] <= clock.sample()[0], "FUTURE_HEAD")
+                            if type(rule) is ReplayPermit:
+                                need(head["state"] in ("REVOKED", "WITHDRAWN"), "DENIAL_REQUIRED")
                             return cp, seq
                         return _respond(*args, current)
                 else:

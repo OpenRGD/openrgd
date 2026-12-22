@@ -5,7 +5,7 @@ from contextlib import ExitStack
 from dataclasses import dataclass, replace
 
 from peers import (ROLES, Position, Route, c, canonical, d, digest, frames, need,
-                   receipt, scoped_target, tls)
+                   receipt, replay_ref, scoped_target, tls)
 
 
 @dataclass(frozen=True, repr=False)
@@ -13,6 +13,12 @@ class Plan:
     """Independently selected exact target, including the consumer store label."""
     checkpoint_sha256: str
     state_sha256: str
+
+
+@dataclass(frozen=True, repr=False)
+class ReplayPlan(Plan):
+    """Independently selected ordered path from the retained bytes to one denial."""
+    path_sha256: str
 
 
 @dataclass(frozen=True, repr=False)
@@ -42,11 +48,26 @@ def _query(stack, channel, request, deadline):
     return stream, pair["statement"].encode("ascii"), pair["checkpoint"].encode("ascii")
 
 
+def _history(reply, request, plan, start_sha256, deadline):
+    stream, statement, _ = reply
+    target = scoped_target("AUTHORITY", digest(request), plan.checkpoint_sha256, plan.state_sha256)
+    ref = replay_ref(request, statement, target, start_sha256, plan.path_sha256)
+    frames.send(stream, {"replay": ref}, deadline)
+    packet = frames.receive(stream, deadline)
+    need(type(packet) is dict and set(packet) == {"replay", "intermediates"} and
+         packet["replay"] == ref, "REPLAY_RESPONSE_MISMATCH")
+    records = packet["intermediates"]
+    need(type(records) is list and 1 <= len(records) <= d.MAX_REPLAY_SEQUENCE - 2,
+         "REPLAY_COUNT")
+    raw = tuple(c.p._base64(item, d.MAX_REPLAY_CHECKPOINT_BYTES) for item in records)
+    return d.DenialHistory(raw, plan.path_sha256), ref
+
+
 class Attempt:
     """Single process/thread, pair of fresh challenges, never a caller-supplied response."""
     def __init__(self, local, *, policy_raw, policy_sha256, utc_bounds, plan=None,
                  projection=None):
-        need(type(local) is Position and (plan is None or type(plan) is Plan), "LOCAL_SCOPE")
+        need(type(local) is Position and (plan is None or type(plan) in (Plan, ReplayPlan)), "LOCAL_SCOPE")
         with local.open() as store:
             cp, _ = local.check(store)
             self._terminal = store._row["state"] != "ACTIVE"
@@ -126,8 +147,14 @@ class Attempt:
                     verdict = x.review(**inputs)
                     terminal = terminal or verdict["terminal_status_evidence_seen"]
                     status = verdict["status"]
-                    if status not in ("HOLD_RECONCILIATION_REQUIRED", "STATEMENTS_CONSISTENT_ONLY",
-                                      "HOLD_TERMINAL_DENIAL") or plan is None:
+                    replaying = type(plan) is ReplayPlan
+                    if replaying:
+                        # Neither a single negative observation nor an ACTIVE gap
+                        # can trigger history disclosure or an ordered write.
+                        if status != "HOLD_HISTORY_REQUIRED" or not terminal:
+                            return _report(status, terminal, position)
+                    elif plan is None or status not in ("HOLD_RECONCILIATION_REQUIRED",
+                            "STATEMENTS_CONSISTENT_ONLY", "HOLD_TERMINAL_DENIAL"):
                         return _report(status, terminal, position)
                     cp = replies["AUTHORITY"][2]
                     need(cp == replies["WITNESS"][2], "EXACT_AGREEMENT_REQUIRED")
@@ -137,11 +164,21 @@ class Attempt:
                     target = replace(local, state_sha256=plan.state_sha256,
                                      checkpoint_sha256=plan.checkpoint_sha256)
                     checkpoint = d._checkpoint(cp, x._lane)
+                    history, replay = None, None
+                    if replaying:
+                        failure = "HOLD_TERMINAL_HISTORY_REQUIRED"
+                        need(checkpoint["state"] in ("REVOKED", "WITHDRAWN"), "DENIAL_REQUIRED")
+                        self._fresh(rows.values(), checkpoint)
+                        history, replay = _history(replies["AUTHORITY"], requests["AUTHORITY"],
+                                                   plan, local.checkpoint_sha256, deadline)
+                        lower, upper = self._fresh(rows.values(), checkpoint)
+                        d._verified_denial_history(store.lane, store._cp_raw, history, cp, lower, upper)
+                        local.check(store)
                     lower, upper = self._fresh(rows.values(), checkpoint)
                     position, failure = "UNCERTAIN", "HOLD_REOPEN_REQUIRED"
                     store.reconcile(checkpoint_raw=cp, expected_checkpoint_sha256=plan.checkpoint_sha256,
                         expected_state_sha256=local.state_sha256, utc_lower_s=lower,
-                        utc_upper_s=upper, projection=self._projection)
+                        utc_upper_s=upper, projection=self._projection, denial_history=history)
                     target.check(store)
 
                 # Reopen under the independent target pin, re-sync and hold the lock
@@ -154,7 +191,8 @@ class Attempt:
                         exact, _ = target.check(retained)
                         ref = scoped_target(role, digest(requests[role]), digest(exact),
                                             retained.inspect()["state_sha256"])
-                        message = receipt(role, requests[role], statement, exact, ref)
+                        message = receipt(role, requests[role], statement, exact, ref,
+                                          replay if role == "AUTHORITY" else None)
                         self._fresh(rows.values(), checkpoint)
                         frames.send(stream, message, deadline)
                         need(frames.receive(stream, deadline) == {"ack": digest(canonical(message))},

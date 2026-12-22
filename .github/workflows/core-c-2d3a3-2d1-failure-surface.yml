@@ -59,6 +59,9 @@ jobs:
         env:
           PREVIOUS: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
+          a5=8c4ad7429ba34a212f96b4576d064771a12f6a3c
+          git merge-base --is-ancestor "$a5" HEAD
+          git worktree add --detach .upstream/core-a5 "$a5"
           parent=339e38621eff9d8247a5a49b730c68bb2d4b3354
           git merge-base --is-ancestor "$parent" HEAD
           git worktree add --detach .upstream/core-d4 "$parent"
@@ -96,7 +99,11 @@ jobs:
           test "$(git hash-object contracts/identity/trust-hierarchy/v0.1.0/hierarchy_review.py)" = a5ede66c49f5d3a652a738ba5fe1f0638c18e1b2
           test "$(git hash-object contracts/identity/trust-hierarchy/v0.1.0/schemas/trust-hierarchy.schema.json)" = 9bcb77cd658f46b7cd361388d3709010d45d5b38
           test "$(git hash-object contracts/identity/trust-hierarchy/v0.1.0/conformance.py)" = 110f45058653a199d931f026090719edc99a9c5c
-          test "$(git hash-object contracts/identity/durable-trust-state/v0.1.0/durable_trust.py)" = ef9f74d9b4d9f53e6c06c0d6eb87ca6b2ce8edd3
+          test "$(git hash-object contracts/identity/durable-trust-state/v0.1.0/durable_trust.py)" = fc64aa2cfa17ac91818c6af3ac165d5fb1e9a90e
+          test "$(git hash-object contracts/identity/durable-trust-state/v0.1.0/README.md)" = 7a84ee8b3ba5c4a145fe50052f9682b318e9a362
+          test "$(git hash-object contracts/identity/authority-witness-reconciliation/v0.1.0/lab.py)" = cfc6452cbfaaccd3bd3f17e7876d5ef23adef80e
+          test "$(git hash-object tests_identity/witness_durability/file_comparison.py)" = 604a95bee4e8ee86291baae5b2ae24619ca1e98b
+          test "$(git hash-object .upstream/core-a5/contracts/identity/durable-trust-state/v0.1.0/durable_trust.py)" = ef9f74d9b4d9f53e6c06c0d6eb87ca6b2ce8edd3
           test "$(git hash-object contracts/identity/durable-trust-state/v0.1.0/schemas/local-state.schema.json)" = 7a88ab41a6b7234ddd021b1f30ed8c898a9d0a1b
           test "$(git hash-object contracts/identity/durable-trust-state/v0.1.0/conformance.py)" = 9b8082961c8ffa1ca19fa71306780fcbcc21a462
           test "$(git hash-object docs/reconciliation/authority-witness/CORE_C_2D3A1.md)" = c8fe12d33c11f98ded25fb13b6dc1c4bb4b3755d
@@ -182,6 +189,21 @@ jobs:
           python -m pip install --require-hashes --only-binary=:all: --no-deps -r "$lock"
           python -m pip install 'securesystemslib[crypto]==1.6.0'
           python -m pip check
+      - name: Verify ordered terminal replay, scoped delivery and receipt recovery
+        env:
+          PYTHONPATH: ${{ github.workspace }}/.upstream/periph
+          CORE_B_SCHEMA: ${{ github.workspace }}/contracts/kernel/v0.1.0/schemas/kernel-goal-effect.schema.json
+        run: |
+          set -eo pipefail
+          lab=tests_identity/revocation_propagation
+          for flag in '' -O; do
+            for suite in ordered_history:19 propagation:22 recovery:16; do
+              log="$RUNNER_TEMP/denial-${suite%:*}$flag.log"
+              python $flag "$lab/${suite%:*}.py" 2>&1 | tee "$log"
+              grep -q "^Ran ${suite#*:} tests in " "$log"
+              grep -Fxq 'OK' "$log"
+            done
+          done
       - name: Check 3A.5 observations, limits and open owner decisions
         env:
           PYTHONPATH: ${{ github.workspace }}/.upstream/periph
@@ -191,8 +213,9 @@ jobs:
           parent=bf1695f66c63b98b78b0ac8c3982b85d12e2449d
           git merge-base --is-ancestor "$parent" HEAD
           git worktree add --detach .upstream/core-a4 "$parent"
+          git diff --exit-code "$parent" 8c4ad7429ba34a212f96b4576d064771a12f6a3c -- contracts/identity/authority-witness-reconciliation/v0.1.0/lab.py
           git diff --exit-code "$parent" HEAD -- \
-            contracts/identity/authority-witness-reconciliation/v0.1.0/{STATUS.json,lab.py,conformance.py} \
+            contracts/identity/authority-witness-reconciliation/v0.1.0/{STATUS.json,conformance.py} \
             docs/reconciliation/authority-witness/{CORE_C_2D3A1.md,CORE_C_2D3A4.md,STATUS.json} \
             docs/reconciliation/witness-durability/INTEGRATED_DURABILITY.json
           lab=tests_identity/authority_witness
@@ -262,7 +285,8 @@ jobs:
               grep -q "^Ran ${suite#*:} tests in " "$log"
               grep -Fxq 'OK' "$log"
             done
-            python $flag "$lab/file_comparison.py" conflict
+            python $flag ".upstream/core-a5/$lab/file_comparison.py" conflict
+            python $flag "$lab/file_comparison.py" denial
           done
       - name: Verify independent current authority, registered witness and exact D.2 receipts
         env:
@@ -272,10 +296,18 @@ jobs:
           set -eo pipefail
           parent=684ae2c4a5bb09260e9b8a93923753bf8926f7af
           git merge-base --is-ancestor "$parent" HEAD
-          git diff --exit-code "$parent" HEAD -- tests_identity/witness_durability \
-            contracts/identity/{current-witness-statements,durable-trust-state,durable-witness-registration} \
-            contracts/identity/{witness-registration,witness-checkpoint-ledger,witness-retained-evidence} \
+          a5=8c4ad7429ba34a212f96b4576d064771a12f6a3c
+          protected=(
+            tests_identity/witness_durability
+            contracts/identity/{current-witness-statements,durable-trust-state,durable-witness-registration}
+            contracts/identity/{witness-registration,witness-checkpoint-ledger,witness-retained-evidence}
             contracts/identity/{witness-retained-statements,witness-disclosure-conformance}
+          )
+          git diff --exit-code "$parent" "$a5" -- "${protected[@]}"
+          git diff --exit-code "$a5" HEAD -- "${protected[@]}" \
+            ':(exclude)tests_identity/witness_durability/file_comparison.py' \
+            ':(exclude)contracts/identity/durable-trust-state/v0.1.0/README.md' \
+            ':(exclude)contracts/identity/durable-trust-state/v0.1.0/durable_trust.py'
           periph=.upstream/periph/authorization_candidate
           test "$(git hash-object "$periph/transport.py")" = c2d3de30b253bdf2387bdbb0a07555720f27a555
           test "$(git hash-object "$periph/revocation_delivery.py")" = 6ed17fa491674b35f562cb0d7a0108f2c9643f4b
@@ -382,6 +414,6 @@ jobs:
       - name: Confirm all tracked inputs remain unchanged
         run: |
           git diff --exit-code HEAD --
-          for owner in periph periph-parity core-d1 core-d4 core-a4 cal legacy ri core hierarchy history identity evol; do
+          for owner in periph periph-parity core-d1 core-d4 core-a4 core-a5 cal legacy ri core hierarchy history identity evol; do
             git -C ".upstream/$owner" diff --exit-code HEAD --
           done

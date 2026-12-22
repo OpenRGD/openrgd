@@ -36,6 +36,9 @@ LOCK = "owner.lock"
 PENDING = ".pending-state"
 MAX_CHECKPOINT_BYTES = 32768
 MAX_STATE_BYTES = 65536
+# The bounded 3B profile fits a single registered witness history.
+MAX_REPLAY_SEQUENCE = 16
+MAX_REPLAY_CHECKPOINT_BYTES = 4096
 STORE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}")
 SCHEMA = parse((ROOT / "schemas" / "local-state.schema.json").read_bytes())
 Draft202012Validator.check_schema(SCHEMA)
@@ -150,6 +153,59 @@ def _active_review(pins, material, raw, retained_raw, projection, lower, upper):
                 "current_authority_verified","holder_verified","grants_authority","actuation_enabled")),
             "NON_INERT_HIERARCHY_RESULT")
 
+def _direct_link(row, previous, previous_raw):
+    require(previous["state"] == "ACTIVE", "TERMINAL_DENIAL")
+    require(row["sequence"] == previous["sequence"] + 1 and
+            row["previous_checkpoint_sha256"] == digest(previous_raw) and
+            row["record_id"] != previous["record_id"] and
+            row["issued_at_s"] >= previous["issued_at_s"], "CHECKPOINT_NOT_DIRECT_SUCCESSOR")
+
+
+@dataclass(frozen=True, repr=False)
+class DenialHistory:
+    """Original signed intermediate envelopes and a separately selected path pin."""
+    intermediates: tuple[bytes, ...]
+    path_sha256: str
+
+
+def denial_path_sha256(start_raw, intermediates, terminal_raw):
+    """Private ordered commitment for provisioning. No trust from this digest alone."""
+    require(type(intermediates) is tuple and 1 <= len(intermediates) <= MAX_REPLAY_SEQUENCE - 2,
+            "DENIAL_HISTORY_COUNT")
+    path = (start_raw, *intermediates, terminal_raw)
+    require(all(type(raw) is bytes and 0 < len(raw) <= MAX_REPLAY_CHECKPOINT_BYTES
+                for raw in path), "DENIAL_HISTORY_SIZE")
+    commitment = {"kind": "D2_ORDERED_DENIAL_PATH_V1",
+                  "checkpoints": [digest(raw) for raw in path]}
+    return digest(json.dumps(commitment, sort_keys=True, separators=(",", ":")).encode("ascii"))
+
+
+def _verified_denial_history(lane, start_raw, history, terminal_raw, lower, upper):
+    """Check every original link as history. Never activate an intermediate."""
+    _clock(lower, upper)
+    require(type(history) is DenialHistory and p.is_digest(history.path_sha256),
+            "DENIAL_HISTORY_REQUIRED")
+    path_pin = denial_path_sha256(start_raw, history.intermediates, terminal_raw)
+    require(path_pin == history.path_sha256, "DENIAL_HISTORY_PIN_MISMATCH")
+    previous, previous_raw = _checkpoint(start_raw, lane), start_raw
+    seen = {previous["record_id"]}
+    for raw in history.intermediates:
+        row = _checkpoint(raw, lane)
+        _direct_link(row, previous, previous_raw)
+        require(row["state"] == "ACTIVE", "TERMINAL_INSIDE_HISTORY")
+        require(row["record_id"] not in seen, "DENIAL_HISTORY_ID_REUSE")
+        seen.add(row["record_id"])
+        previous, previous_raw = row, raw
+    end = _checkpoint(terminal_raw, lane)
+    require(end["state"] in ("REVOKED", "WITHDRAWN"), "DENIAL_REQUIRED")
+    require(end["sequence"] <= MAX_REPLAY_SEQUENCE and end["record_id"] not in seen,
+            "DENIAL_HISTORY_ENDPOINT")
+    _direct_link(end, previous, previous_raw)
+    # Issuance never decreases. The last bound covers the entire path.
+    require(end["issued_at_s"] <= lower, "CHECKPOINT_FROM_FUTURE")
+    return previous, previous_raw
+
+
 def _check_candidate(pins, material, row, raw, old_row, old_raw, projection, lower, upper):
     _clock(lower, upper)
     # A denial may be historically expired, but must be a valid signed
@@ -165,11 +221,7 @@ def _check_candidate(pins, material, row, raw, old_row, old_raw, projection, low
         if row["sequence"] == old_row["sequence"]:
             require(raw == old_raw, "CHECKPOINT_EQUIVOCATION")
         else:
-            require(old_row["state"] == "ACTIVE", "TERMINAL_DENIAL")
-            require(row["sequence"] == old_row["sequence"] + 1 and
-                    row["previous_checkpoint_sha256"] == digest(old_raw) and
-                    row["record_id"] != old_row["record_id"] and
-                    row["issued_at_s"] >= old_row["issued_at_s"], "CHECKPOINT_NOT_DIRECT_SUCCESSOR")
+            _direct_link(row, old_row, old_raw)
     if row["state"] == "ACTIVE":
         # No cached positive path, including byte-identical current state.
         _active_review(pins, material, raw, retained, projection, lower, upper)
@@ -444,13 +496,17 @@ class DurableTrustStore:
 
     @_owner_operation
     def reconcile(self, *, checkpoint_raw, expected_checkpoint_sha256, expected_state_sha256,
-                  utc_lower_s, utc_upper_s, projection=None):
+                  utc_lower_s, utc_upper_s, projection=None, denial_history=None):
         self._live()
         require(p.is_digest(expected_state_sha256) and digest(self._raw) == expected_state_sha256,
                 "STATE_CAS_MISMATCH")
         _current_pin(checkpoint_raw, expected_checkpoint_sha256)
         row = _checkpoint(checkpoint_raw, self.lane)
-        _check_candidate(self.pins, self.material, row, checkpoint_raw, self._row, self._cp_raw,
+        previous, previous_raw = self._row, self._cp_raw
+        if denial_history is not None:
+            previous, previous_raw = _verified_denial_history(
+                self.lane, self._cp_raw, denial_history, checkpoint_raw, utc_lower_s, utc_upper_s)
+        _check_candidate(self.pins, self.material, row, checkpoint_raw, previous, previous_raw,
                          projection, utc_lower_s, utc_upper_s)
         if checkpoint_raw != self._cp_raw:
             raw = _encode_state(self.pins, checkpoint_raw)

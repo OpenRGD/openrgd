@@ -18,6 +18,16 @@ The owner supplies the exact scope. No filing, permission or operational
 appeal service is provided. Default object representations omit private
 input values. Do not serialize or log the objects themselves.
 
+## 3B ordered terminal replay
+
+The [recovery procedure](../../../../docs/reconciliation/authority-witness/CORE_C_2D3B.md) adds
+an optional authority exchange after the initial comparison. Only an
+explicit `ReplayPlan` and `ReplayPermit` can recover a terminal gap.
+The authority receives an approved copy of the exact signed history.
+The witness still supplies only its registered head. The consumer commits
+only the terminal denial. Use an ordinary plan to confirm a terminal
+position that already survived reopen.
+
 ## Inputs and ownership
 
 [peers.py](peers.py) accepts one preconnected private socket per endpoint.
@@ -45,7 +55,7 @@ acknowledging a receipt. Missing, changed or expired permissions stop that leg.
 The test owner can withhold access even for a registered lane. The synthetic rule
 is an explicit lab assumption. It gives no consent or operational disclosure rights.
 
-The only query field is the existing StateChallenge encoded as text. It cannot
+The only initial query field is the existing StateChallenge encoded as text. It cannot
 choose a digest to sign, a lookup path or a desired state. The two response fields
 carry the original signed checkpoint and the new role-specific DSSE envelope.
 The authority observes its own retained position. The witness observes only its
@@ -65,6 +75,10 @@ python contracts/identity/authority-witness-reconciliation/v0.1.0/conformance.py
 python -O contracts/identity/authority-witness-reconciliation/v0.1.0/conformance.py
 python tests_identity/authority_witness/review_matrix.py
 python -O tests_identity/authority_witness/review_matrix.py
+for suite in ordered_history propagation recovery; do
+    python "tests_identity/revocation_propagation/$suite.py"
+    python -O "tests_identity/revocation_propagation/$suite.py"
+done
 ```
 
 [lab.py](lab.py) creates temporary synthetic owners, per-role client and
