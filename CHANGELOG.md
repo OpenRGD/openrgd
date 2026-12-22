@@ -6,6 +6,7 @@ All notable changes to the OpenRGD repository and Python toolchain are documente
 
 ### Fixed
 
+- [Core-C durable conflict evidence and recovery](docs/reconciliation/witness-durability/CORE_C_2D3A33.md) preserves the first signed conflict alongside the exact ledger. Explicit recovery replays both inputs and keeps signing and disclosure on hold across restarts. Unconflicted snapshots retain their existing format.
 - [Core-C restart, replay and rollback](docs/reconciliation/witness-durability/CORE_C_2D3A32D3.md) rechecks trust and registration files before acknowledging an exact retry. A missing or changed file faults the handle. The new tests cover independent references, cross-store restoration, time and retained denials.
 - [Core-C process crash and uncertain commit](docs/reconciliation/witness-durability/CORE_C_2D3A32D2.md) checks complete writes and exact staged bytes before replacing trust state, witness registration and checkpoint ledger files. The candidate distinguishes local visibility from caller receipt and retains all 20 operational holds.
 

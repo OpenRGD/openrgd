@@ -28,7 +28,7 @@ def blob(path):
 
 
 def observe(revision):
-    require(revision in ("historical", "candidate"), "Unknown observation target")
+    require(revision in ("historical", "candidate", "conflict"), "Unknown observation target")
     prior = revision == "historical"
     core = Path(os.environ["D1_OWNERS"]).resolve() if prior else ROOT
     periph = Path(os.environ["PERIPH_PARITY_CHECKOUT"]).resolve()
@@ -47,6 +47,8 @@ def observe(revision):
     for profile, name in WRITERS.items():
         path = "contracts/identity/" + name
         oid = original[path] if prior else expected["writer_blobs"][profile]
+        if revision == "conflict" and profile == "CORE_LEDGER":
+            oid = "cc7a804946677364092b0b92fa56bf8ad15a9ff3"
         require(blob(core / path) == oid, "Unexpected input writer " + profile)
 
     os.environ["CORE_CHECKOUT"] = str(core)
@@ -82,11 +84,12 @@ def observe(revision):
         require(row["classification"] == wanted, "Changed observation " + profile + " " + vector)
 
     totals = parity.counts(rows)
-    require(totals == expected[revision], "Unexpected classification totals")
+    require(totals == expected["historical" if prior else "candidate"], "Unexpected classification totals")
     for profile in parity.PROFILES:
         failures = [r["id"] for r in rows if r["profile"] == profile and r["classification"] == "FAIL"]
         print("D.4", revision, profile, "differences", ",".join(sorted(failures)))
-    print("D.4 FILE", revision, json.dumps(totals, sort_keys=True), "extraction HOLD")
+    phase = "3A.3.3" if revision == "conflict" else "D.4"
+    print(phase, "FILE", revision, json.dumps(totals, sort_keys=True), "extraction HOLD")
 
 
 if __name__ == "__main__":

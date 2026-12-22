@@ -370,3 +370,15 @@ confirm a second update. A reserved file name cannot prove origin. The
 20 operational holds. Independent review, file parity and host
 qualification remain open. Address volatile conflict knowledge under
 3A.3.3 before claiming durable conflict recovery.
+
+## CORE-C.2D.3A.3.3 · Durable conflict evidence and recovery
+
+**Status** · Candidate, 22 December 2026. Preserve the existing ledger
+and first verified signed conflict in one atomic private snapshot. Keep
+the prior ledger reference, incoming checkpoint reference and conflict
+snapshot reference separately. Recovery must replay the original history
+and restore the hold. A gap, stale reference or invalid input cannot
+establish a conflicting signed branch. Keep ambiguous stages for review.
+The [owner procedure](witness-durability/CORE_C_2D3A33.md) leaves all
+operational holds in force. Current authority, independent custody,
+resolution, appeal and physical effects remain outside this decision.

@@ -97,6 +97,13 @@ and ledger at different times. Check each owner independently. The new
 Core comparison still records 25 differences across the four file
 profiles. Independent review and shared extraction remain open.
 
+[3A.3.3](../witness-durability/CORE_C_2D3A33.md) adds evidence for DUR-14
+after the D.4 baseline. The first recorded signed conflict freezes the
+lane. Recovery verifies the preserved history and competing input under
+the same locks and restores the hold. The previous loss of conflict
+knowledge remains reproducible on the separate #77 checkout. All 20
+operational holds remain in force.
+
 | Entries | Evidence and remaining review |
 |---|---|
 | DUR-01–09 and DUR-15–17 · D.2 | Review the owner fixes, 71 fault tests and 94 process and control tests. Check cleanup diagnostics and the separation between a visible file, a local response and a peer receipt. |

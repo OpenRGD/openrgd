@@ -1,5 +1,13 @@
 # CORE-C.2D.3A.3.2B — Append-Only Checkpoint Ledger
 
+**Current candidate · 3A.3.3.** The [conflict and recovery procedure](../../../../docs/reconciliation/witness-durability/CORE_C_2D3A33.md)
+supersedes the original volatile conflict behavior described below.
+Ordinary snapshots remain compatible. The first verified conflict freezes
+the entire lane in a [separate record type](schemas/conflict.schema.json)
+at the same path. Preserve the independent references and use
+`CheckpointLedger.recover` for private review. Never reopen an affected
+directory with a legacy writer. The original 3A.3.2B profile follows.
+
 **Candidate / non-normative / private Linux source lab only.** Stacked on exact [Core #57](https://github.com/OpenRGD/openrgd/pull/57) `03dddbae66e85a1b9745a0b23e564dbb7b1c4b4a`, [CI 46763152291](https://github.com/OpenRGD/openrgd/actions/runs/46763152291) SUCCESS (35 new + 352 retained methods). Preserve existing registration, D.1/D.2 and statement schemas/validators and all owner pins. This increment stores and replays *supplied original signed status checkpoints*, not a verified independent upstream current-state source, responder or durable witness statement. No production trust, network, provider, keys, requester authentication, disclosure, permission, merge or deployment.
 
 ## Scope and dependencies
