@@ -358,3 +358,15 @@ extension requires explicit migration of any ledger bound to the prior
 snapshot. The [D.3 matrix](witness-durability/CORE_C_2D3A32D3.md)
 records these limits and the loss of volatile conflict and clock history.
 All 20 operational holds remain pending integrated review.
+
+## CORE-C.2D.3A.3.2D.4 · Integrated durability acceptance
+
+**Status** · Candidate, 22 December 2026. Keep the integrated observations
+as evidence for private Linux process recovery. Reconcile each owner
+against its own independently held references. One owner's success cannot
+confirm a second update. A reserved file name cannot prove origin. The
+[D.4 review](witness-durability/CORE_C_2D3A32D4.md) and
+[register](witness-durability/INTEGRATED_DURABILITY.json) retain all
+20 operational holds. Independent review, file parity and host
+qualification remain open. Address volatile conflict knowledge under
+3A.3.3 before claiming durable conflict recovery.

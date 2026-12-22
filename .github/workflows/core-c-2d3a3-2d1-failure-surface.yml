@@ -144,6 +144,13 @@ jobs:
           git diff --exit-code "$parent" HEAD -- \
             tests_identity/witness_durability/{owner_lab,process_crash,write_faults}.py \
             docs/reconciliation/witness-durability/CORE_C_2D3A32D2.md
+      - name: Preserve the D.3 restart and replay baseline
+        run: |
+          parent=1e12b471349fb32f070a9505e5198fbec4099fcb
+          git merge-base --is-ancestor "$parent" HEAD
+          git diff --exit-code "$parent" HEAD -- \
+            tests_identity/witness_durability/{cold_open,restart_owners,restart_history,restart_exchange}.py \
+            docs/reconciliation/witness-durability/CORE_C_2D3A32D3.md
       - name: Exact owner dependency lock and existing DSSE library
         env:
           MATRIX_PYTHON: ${{ matrix.python }}
@@ -166,10 +173,11 @@ jobs:
         run: |
           python tests_identity/witness_durability/characterization.py
           python -O tests_identity/witness_durability/characterization.py
-      - name: Check D.2 process exits and D.3 restart, replay and rollback on the proposed tree
+      - name: Check D.2 process exits, D.3 restarts and D.4 integrated durability
         env:
           PYTHONPATH: ${{ github.workspace }}/.upstream/periph
           CORE_B_SCHEMA: ${{ github.workspace }}/contracts/kernel/v0.1.0/schemas/kernel-goal-effect.schema.json
+          D1_OWNERS: ${{ github.workspace }}/.upstream/core-d1
           PERIPH_PARITY_CHECKOUT: ${{ github.workspace }}/.upstream/periph-parity
         run: |
           set -eo pipefail
@@ -181,12 +189,16 @@ jobs:
               OwnerFailureTests.test_new_path_can_duplicate_lane_but_not_establish_current_authority \
               CompositionTests
             for suite in write_faults:71 process_crash:94 \
-                         restart_owners:31 restart_history:13 restart_exchange:10; do
+                         restart_owners:31 restart_history:13 restart_exchange:10 \
+                         integrated_durability:22 evidence_register:8; do
               log="$RUNNER_TEMP/${suite%:*}$flag.log"
               python $flag "$lab/${suite%:*}.py" 2>&1 | tee "$log"
               grep -q "^Ran ${suite#*:} tests in " "$log"
               grep -Fxq 'OK' "$log"
             done
+            # Reuse the pinned external observer in isolated interpreters.
+            python $flag "$lab/file_comparison.py" historical
+            python $flag "$lab/file_comparison.py" candidate
           done
       - name: Check the owner contracts on the proposed tree
         env:

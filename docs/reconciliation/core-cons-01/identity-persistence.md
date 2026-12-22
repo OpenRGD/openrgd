@@ -36,6 +36,7 @@ The [integrated workflow](../../../.github/workflows/core-c-2d3a3-2d1-failure-su
 replays the final #65 suite on the original integrated tree. On the
 proposed tree it checks the [D.2 owner changes](../witness-durability/CORE_C_2D3A32D2.md),
 the [D.3 restart matrix](../witness-durability/CORE_C_2D3A32D3.md),
+the [D.4 integrated cases](../witness-durability/CORE_C_2D3A32D4.md),
 six applicable #65 tests and the owner suites. It also checks the 17
 source commitments and eight proposed decisions from #45, exercises the
 integrated #38 association, and runs the [cross-package tests](../../../tests_identity/integration.py).
@@ -88,6 +89,13 @@ the loss of the old target. They provide no rollback guarantee.
 The [D.2 candidate](../witness-durability/CORE_C_2D3A32D2.md) stops the
 same writes before replacement. Once replacement has occurred, a visible
 successor can coexist with a missing caller receipt.
+
+The [D.4 register](../witness-durability/INTEGRATED_DURABILITY.json)
+records 14 bounded observations, five demonstrated limits and one
+unexercised host and storage qualification. A revocation may reach trust
+and ledger at different times. Check each owner independently. The new
+Core comparison still records 25 differences across the four file
+profiles. Independent review and shared extraction remain open.
 
 | Entries | Evidence and remaining review |
 |---|---|
