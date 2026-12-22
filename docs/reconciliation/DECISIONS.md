@@ -336,3 +336,82 @@ Evolution proposal inactive. Enrollment, calibration acceptance, canonical
 History reads and writes, and hardware changes need independent authority.
 [Issue #15](https://github.com/OpenRGD/openrgd/issues/15) stays open for
 the outstanding governance and migration decisions.
+
+## CORE-C.2D.3A.3.2D.2 · Process crash and uncertain commit
+
+**Status** · Candidate, 22 December 2026. Require complete progress and
+exact staged bytes before each owner replaces its private target. On a
+failed write, preserve the first error and record any secondary close
+failure. A visible change without a caller receipt needs independent
+reconciliation. Never adopt a stage or repeat initialization on that basis.
+The [D.2 process tests](witness-durability/CORE_C_2D3A32D2.md) retain
+the [D.1 observations](witness-durability/CORE_C_2D3A32D1.md) separately.
+All 20 operational holds remain. D.3 covers restart, replay and rollback.
+
+## CORE-C.2D.3A.3.2D.3 · Restart, replay and rollback
+
+**Status** · Candidate, 22 December 2026. Recheck retained bytes before
+confirming an exact retry. On restart require an independently retained
+reference for each owner. A joint rollback can restore matching files
+and references. Local agreement cannot establish currency. A registry
+extension requires explicit migration of any ledger bound to the prior
+snapshot. The [D.3 matrix](witness-durability/CORE_C_2D3A32D3.md)
+records these limits and the loss of volatile conflict and clock history.
+All 20 operational holds remain pending integrated review.
+
+## CORE-C.2D.3A.3.2D.4 · Integrated durability acceptance
+
+**Status** · Candidate, 22 December 2026. Keep the integrated observations
+as evidence for private Linux process recovery. Reconcile each owner
+against its own independently held references. One owner's success cannot
+confirm a second update. A reserved file name cannot prove origin. The
+[D.4 review](witness-durability/CORE_C_2D3A32D4.md) and
+[register](witness-durability/INTEGRATED_DURABILITY.json) retain all
+20 operational holds. Independent review, file parity and host
+qualification remain open. Address volatile conflict knowledge under
+3A.3.3 before claiming durable conflict recovery.
+
+## CORE-C.2D.3A.3.3 · Durable conflict evidence and recovery
+
+**Status** · Candidate, 22 December 2026. Preserve the existing ledger
+and first verified signed conflict in one atomic private snapshot. Keep
+the prior ledger reference, incoming checkpoint reference and conflict
+snapshot reference separately. Recovery must replay the original history
+and restore the hold. A gap, stale reference or invalid input cannot
+establish a conflicting signed branch. Keep ambiguous stages for review.
+The [owner procedure](witness-durability/CORE_C_2D3A33.md) leaves all
+operational holds in force. Current authority, independent custody,
+resolution, appeal and physical effects remain outside this decision.
+
+## CORE-C.2D.3A.4 · Independent current authority and witness reconciliation
+
+**Status** · Candidate, 22 December 2026. Compare the authenticated
+authority position and separately registered witness floor with the
+consumer's own signed state. Require exact agreement and a separately
+selected D.2 target for a direct advance. Verify the reopened bytes
+before either receipt. Preserve uncertainty when confirmation is lost.
+The [procedure](authority-witness/CORE_C_2D3A4.md) keeps denial, missing
+evidence and incomplete delivery distinct. Independent custody, qualified
+time, privacy review and operational authority remain open.
+
+## CORE-C.2D.3A.5 · Adversarial acceptance and ethical/privacy review
+
+**Status** · Candidate, 22 December 2026. Preserve a verified terminal
+observation even if subsequent comparison fails. Hold only the affected
+binding. Provide a bounded private review and local referral without a
+write plan. The [acceptance record](authority-witness/CORE_C_2D3A5.md)
+shows that common omissions, joint restoration, time errors, linkability
+and already released bytes limit what agreement can establish. Independent
+review of this revision, real rights and retention, and emergency safety
+qualification remain open. No operational authority follows.
+
+## CORE-C.2D.3B · Revocation propagation and ordered missed-denial replay
+
+**Status** · Candidate, 22 December 2026. A terminal gap requires exact
+authority and witness agreement, an independently selected path and
+a separate authority disclosure decision. Verify every signed link from
+the retained checkpoint before committing only the final denial. Keep
+the original witness disclosure scope and confirm the exact reopened
+file before receipts. The [procedure](authority-witness/CORE_C_2D3B.md)
+covers incomplete history and uncertain commits. Separate archive intake,
+custody, privacy and operational validation remain open.

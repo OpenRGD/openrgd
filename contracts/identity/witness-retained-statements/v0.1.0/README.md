@@ -1,5 +1,8 @@
 # CORE-C.2D.3A.3.2C.2 — Ledger-Bound Signed Statements
 
+**Current candidate · 3A.3.3.** [Conflict recovery](../../../../docs/reconciliation/witness-durability/CORE_C_2D3A33.md)
+supersedes the historical volatile behavior under #58. The issuer rejects a recovered hold before invoking the signer.
+
 **Candidate / non-normative / private offline source lab only.** Stacked on exact [Core #59](https://github.com/OpenRGD/openrgd/pull/59) `0a6e0aeb912470670b34620685d083191d9996c7`, [CI 46905451279](https://github.com/OpenRGD/openrgd/actions/runs/46905451279) SUCCESS (443 distinct prior methods). This increment signs only retained-head evidence, never actual current authority. No public responder, network, requester authentication, disclosure permission, independent source acquisition, new store or operational identity/key authority. Previous owners and pins remain unchanged.
 
 ## 1. Three closed records, one distinct DSSE profile
