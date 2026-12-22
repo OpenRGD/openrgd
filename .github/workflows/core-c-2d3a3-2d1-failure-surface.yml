@@ -85,7 +85,7 @@ jobs:
           test "$(git hash-object contracts/identity/trust-hierarchy/v0.1.0/hierarchy_review.py)" = a5ede66c49f5d3a652a738ba5fe1f0638c18e1b2
           test "$(git hash-object contracts/identity/trust-hierarchy/v0.1.0/schemas/trust-hierarchy.schema.json)" = 9bcb77cd658f46b7cd361388d3709010d45d5b38
           test "$(git hash-object contracts/identity/trust-hierarchy/v0.1.0/conformance.py)" = 110f45058653a199d931f026090719edc99a9c5c
-          test "$(git hash-object contracts/identity/durable-trust-state/v0.1.0/durable_trust.py)" = 810676d20bd8eb8500838077c8a3edf828701e0d
+          test "$(git hash-object contracts/identity/durable-trust-state/v0.1.0/durable_trust.py)" = ef9f74d9b4d9f53e6c06c0d6eb87ca6b2ce8edd3
           test "$(git hash-object contracts/identity/durable-trust-state/v0.1.0/schemas/local-state.schema.json)" = 7a88ab41a6b7234ddd021b1f30ed8c898a9d0a1b
           test "$(git hash-object contracts/identity/durable-trust-state/v0.1.0/conformance.py)" = 9b8082961c8ffa1ca19fa71306780fcbcc21a462
           test "$(git hash-object docs/reconciliation/authority-witness/CORE_C_2D3A1.md)" = c8fe12d33c11f98ded25fb13b6dc1c4bb4b3755d
@@ -97,7 +97,7 @@ jobs:
           test "$(git hash-object contracts/identity/witness-registration/v0.1.0/conformance.py)" = d7b3e6231b452a71b7f2eb33f3af34abd8f524d8
           test "$(git hash-object contracts/identity/durable-witness-registration/v0.1.0/minimal_configuration.py)" = 5525d69f44a911f2d2a808a7e99ebff6198bdab6
           test "$(git hash-object contracts/identity/durable-witness-registration/v0.1.0/provisioning.py)" = 5f816696d3599ca881769f390e6674cb0e8ce100
-          test "$(git hash-object contracts/identity/durable-witness-registration/v0.1.0/durable_registration.py)" = 88ac441a54b743a280b288d516c7b3e3fefaf03a
+          test "$(git hash-object contracts/identity/durable-witness-registration/v0.1.0/durable_registration.py)" = 51f6f6b845cc26808b1a965476bb0355744dfbae
           test "$(git hash-object contracts/identity/durable-witness-registration/v0.1.0/conformance.py)" = f67f04a30ebd22dcd9e375c2948bfe34fe990e0c
           test "$(git hash-object contracts/identity/durable-witness-registration/v0.1.0/schemas/durable-registration.schema.json)" = 642c79f424325012b7ec265bf6702d8cf6a21392
           test "$(git hash-object contracts/identity/witness-checkpoint-ledger/v0.1.0/checkpoint_ledger.py)" = e737f1a0f0c2aeda34999c323b04939b5b13b11c
@@ -137,6 +137,13 @@ jobs:
               if blob != row["blob"]:
                   raise SystemExit("Changed D.1 input " + row["path"])
           PY
+      - name: Preserve the D.2 process tests and original candidate report
+        run: |
+          parent=811fcfb53a65542a1e4b02b7fd97d82260a171df
+          git merge-base --is-ancestor "$parent" HEAD
+          git diff --exit-code "$parent" HEAD -- \
+            tests_identity/witness_durability/{owner_lab,process_crash,write_faults}.py \
+            docs/reconciliation/witness-durability/CORE_C_2D3A32D2.md
       - name: Exact owner dependency lock and existing DSSE library
         env:
           MATRIX_PYTHON: ${{ matrix.python }}
@@ -159,7 +166,7 @@ jobs:
         run: |
           python tests_identity/witness_durability/characterization.py
           python -O tests_identity/witness_durability/characterization.py
-      - name: Check D.2 write faults, process exits and controls on the proposed tree
+      - name: Check D.2 process exits and D.3 restart, replay and rollback on the proposed tree
         env:
           PYTHONPATH: ${{ github.workspace }}/.upstream/periph
           CORE_B_SCHEMA: ${{ github.workspace }}/contracts/kernel/v0.1.0/schemas/kernel-goal-effect.schema.json
@@ -173,7 +180,8 @@ jobs:
               OwnerFailureTests.test_legitimate_registry_extension_cannot_silently_migrate_ledger \
               OwnerFailureTests.test_new_path_can_duplicate_lane_but_not_establish_current_authority \
               CompositionTests
-            for suite in write_faults:71 process_crash:94; do
+            for suite in write_faults:71 process_crash:94 \
+                         restart_owners:31 restart_history:13 restart_exchange:10; do
               log="$RUNNER_TEMP/${suite%:*}$flag.log"
               python $flag "$lab/${suite%:*}.py" 2>&1 | tee "$log"
               grep -q "^Ran ${suite#*:} tests in " "$log"

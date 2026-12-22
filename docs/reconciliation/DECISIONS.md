@@ -347,3 +347,14 @@ reconciliation. Never adopt a stage or repeat initialization on that basis.
 The [D.2 process tests](witness-durability/CORE_C_2D3A32D2.md) retain
 the [D.1 observations](witness-durability/CORE_C_2D3A32D1.md) separately.
 All 20 operational holds remain. D.3 covers restart, replay and rollback.
+
+## CORE-C.2D.3A.3.2D.3 · Restart, replay and rollback
+
+**Status** · Candidate, 22 December 2026. Recheck retained bytes before
+confirming an exact retry. On restart require an independently retained
+reference for each owner. A joint rollback can restore matching files
+and references. Local agreement cannot establish currency. A registry
+extension requires explicit migration of any ledger bound to the prior
+snapshot. The [D.3 matrix](witness-durability/CORE_C_2D3A32D3.md)
+records these limits and the loss of volatile conflict and clock history.
+All 20 operational holds remain pending integrated review.

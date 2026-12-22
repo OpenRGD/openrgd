@@ -464,6 +464,9 @@ class DurableTrustStore:
                     raise _io_error(StoreError("COMMIT_UNCERTAIN_REOPEN_REQUIRED"), exc) from None
                 raise
             self._raw, self._cp_raw, self._row = raw, checkpoint_raw, row
+        else:
+            # An exact retry still needs the retained bytes after review.
+            self._live()
         return _snapshot(self._raw, self._cp_raw, self._row, reviewed=True)
 
     def close(self):

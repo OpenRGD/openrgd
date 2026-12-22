@@ -227,6 +227,8 @@ class DurableRegistration:
         for previous in self._entries:
             if lane_key(previous["configuration"])==lane_key(row):
                 require(previous==entry,"LANE_ALREADY_REGISTERED")
+                # The clock and validation ran after the initial read.
+                self._live()
                 return _receipt(self._raw,self._entries)
         require(len(self._entries)<MAX_ENTRIES,"REGISTRATION_CAPACITY")
         entries=[*self._entries,entry];_unique(entries)
