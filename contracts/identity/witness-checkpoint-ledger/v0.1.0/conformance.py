@@ -41,6 +41,10 @@ class Fixture:
     def open(self,pin,**kw):
         args=dict(selection=self.selection,expected_ledger_state_sha256=pin,utc_bounds=self.clock.utc)
         args.update(kw);return CheckpointLedger.open(self.path,**args)
+    def recover(self,pin,pins,**kw):
+        args=dict(selection=self.selection,expected_ledger_state_sha256=pin,
+                  conflict_pins=pins,utc_bounds=self.clock.utc)
+        args.update(kw);return CheckpointLedger.recover(self.path,**args)
     def append(self,store,cp,pin,**kw):
         args=dict(checkpoint_raw=cp,expected_checkpoint_sha256=digest(cp),expected_ledger_state_sha256=pin)
         args.update(kw);return store.append(**args)
@@ -127,7 +131,7 @@ class Tests(unittest.TestCase):
             self.deny(lambda:f.append(store,f.successor(previous=cp),new),"HOLD_TERMINAL_CONFLICT")
             self.assertEqual(store.inspect()["status"],"HOLD_OBSERVED_CONFLICT")
             self.assertEqual(store.inspect()["head_declared_state"],"REVOKED")
-    def test_same_sequence_different_bytes_faults_append_not_rewrites(self):
+    def test_same_sequence_keeps_both_signed_inputs_and_freezes_history(self):
         f=self.f;pin=self.pin()
         with f.open(pin) as store:
             cp=f.successor();new=f.append(store,cp,pin)["ledger_state_sha256"]
@@ -135,7 +139,8 @@ class Tests(unittest.TestCase):
             self.deny(lambda:f.append(store,f.successor("REVOKED",record_id="fixture:branch"),new),
                       "HOLD_EQUIVOCATION")
             self.deny(lambda:f.append(store,cp,new),"HOLD_OBSERVED_CONFLICT")
-            self.assertEqual(f.bytes(),old)
+            self.assertEqual(canonical(f.state()["ledger"]),old)
+            self.assertEqual(store.conflict_evidence()["reason"],"HOLD_EQUIVOCATION")
     def test_gap_requires_history_and_no_fabricated_denial(self):
         f=self.f;pin=self.pin();middle=f.successor()
         gap=f.successor("REVOKED",previous=middle)
@@ -145,12 +150,13 @@ class Tests(unittest.TestCase):
             new=f.append(store,middle,pin)["ledger_state_sha256"]
             self.assertEqual(f.append(store,gap,new)["head_declared_state"],"REVOKED")
     def test_wrong_predecessor_issued_order_and_old_record_id(self):
-        for changes in ({"previous_checkpoint_sha256":"sha256:"+"a"*64},
-                        {"issued_at_s":89},{"record_id":"fixture:checkpoint:2","sequence":3}):
+        cases = ({"previous_checkpoint_sha256":"sha256:"+"a"*64},
+                 {"issued_at_s":89},{"record_id":"fixture:checkpoint:2","sequence":3})
+        for index, changes in enumerate(cases):
             f=self.f
             # Third case exercises the sequence gap rather than a rewrite.
-            if not f.path.exists():pin=self.pin()
-            else:pin=digest(f.bytes())
+            f.path = self.parent / ("lane-" + str(index))
+            pin=self.pin()
             with f.open(pin) as store:
                 code="HOLD_HISTORY_REQUIRED" if changes.get("sequence")==3 else "HOLD_CHAIN_CONFLICT"
                 self.deny(lambda:f.append(store,f.successor(**changes),pin),code)
