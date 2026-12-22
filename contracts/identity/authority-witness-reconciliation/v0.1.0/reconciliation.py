@@ -8,14 +8,14 @@ from peers import (ROLES, Position, Route, c, canonical, d, digest, frames, need
                    receipt, scoped_target, tls)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class Plan:
     """Independently selected exact target, including the consumer store label."""
     checkpoint_sha256: str
     state_sha256: str
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class Channel:
     route: Route
     sock: object
@@ -80,9 +80,11 @@ class Attempt:
         failure = "HOLD_UNAVAILABLE"
         try:
             with ExitStack() as stack:
-                need(set(channels) == set(ROLES), "BOTH_ROLES_REQUIRED")
+                # Take ownership even when setup stopped after a single channel.
                 for link in channels.values():
-                    stack.enter_context(link.sock)
+                    if type(link) is Channel:
+                        stack.callback(link.sock.close)
+                need(set(channels) == set(ROLES), "BOTH_ROLES_REQUIRED")
                 pins = set()
                 for role, link in channels.items():
                     need(type(link) is Channel and type(link.route) is Route and
@@ -94,9 +96,12 @@ class Attempt:
                 deadline = x._deadline / 1e9
                 replies, inputs, rows = {}, {}, {}
                 # A missing peer must not suppress valid terminal evidence from the other.
-                for role in ROLES:
+                for index, role in enumerate(ROLES):
                     try:
-                        reply = _query(stack, channels[role], requests[role], deadline)
+                        # Give the first socket at most half the remaining I/O
+                        # time. A stalled authority must leave room for the floor.
+                        limit = deadline if index else deadline - tls.remaining(deadline) / 2
+                        reply = _query(stack, channels[role], requests[role], limit)
                         row, checked = x._statement(role, *reply[1:])
                         x._statement_time(row, *x._sample()[:2])
                         need(checked is not None, "EXACT_HEAD_REQUIRED")
@@ -105,6 +110,10 @@ class Attempt:
                                  "REVISION_MISMATCH")
                     except Exception:
                         continue
+                    # Remember an observation only after all checks for that
+                    # role. A later timeout can invalidate the comparison, but
+                    # cannot undo having seen a valid signed terminal record.
+                    terminal = terminal or checked[0]["state"] != "ACTIVE"
                     rows[role] = row
                     replies[role] = reply
                     inputs[role.lower() + "_statement_raw"] = reply[1]
@@ -115,7 +124,7 @@ class Attempt:
                     # Opening and synchronizing the consumer can cross an expiry
                     # boundary even when this is a comparison-only attempt.
                     verdict = x.review(**inputs)
-                    terminal = verdict["terminal_status_evidence_seen"]
+                    terminal = terminal or verdict["terminal_status_evidence_seen"]
                     status = verdict["status"]
                     if status not in ("HOLD_RECONCILIATION_REQUIRED", "STATEMENTS_CONSISTENT_ONLY",
                                       "HOLD_TERMINAL_DENIAL") or plan is None:

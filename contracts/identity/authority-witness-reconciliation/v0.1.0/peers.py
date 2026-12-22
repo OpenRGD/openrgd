@@ -20,7 +20,7 @@ d, need, canonical, digest = l.d, c.need, c.canonical, c.digest
 ROLES = ("AUTHORITY", "WITNESS")
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class Position:
     path: Path
     pins: d.LanePins
@@ -39,7 +39,7 @@ class Position:
         return store._cp_raw, row["checkpoint_sequence"]
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class Floor:
     path: Path
     selection: l.RegistrySelection
@@ -47,7 +47,7 @@ class Floor:
     registration_sha256: str
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class Route:
     role: str
     server_pin: str
@@ -59,7 +59,7 @@ class Route:
                  for x in (self.server_pin, self.requester_pin)), "ROLE_PINS_REQUIRED")
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class Permit:
     """Trusted local one-query selection. Never decoded from a requester frame."""
     route: Route

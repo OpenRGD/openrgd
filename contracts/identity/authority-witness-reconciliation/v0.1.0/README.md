@@ -3,6 +3,21 @@
 **Candidate, synthetic Linux lab only. Operational HOLD.** The [decision and recovery procedure](../../../../docs/reconciliation/authority-witness/CORE_C_2D3A4.md)
 describes the three positions, comparison outcomes and remaining limits.
 
+## 3A.5 review
+
+The [adversarial and privacy review](../../../../docs/reconciliation/authority-witness/CORE_C_2D3A5.md)
+preserves a terminal observation if comparison later becomes unavailable.
+The first peer receives half the remaining I/O budget. A diagnostic can
+therefore report both a hold and prior negative evidence. This change
+does not authorize a commit when a response is missing.
+
+[PrivateReview](private_review.py) exercises one local, read-only case.
+Only missing evidence without a verified terminal observation allows one
+manual retry. A local request for independent review freezes the case.
+The owner supplies the exact scope. No filing, permission or operational
+appeal service is provided. Default object representations omit private
+input values. Do not serialize or log the objects themselves.
+
 ## Inputs and ownership
 
 [peers.py](peers.py) accepts one preconnected private socket per endpoint.
@@ -48,6 +63,8 @@ export PYTHONPATH="$PWD/.upstream/periph"
 export CORE_B_SCHEMA="$PWD/contracts/kernel/v0.1.0/schemas/kernel-goal-effect.schema.json"
 python contracts/identity/authority-witness-reconciliation/v0.1.0/conformance.py
 python -O contracts/identity/authority-witness-reconciliation/v0.1.0/conformance.py
+python tests_identity/authority_witness/review_matrix.py
+python -O tests_identity/authority_witness/review_matrix.py
 ```
 
 [lab.py](lab.py) creates temporary synthetic owners, per-role client and

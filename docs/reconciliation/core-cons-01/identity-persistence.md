@@ -110,6 +110,12 @@ exact D.2 state before sending either receipt. A mismatch or missing
 confirmation requires review. This private lab preserves the D.4 register
 and leaves operational acceptance and independent review open.
 
+[3A.5](../authority-witness/CORE_C_2D3A5.md) compares five cases against
+the exact #79 parent and tests 32 current cases. It preserves negative
+observations without manufacturing a denial and exercises scoped review.
+The [register](../authority-witness/ACCEPTANCE_3A5.json) separates ten
+observations, five reproduced limits and three external decisions.
+
 | Entries | Evidence and remaining review |
 |---|---|
 | DUR-01–09 and DUR-15–17 · D.2 | Review the owner fixes, 71 fault tests and 94 process and control tests. Check cleanup diagnostics and the separation between a visible file, a local response and a peer receipt. |

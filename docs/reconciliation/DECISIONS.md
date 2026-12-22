@@ -393,3 +393,14 @@ before either receipt. Preserve uncertainty when confirmation is lost.
 The [procedure](authority-witness/CORE_C_2D3A4.md) keeps denial, missing
 evidence and incomplete delivery distinct. Independent custody, qualified
 time, privacy review and operational authority remain open.
+
+## CORE-C.2D.3A.5 · Adversarial acceptance and ethical/privacy review
+
+**Status** · Candidate, 22 December 2026. Preserve a verified terminal
+observation even if subsequent comparison fails. Hold only the affected
+binding. Provide a bounded private review and local referral without a
+write plan. The [acceptance record](authority-witness/CORE_C_2D3A5.md)
+shows that common omissions, joint restoration, time errors, linkability
+and already released bytes limit what agreement can establish. Independent
+review of this revision, real rights and retention, and emergency safety
+qualification remain open. No operational authority follows.
