@@ -122,6 +122,11 @@ separately approved signed path. The consumer verifies each transition
 and reopens only the terminal update before issuing receipts. A denial
 unknown to both sources still requires independent delivery.
 
+[3C](../authority-witness/CORE_C_2D3C.md) links planned issuer and status
+changes to the previous signed position. It verifies historical evidence
+across epochs and tests local replacement after fresh predecessor agreement.
+The earlier registered witness stays on its original scope.
+
 | Entries | Evidence and remaining review |
 |---|---|
 | DUR-01–09 and DUR-15–17 · D.2 | Review the owner fixes, 71 fault tests and 94 process and control tests. Check cleanup diagnostics and the separation between a visible file, a local response and a peer receipt. |

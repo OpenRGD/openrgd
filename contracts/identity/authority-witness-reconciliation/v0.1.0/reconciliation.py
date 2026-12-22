@@ -77,6 +77,7 @@ class Attempt:
                 utc_bounds=utc_bounds)
         self._local, self._plan, self._projection = local, plan, projection
         self._used = False
+        self._agreement_until = None
 
     def request_pins(self):
         """For independent one-query fixture admission before opening the two channels."""
@@ -90,6 +91,14 @@ class Attempt:
             x._statement_time(row, lower, upper)
         need(checkpoint["state"] != "ACTIVE" or upper < checkpoint["expires_at_s"],
              "ACTIVE_EXPIRED")
+        return lower, upper
+
+    def _recheck_agreement(self):
+        """Recheck only the time budget of this exact read-only comparison."""
+        self._exchange._owner_check()
+        need(self._used and self._agreement_until is not None, "EXACT_AGREEMENT_REQUIRED")
+        lower, upper, _ = self._exchange._sample()
+        need(upper < self._agreement_until, "AGREEMENT_EXPIRED")
         return lower, upper
 
     def run(self, channels):
@@ -147,6 +156,12 @@ class Attempt:
                     verdict = x.review(**inputs)
                     terminal = terminal or verdict["terminal_status_evidence_seen"]
                     status = verdict["status"]
+                    if plan is None and status == "STATEMENTS_CONSISTENT_ONLY":
+                        # Only a private expiry bound survives. No response,
+                        # subject, reusable approval or extension of the deadline.
+                        self._agreement_until = min(store._row["expires_at_s"], *(
+                            min(row["expires_at_s"], row["observed_at_s"] + c.MAX_STATEMENT_S)
+                            for row in rows.values()))
                     replaying = type(plan) is ReplayPlan
                     if replaying:
                         # Neither a single negative observation nor an ACTIVE gap

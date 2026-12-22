@@ -13,6 +13,7 @@ All notable changes to the OpenRGD repository and Python toolchain are documente
 
 ### Added
 
+- [Core-C planned issuer and status key rotation](docs/reconciliation/authority-witness/CORE_C_2D3C.md) links a replacement hierarchy to its signed predecessor under the original root quorum. The consumer keeps checkpoint order and terminal denials across one local change. Peer registration remains separate.
 - [Core-C ordered revocation recovery](docs/reconciliation/authority-witness/CORE_C_2D3B.md) verifies every missing signed checkpoint before retaining a terminal denial. A separate authority permit limits history disclosure. Interrupted consumers reopen an independently selected position before retrying receipts.
 - [Core-C independent current authority and witness reconciliation](docs/reconciliation/authority-witness/CORE_C_2D3A4.md) compares three separately retained positions over authenticated private lab channels. An exact D.2 update must survive reopen before the requester sends either receipt. Divergence, replay and uncertain confirmation keep operational use on hold.
 - [Core-C integrated durability review](docs/reconciliation/witness-durability/CORE_C_2D3A32D4.md) links 20 failure surfaces to the evidence and remaining limits. New tests cover interrupted cleanup, split revocation updates and private reports after restart. Operational use remains on hold.

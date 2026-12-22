@@ -189,6 +189,32 @@ jobs:
           python -m pip install --require-hashes --only-binary=:all: --no-deps -r "$lock"
           python -m pip install 'securesystemslib[crypto]==1.6.0'
           python -m pip check
+      - name: Verify planned issuer and status changes against the 3B baseline
+        env:
+          PYTHONPATH: ${{ github.workspace }}/.upstream/periph
+          CORE_B_SCHEMA: ${{ github.workspace }}/contracts/kernel/v0.1.0/schemas/kernel-goal-effect.schema.json
+        run: |
+          set -eo pipefail
+          prior=6977ef89e653027afb2626e1723a12c4618d2209
+          git merge-base --is-ancestor "$prior" HEAD
+          git diff --exit-code "$prior" HEAD -- \
+            contracts/identity/{trust-hierarchy,durable-trust-state,current-witness-statements} \
+            contracts/identity/{witness-registration,durable-witness-registration,witness-checkpoint-ledger} \
+            contracts/identity/{witness-retained-evidence,witness-retained-statements,witness-disclosure-conformance} \
+            contracts/identity/authority-witness-reconciliation \
+            ':(exclude)contracts/identity/authority-witness-reconciliation/v0.1.0/reconciliation.py' \
+            tests_identity/{witness_durability,authority_witness,revocation_propagation} \
+            docs/reconciliation/authority-witness/{ACCEPTANCE_3A5.json,STATUS.json,CORE_C_2D3B.md}
+          test "$(git hash-object contracts/identity/authority-witness-reconciliation/v0.1.0/reconciliation.py)" = 4e1198f84dfd544d697ebbae0e96d14844a2b548
+          lab=tests_identity/issuer_status_rotation
+          for flag in '' -O; do
+            for suite in lineage:49 cutover:19 recovery:16; do
+              log="$RUNNER_TEMP/rotation-${suite%:*}$flag.log"
+              python $flag "$lab/${suite%:*}.py" 2>&1 | tee "$log"
+              grep -q "^Ran ${suite#*:} tests in " "$log"
+              grep -Fxq 'OK' "$log"
+            done
+          done
       - name: Verify ordered terminal replay, scoped delivery and receipt recovery
         env:
           PYTHONPATH: ${{ github.workspace }}/.upstream/periph

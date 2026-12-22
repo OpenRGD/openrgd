@@ -415,3 +415,13 @@ the original witness disclosure scope and confirm the exact reopened
 file before receipts. The [procedure](authority-witness/CORE_C_2D3B.md)
 covers incomplete history and uncertain commits. Separate archive intake,
 custody, privacy and operational validation remain open.
+
+## CORE-C.2D.3C · Issuer and status key rotation
+
+**Status** · Candidate, 23 December 2026. Preserve the original anchor,
+claim and checkpoint sequence. Require a separate quorum-signed transition
+for each issuer or status change, independent source and target selections
+and fresh agreement on the predecessor. Preserve historical verification
+and terminal denials. The [procedure](authority-witness/CORE_C_2D3C.md)
+changes only one consumer file. Registered witness and authority handoff,
+root changes and compromise recovery remain separate decisions.
