@@ -107,7 +107,7 @@ jobs:
           test "$(git hash-object contracts/identity/durable-trust-state/v0.1.0/durable_trust.py)" = fc64aa2cfa17ac91818c6af3ac165d5fb1e9a90e
           test "$(git hash-object contracts/identity/durable-trust-state/v0.1.0/README.md)" = 7a84ee8b3ba5c4a145fe50052f9682b318e9a362
           test "$(git hash-object contracts/identity/authority-witness-reconciliation/v0.1.0/lab.py)" = cfc6452cbfaaccd3bd3f17e7876d5ef23adef80e
-          test "$(git hash-object tests_identity/witness_durability/file_comparison.py)" = 604a95bee4e8ee86291baae5b2ae24619ca1e98b
+          test "$(git hash-object .upstream/core-3c/tests_identity/witness_durability/file_comparison.py)" = 604a95bee4e8ee86291baae5b2ae24619ca1e98b
           test "$(git hash-object .upstream/core-a5/contracts/identity/durable-trust-state/v0.1.0/durable_trust.py)" = ef9f74d9b4d9f53e6c06c0d6eb87ca6b2ce8edd3
           test "$(git hash-object contracts/identity/durable-trust-state/v0.1.0/schemas/local-state.schema.json)" = 7a88ab41a6b7234ddd021b1f30ed8c898a9d0a1b
           test "$(git hash-object contracts/identity/durable-trust-state/v0.1.0/conformance.py)" = 9b8082961c8ffa1ca19fa71306780fcbcc21a462
