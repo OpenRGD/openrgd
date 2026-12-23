@@ -62,12 +62,21 @@ def apply(q, approval, *, expected, phase, utc_bounds, projection=None):
     SOURCE expects a rotated consumer and both old peers. No exception triggers
     an alternate selection. Repeating REOPEN is read-only and sends no receipt.
     """
+    try:
+        target = prepare(q, approval)
+    except Exception:
+        return owner.r._report("HOLD_HANDOFF_REVIEW", False, "NOT_ATTEMPTED")
+    return _finish(q, target, expected=expected, phase=phase, utc_bounds=utc_bounds,
+                   projection=projection)
+
+
+def _finish(q, target, *, expected, phase, utc_bounds, projection):
+    """Private ordered replacement shared with the verified root procedure."""
     report = owner.r._report
     terminal, position = False, "NOT_ATTEMPTED"
     failure = "HOLD_HANDOFF_REVIEW"
     try:
         need(type(phase) is str and phase in PHASES and type(expected) is Pins, "HANDOFF_SELECTION")
-        target = prepare(q, approval)
         need(Pins.from_review(target) == expected, "HANDOFF_DESTINATION")
         terminal = target.terminal
         change = q.history.updates[-1]

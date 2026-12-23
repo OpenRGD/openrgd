@@ -65,14 +65,14 @@ def _authority(q, pos, selected):
                       digest(d._encode_state(pins, pos.raw)), digest(pos.raw))
 
 
-def registration(q):
+def registration(q, *, purpose="PLANNED_IDENTITY_BINDING_ROTATION"):
     """The complete, closed DSSE payload. Signing belongs to the provisioning lab."""
     s = q.witness.selection
     a = replace(q.target.pins, store_id=q.authority.pins.store_id)
     change = q.history.updates[-1]
     return {"schema_version": "openrgd_rotation_handoff_v0.1-candidate",
             "record_type": "WitnessRotationHandoff", "record_id": q.registration_id,
-            "purpose": "PLANNED_IDENTITY_BINDING_ROTATION",
+            "purpose": purpose,
             "disclosure": "EXACT_SIGNED_CHECKPOINT_ONLY",
             "registry_policy_sha256": s.registry_policy_sha256,
             "prior_registry_sha256": s.registry_state_sha256,
@@ -92,11 +92,11 @@ def registration(q):
             "grants_authority": False, "actuation_enabled": False}
 
 
-def _quorum(raw, expected, anchor):
+def _quorum(raw, expected, anchor, *, payload_type=PAYLOAD_TYPE):
     # Compare exact payload bytes. No permissive JSON equality or caller key selection.
     env = parse(raw)
     need(type(env) is dict and set(env) == {"payloadType", "payload", "signatures"}
-         and env["payloadType"] == PAYLOAD_TYPE and
+         and env["payloadType"] == payload_type and
          p._base64(env["payload"], p.MAX_PAYLOAD) == canonical(expected), "HANDOFF_BINDING")
     roots = {key["keyid"]: key for key in anchor["root_keys"]}
     signatures = env["signatures"]
@@ -136,7 +136,8 @@ def _source(q, old, scope, policy):
     expected = [q.history.genesis_raw]
     boundaries = []
     for item in q.history.updates[:-1]:
-        if type(item) is k.Transition:
+        # The selected lineage verifier has checked each concrete type.
+        if isinstance(item, k.Transition):
             boundaries.append((len(expected) + 1, digest(item.checkpoint_raw)))
             expected.append(item.checkpoint_raw)
         else:
@@ -161,11 +162,10 @@ def _policies(q, old, new):
     return before, after
 
 
-def _approve(q, a, cfg, policy, old, new, rows):
+def _approve(q, a, cfg, policy, old, new, rows, anchor, evidence_ids, purpose):
     need(type(a) is Approval and digest(a.registration_raw) == a.registration_sha256
          and digest(a.acceptance_raw) == a.acceptance_sha256, "HANDOFF_APPROVAL_PIN")
-    record = registration(q)
-    anchor = h.record(q.history.origin.anchor_raw, "TrustAnchorSet")
+    record = registration(q, purpose=purpose)
     _quorum(a.registration_raw, record, anchor)
     accepted = m.r.signed(a.acceptance_raw, "WitnessRegistrationAcceptance",
                           [policy["registrar_key"]], 1)
@@ -181,9 +181,7 @@ def _approve(q, a, cfg, policy, old, new, rows):
     p.nested((cfg["scope_window"]["start_s"], cfg["scope_window"]["end_s"]), scope)
     evidence = {row["record_id"] for row in rows} | old.lane["ids"] | new.lane["ids"]
     evidence.add(new.row["record_id"])
-    for item in q.history.updates:
-        if type(item) is k.Transition:
-            evidence.add(k._authorization(item.authorization_raw, anchor)["record_id"])
+    evidence.update(evidence_ids)
     scopes = [record["record_id"], accepted["record_id"]]
     for config in [parse(x.configuration_raw) for x in l._segments(q.witness.selection)] + [cfg]:
         evidence.update(config[name]["record_id"] for name in ("hierarchy_ref", "receipt_ref"))
@@ -210,11 +208,23 @@ def prepare(q, approval):
     current = c.record(q.policy_raw, "LocalStatementPolicy")
     keys = [current[role]["response_key"] for role in ("authority", "witness")]
     new, window = k._replay(q.history, q.target, response_keys=(*keys, policy["registrar_key"]))
+    anchor = h.record(q.history.origin.anchor_raw, "TrustAnchorSet")
+    ids = {k._authorization(item.authorization_raw, anchor)["record_id"]
+           for item in q.history.updates if type(item) is k.Transition}
+    return _destination(q, approval, policy, old, new, window, anchor, ids,
+                        "PLANNED_IDENTITY_BINDING_ROTATION")
+
+
+def _destination(q, approval, policy, old, new, window, anchor, evidence_ids, purpose):
+    """Compile the selected history only after its scope-specific verifier ran."""
+    s = q.witness.selection
     before, after = _policies(q, old, new)
     cfg, entries, rows = _source(q, old, before["witness"], policy)
-    reg, acceptance = _approve(q, approval, cfg, policy, old, new, rows)
+    reg, acceptance = _approve(q, approval, cfg, policy, old, new, rows,
+                               anchor, evidence_ids, purpose)
     start, end = new.lane["receipt_window"]
     replacement = dict(cfg, registration_ref=reg, acceptance_ref=acceptance,
+                       anchor_ref=new.lane["anchor_ref"],
                        hierarchy_ref=new.lane["hierarchy_ref"], receipt_ref=new.lane["receipt_ref"],
                        status_key=new.lane["status_key"], scope=after["witness"],
                        receipt_window={"start_s": start, "end_s": end},
@@ -226,6 +236,9 @@ def prepare(q, approval):
     l.registry._decode(raw, policy, s.registry_policy_sha256, s.registry_id)
     prior = l.PriorSegment(q.configuration_raw, s.configuration_sha256, s.registry_state_sha256,
                            q.witness.state_sha256, new.row["sequence"], digest(new.raw))
+    if old.lane["anchor_ref"] != new.lane["anchor_ref"]:
+        prior = l.RootSegment(**vars(prior), successor_anchor_sha256=q.target.pins.anchor_sha256,
+                              successor_registration_sha256=reg["sha256"])
     selection = l.RotationSelection(s.registry_path, s.registry_policy_raw, s.registry_policy_sha256,
                                     s.registry_id, digest(raw), config_pin, l._segments(s) + (prior,))
     need(type(q.receive_bounds) is tuple and len(q.receive_bounds) == 2, "HANDOFF_RECEIVE_BOUNDS")

@@ -61,6 +61,13 @@ class PriorSegment:
     successor_sha256: str
 
 
+@dataclass(frozen=True, repr=False)
+class RootSegment(PriorSegment):
+    """Only the independently reviewed 3D selection can cross an anchor."""
+    successor_anchor_sha256: str
+    successor_registration_sha256: str
+
+
 @dataclass(frozen=True)
 class RegistrySelection:
     """Private owner-provisioned pins, not enrollment or a global lane ID."""
@@ -196,7 +203,7 @@ def _configurations(selection, config, entries):
     configs = []
     distinct = []
     for segment in prior:
-        require(type(segment) is PriorSegment and p.uint(segment.successor_sequence)
+        require(type(segment) in (PriorSegment, RootSegment) and p.uint(segment.successor_sequence)
                 and len(configs) + 1 < segment.successor_sequence <= len(entries),
                 "LEDGER_CUTOVER_ORDER")
         split = segment.successor_sequence - 1
@@ -216,9 +223,20 @@ def _configurations(selection, config, entries):
         configs.extend([old] * (split - len(configs)))
     distinct.append({"configuration": config, "configuration_sha256": selection.configuration_sha256})
     registry._unique(distinct)
-    for left, right in zip(distinct, distinct[1:]):
+    anchors = {distinct[0]["configuration"]["anchor_ref"]["sha256"]}
+    for segment, left, right in zip(prior, distinct, distinct[1:]):
         old, new = left["configuration"], right["configuration"]
-        require(all(old[k] == new[k] for k in ("trust_domain", "anchor_ref", "claim_ref",
+        if type(segment) is RootSegment:
+            pin = new["anchor_ref"]["sha256"]
+            require(pin not in anchors and pin == segment.successor_anchor_sha256
+                    and new["registration_ref"]["sha256"] == segment.successor_registration_sha256
+                    and old["status_key"]["keyid"] != new["status_key"]["keyid"]
+                    and old["status_key"]["public_key_hex"] != new["status_key"]["public_key_hex"],
+                    "LEDGER_ROOT_BOUNDARY")
+            anchors.add(pin)
+        else:
+            require(old["anchor_ref"] == new["anchor_ref"], "LEDGER_CUTOVER_SCOPE")
+        require(all(old[k] == new[k] for k in ("trust_domain", "claim_ref",
                 "genesis_ref", "disclosure", "retention_policy_ref", "witness_ref"))
                 and old["scope"]["response_key"] == new["scope"]["response_key"]
                 and old["scope_window"]["end_s"] >= new["scope_window"]["end_s"]

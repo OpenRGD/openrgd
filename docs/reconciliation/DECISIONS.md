@@ -436,3 +436,14 @@ dedicated registry and its ledger after the authority has reopened.
 Hold mixed positions and keep conflict evidence. Require a fresh pair
 of peer receipts after the files agree. Independent host coordination,
 shared registries, root changes and operational approval remain open.
+
+## CORE-C.2D.3D · Root rotation and compromise recovery
+
+**Status** · Candidate, 23 December 2026. Preserve the immutable D.1
+snapshots and sign a separate succession history. Require the previous
+and incoming quorums for planned rotation. A preselected independent
+panel can quarantine one exact consumer and separately approve a
+replacement after compromise. Require incoming acceptance, registrar
+approval and fresh peer evidence in the [procedure](authority-witness/CORE_C_2D3D.md).
+Preserve the genesis, terminal denials and conflict evidence. Independent
+custody, rollback protection, holder proof and live use remain open.

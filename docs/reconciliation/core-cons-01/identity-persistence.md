@@ -133,6 +133,13 @@ registration can move. A mixed pair stays on hold. Fresh receipts follow
 exact reopen and every historical segment keeps its own verification key.
 Independent hosts, shared registries and compromise recovery remain open.
 
+[3D](../authority-witness/CORE_C_2D3D.md) separates planned root succession
+from compromise recovery in the private lab. A signed incident can put
+the consumer on hold without a replacement. Recovery requires an independent
+quorum, incoming acceptance and the original registrar. The witness retains
+each signed checkpoint. The same binding and terminal denials survive.
+Independent custody, incident delivery and operational recovery remain open.
+
 | Entries | Evidence and remaining review |
 |---|---|
 | DUR-01–09 and DUR-15–17 · D.2 | Review the owner fixes, 71 fault tests and 94 process and control tests. Check cleanup diagnostics and the separation between a visible file, a local response and a peer receipt. |
