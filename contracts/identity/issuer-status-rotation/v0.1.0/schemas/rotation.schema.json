@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:uuid:0a077550-a01e-4142-891f-a3437fcd6b24",
+  "title": "Planned binding key rotation under one fixed anchor (candidate)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "record_type", "record_id", "purpose", "rotation_epoch",
+    "previous_rotation_sha256", "anchor_sha256", "claim_sha256",
+    "source", "target", "changed_roles", "issued_at_s", "expires_at_s",
+    "identity_verified", "grants_authority", "actuation_enabled"
+  ],
+  "properties": {
+    "schema_version": {"const": "openrgd_issuer_status_rotation_v0.1-candidate"},
+    "record_type": {"const": "BindingKeyRotation"},
+    "record_id": {"$ref": "urn:uuid:045c0aa2-a8ff-4c6f-9049-a7e2f9852a6b#/$defs/Ref"},
+    "purpose": {"const": "PLANNED_IDENTITY_BINDING_ROTATION"},
+    "rotation_epoch": {"type": "integer", "minimum": 2, "maximum": 16},
+    "previous_rotation_sha256": {"anyOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+    "anchor_sha256": {"$ref": "#/$defs/digest"},
+    "claim_sha256": {"$ref": "#/$defs/digest"},
+    "source": {"$ref": "#/$defs/position"},
+    "target": {"$ref": "#/$defs/position"},
+    "changed_roles": {"enum": ["ISSUER", "STATUS", "ISSUER_AND_STATUS"]},
+    "issued_at_s": {"$ref": "urn:uuid:045c0aa2-a8ff-4c6f-9049-a7e2f9852a6b#/$defs/UInt"},
+    "expires_at_s": {"$ref": "urn:uuid:045c0aa2-a8ff-4c6f-9049-a7e2f9852a6b#/$defs/UInt"},
+    "identity_verified": {"const": false},
+    "grants_authority": {"const": false},
+    "actuation_enabled": {"const": false}
+  },
+  "$defs": {
+    "digest": {"$ref": "urn:uuid:045c0aa2-a8ff-4c6f-9049-a7e2f9852a6b#/$defs/Digest"},
+    "position": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hierarchy_sha256", "receipt_sha256", "checkpoint_sha256"],
+      "properties": {
+        "hierarchy_sha256": {"$ref": "#/$defs/digest"},
+        "receipt_sha256": {"$ref": "#/$defs/digest"},
+        "checkpoint_sha256": {"$ref": "#/$defs/digest"}
+      }
+    }
+  }
+}

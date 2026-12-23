@@ -33,7 +33,11 @@ available at the recorded revisions.
 ## Integration checks
 
 The [integrated workflow](../../../.github/workflows/core-c-2d3a3-2d1-failure-surface.yml)
-runs the final #65 suite on the merged checkout. It also checks the 17
+replays the final #65 suite on the original integrated tree. On the
+proposed tree it checks the [D.2 owner changes](../witness-durability/CORE_C_2D3A32D2.md),
+the [D.3 restart matrix](../witness-durability/CORE_C_2D3A32D3.md),
+the [D.4 integrated cases](../witness-durability/CORE_C_2D3A32D4.md),
+six applicable #65 tests and the owner suites. It also checks the 17
 source commitments and eight proposed decisions from #45, exercises the
 integrated #38 association, and runs the [cross-package tests](../../../tests_identity/integration.py).
 Both Python versions run the suites in normal and optimized modes.
@@ -75,17 +79,71 @@ requires a new review. This grants no domain or network authority.
 ## Operational disposition
 
 **HOLD across all 20 entries** in the [original register](../witness-durability/FAILURE_SURFACE.json).
-The [#65 result](https://github.com/OpenRGD/openrgd/pull/65#issuecomment-7457169934)
+On the original integration, the [#65 result](https://github.com/OpenRGD/openrgd/pull/65#issuecomment-7457169934)
 is reproducible when the trust, registration and ledger fixtures each
 write only one byte. Replacement occurs before the mismatch is detected.
 The handle faults and no receipt is returned. Both the independently
 expected old and new states fail to reopen. These passing tests document
 the loss of the old target. They provide no rollback guarantee.
 
-| Entries | Remaining evidence |
+The [D.2 candidate](../witness-durability/CORE_C_2D3A32D2.md) stops the
+same writes before replacement. Once replacement has occurred, a visible
+successor can coexist with a missing caller receipt.
+
+The [D.4 register](../witness-durability/INTEGRATED_DURABILITY.json)
+records 14 bounded observations, five demonstrated limits and one
+unexercised host and storage qualification. A revocation may reach trust
+and ledger at different times. Check each owner independently. The new
+Core comparison still records 25 differences across the four file
+profiles. Independent review and shared extraction remain open.
+
+[3A.3.3](../witness-durability/CORE_C_2D3A33.md) adds evidence for DUR-14
+after the D.4 baseline. The first recorded signed conflict freezes the
+lane. Recovery verifies the preserved history and competing input under
+the same locks and restores the hold. The previous loss of conflict
+knowledge remains reproducible on the separate #77 checkout. All 20
+operational holds remain in force.
+
+[3A.4](../authority-witness/CORE_C_2D3A4.md) checks independent current
+and witness positions in separate processes. The consumer reopens the
+exact D.2 state before sending either receipt. A mismatch or missing
+confirmation requires review. This private lab preserves the D.4 register
+and leaves operational acceptance and independent review open.
+
+[3A.5](../authority-witness/CORE_C_2D3A5.md) compares five cases against
+the exact #79 parent and tests 32 current cases. It preserves negative
+observations without manufacturing a denial and exercises scoped review.
+The [register](../authority-witness/ACCEPTANCE_3A5.json) separates ten
+observations, five reproduced limits and three external decisions.
+
+[3B](../authority-witness/CORE_C_2D3B.md) checks ordered recovery after
+independent intake of a missed denial. The authority can release a
+separately approved signed path. The consumer verifies each transition
+and reopens only the terminal update before issuing receipts. A denial
+unknown to both sources still requires independent delivery.
+
+[3C](../authority-witness/CORE_C_2D3C.md) links planned issuer and status
+changes to the previous signed position. It verifies historical evidence
+across epochs and tests local replacement after fresh predecessor agreement.
+The earlier registered witness stays on its original scope.
+
+[3C.1](../authority-witness/CORE_C_2D3C1.md) carries the same checkpoint
+history through an approved authority and witness change. One dedicated
+registration can move. A mixed pair stays on hold. Fresh receipts follow
+exact reopen and every historical segment keeps its own verification key.
+Independent hosts, shared registries and compromise recovery remain open.
+
+[3D](../authority-witness/CORE_C_2D3D.md) separates planned root succession
+from compromise recovery in the private lab. A signed incident can put
+the consumer on hold without a replacement. Recovery requires an independent
+quorum, incoming acceptance and the original registrar. The witness retains
+each signed checkpoint. The same binding and terminal denials survive.
+Independent custody, incident delivery and operational recovery remain open.
+
+| Entries | Evidence and remaining review |
 |---|---|
-| DUR-01–09 and DUR-15–17 · D.2 | Review complete write progress and exact staged bytes **before** replacement. Preserve the prior target on pre-replace failure. Separate primary errors from cleanup failures. Exercise missing process exits through initialization, commit, signing, review and delivery. |
-| DUR-10–12 and DUR-18 · D.3 | Reopen with independent prior and proposed commitments. Test cross-store changes, replay, restart and rollback. Withhold on uncertainty without resetting the store. |
+| DUR-01–09 and DUR-15–17 · D.2 | Review the owner fixes, 71 fault tests and 94 process and control tests. Check cleanup diagnostics and the separation between a visible file, a local response and a peer receipt. |
+| DUR-10–12 and DUR-18 · D.3 | Review 54 restart and replay tests including 64 combinations of files and references. Joint rollback, duplicate histories, volatile attempts and unqualified clocks limit what local agreement establishes. |
 | DUR-13–14 and DUR-19 · 3A.3.3, 3B and 3A.4 | Retain terminal and conflict evidence, control duplicate histories and require an independently authenticated current source. Unavailability alone proves no revocation. |
 | DUR-20 · D.4 | Keep process-exit observations separate from power-loss, storage and hostile-owner qualification. Review any remaining limitations independently. |
 
