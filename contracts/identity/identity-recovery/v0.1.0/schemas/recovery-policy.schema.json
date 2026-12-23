@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:uuid:b9c751ac-291d-43e9-86e7-52b647f2178c",
+  "title": "Private, separately provisioned recovery scope for one disputed generation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_type",
+    "purpose",
+    "slot_sha256",
+    "prior_enrollment_sha256",
+    "prior_instance_sha256",
+    "prior_sid_sha256",
+    "receiver_generation",
+    "observer_key",
+    "custody_key",
+    "receiver_key",
+    "history_key",
+    "prior_role_sha256",
+    "identity_verified",
+    "continuity_verified",
+    "grants_authority",
+    "actuation_enabled"
+  ],
+  "properties": {
+    "schema_version": {"const": "openrgd_identity_recovery_v0.1-candidate"},
+    "record_type": {"const": "LocalRecoveryPolicy"},
+    "purpose": {"const": "REVIEW_ONE_HELD_GENERATION"},
+    "slot_sha256": {"$ref": "#/$defs/digest"},
+    "prior_enrollment_sha256": {"$ref": "#/$defs/digest"},
+    "prior_instance_sha256": {"$ref": "#/$defs/digest"},
+    "prior_sid_sha256": {
+      "anyOf": [
+        {"$ref": "#/$defs/digest"},
+        {"type": "null"}
+      ]
+    },
+    "receiver_generation": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+    },
+    "observer_key": {"$ref": "#/$defs/key"},
+    "custody_key": {"$ref": "#/$defs/key"},
+    "receiver_key": {"$ref": "#/$defs/key"},
+    "history_key": {
+      "anyOf": [
+        {"$ref": "#/$defs/key"},
+        {"type": "null"}
+      ]
+    },
+    "prior_role_sha256": {
+      "anyOf": [
+        {"$ref": "#/$defs/digest"},
+        {"type": "null"}
+      ]
+    },
+    "identity_verified": {"const": false},
+    "continuity_verified": {"const": false},
+    "grants_authority": {"const": false},
+    "actuation_enabled": {"const": false}
+  },
+  "$defs": {
+    "digest": {"$ref": "urn:uuid:045c0aa2-a8ff-4c6f-9049-a7e2f9852a6b#/$defs/Digest"},
+    "key": {"$ref": "urn:uuid:045c0aa2-a8ff-4c6f-9049-a7e2f9852a6b#/$defs/Key"}
+  }
+}

@@ -146,6 +146,13 @@ challenge between two pairs of current and witness statements. A failed
 answer leaves terminal evidence visible. Identity recovery, clone conflicts,
 offline limits and human admission remain open.
 
+[C.2D.4](../identity/CORE_C_2D4.md) retains a signed dispute for one
+externally selected credential generation. Two presenters can pass 3E
+with identical material. Independent placement evidence, predecessor
+fencing and a new proof are required to review a replacement. A separate
+restore comparison binds the exact checkpoint and History watermark.
+Operational recovery, offline bounds and consumer conformance remain open.
+
 | Entries | Evidence and remaining review |
 |---|---|
 | DUR-01–09 and DUR-15–17 · D.2 | Review the owner fixes, 71 fault tests and 94 process and control tests. Check cleanup diagnostics and the separation between a visible file, a local response and a peer receipt. |

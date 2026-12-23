@@ -201,6 +201,29 @@ jobs:
           python -m pip install --require-hashes --only-binary=:all: --no-deps -r "$lock"
           python -m pip install 'securesystemslib[crypto]==1.6.0'
           python -m pip check
+      - name: Verify identity recovery, conflicting instances and exclusive role restores
+        env:
+          PYTHONPATH: ${{ github.workspace }}/.upstream/periph
+          CORE_B_SCHEMA: ${{ github.workspace }}/contracts/kernel/v0.1.0/schemas/kernel-goal-effect.schema.json
+        run: |
+          set -eo pipefail
+          prior=77b433617e662402c4b16c1734f73ee9223f69f3
+          git merge-base --is-ancestor "$prior" HEAD
+          git diff --exit-code "$prior" HEAD -- \
+            contracts/identity tests_identity docs/reconciliation/authority-witness \
+            docs/reconciliation/identity \
+            ':(exclude)contracts/identity/identity-recovery' \
+            ':(exclude)tests_identity/identity_recovery' \
+            ':(exclude)docs/reconciliation/identity/CORE_C_2D4.md'
+          lab=tests_identity/identity_recovery
+          for flag in '' -O; do
+            for suite in policy:24 restore:19 integration:26 restart:15; do
+              log="$RUNNER_TEMP/recovery-${suite%:*}$flag.log"
+              python $flag "$lab/${suite%:*}.py" 2>&1 | tee "$log"
+              grep -q "^Ran ${suite#*:} tests in " "$log"
+              grep -Fxq 'OK' "$log"
+            done
+          done
       - name: Verify independent holder possession between fresh authority and witness rounds
         env:
           PYTHONPATH: ${{ github.workspace }}/.upstream/periph
@@ -209,7 +232,7 @@ jobs:
           set -eo pipefail
           prior=62e1d69c42ce6c0973043a8b3e93e45e581cc772
           git merge-base --is-ancestor "$prior" HEAD
-          git diff --exit-code "$prior" HEAD -- \
+          git diff --exit-code "$prior" 77b433617e662402c4b16c1734f73ee9223f69f3 -- \
             contracts/identity tests_identity docs/reconciliation/authority-witness \
             ':(exclude)contracts/identity/holder-proof' \
             ':(exclude)tests_identity/holder_proof' \

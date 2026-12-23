@@ -457,3 +457,14 @@ comparisons in the [private procedure](authority-witness/CORE_C_2D3E.md).
 A match establishes scoped signing-key control in the lab. Keep human
 appointment, delegation, consent, operation approval, current authority,
 offline use, recovery and clone resolution under separate review.
+
+## CORE-C.2D.4 · Identity recovery and clone conflicts
+
+**Status** · Candidate, 24 December 2026. Preserve one signed loss or
+competing instance observation in a private case. Require the previous
+presenters to be fenced independently and a fresh replacement to pass
+[the recovery review](identity/CORE_C_2D4.md). Keep a restore of either
+exclusive role separate from the holder proof. Require exact prior Life,
+binding and activation bytes, new runtime and role generation, plus
+independent History evidence. No automatic transfer, new identity,
+activation, role lease, History commit, grant or physical operation.
