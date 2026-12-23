@@ -127,6 +127,12 @@ changes to the previous signed position. It verifies historical evidence
 across epochs and tests local replacement after fresh predecessor agreement.
 The earlier registered witness stays on its original scope.
 
+[3C.1](../authority-witness/CORE_C_2D3C1.md) carries the same checkpoint
+history through an approved authority and witness change. One dedicated
+registration can move. A mixed pair stays on hold. Fresh receipts follow
+exact reopen and every historical segment keeps its own verification key.
+Independent hosts, shared registries and compromise recovery remain open.
+
 | Entries | Evidence and remaining review |
 |---|---|
 | DUR-01–09 and DUR-15–17 · D.2 | Review the owner fixes, 71 fault tests and 94 process and control tests. Check cleanup diagnostics and the separation between a visible file, a local response and a peer receipt. |

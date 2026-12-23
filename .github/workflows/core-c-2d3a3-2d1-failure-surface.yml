@@ -30,7 +30,7 @@ jobs:
   trust-review:
     name: Core-C integration on Python ${{ matrix.python }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -68,7 +68,12 @@ jobs:
           git diff --exit-code "$parent" HEAD -- \
             tests_identity/witness_durability/{integrated_durability,evidence_register}.py \
             docs/reconciliation/witness-durability/{INTEGRATED_DURABILITY.json,CORE_C_2D3A32D4.md}
-          test "$(git hash-object contracts/identity/witness-checkpoint-ledger/v0.1.0/checkpoint_ledger.py)" = cc7a804946677364092b0b92fa56bf8ad15a9ff3
+          previous_rotation=efa6e5933407ac3b0f2d11c12b7abebf52d1e2ad
+          git merge-base --is-ancestor "$previous_rotation" HEAD
+          git worktree add --detach .upstream/core-3c "$previous_rotation"
+          test "$(git hash-object .upstream/core-3c/contracts/identity/witness-checkpoint-ledger/v0.1.0/checkpoint_ledger.py)" = cc7a804946677364092b0b92fa56bf8ad15a9ff3
+          test "$(git hash-object contracts/identity/witness-checkpoint-ledger/v0.1.0/checkpoint_ledger.py)" = db59c913cee4f5e43d24825b312706dc813efd55
+          test "$(git hash-object tests_identity/witness_durability/file_comparison.py)" = 0b5b3a5dcf27c76de7b1204b2d1f3053fde780b2
           test "$(git hash-object contracts/identity/witness-checkpoint-ledger/v0.1.0/conformance.py)" = 4d8310835f6be28e988eef66a9413ed0e949d2db
           test "$(git hash-object contracts/identity/witness-retained-evidence/v0.1.0/conformance.py)" = 2e2a68beb7016c165886523c9eab7ae60e2bf0ca
           test "$(git hash-object contracts/identity/witness-retained-statements/v0.1.0/conformance.py)" = 3f817a5366ed99854c30481a72c171e20e416d6f
@@ -189,6 +194,29 @@ jobs:
           python -m pip install --require-hashes --only-binary=:all: --no-deps -r "$lock"
           python -m pip install 'securesystemslib[crypto]==1.6.0'
           python -m pip check
+      - name: Verify signed authority and witness handoff against the 3C baseline
+        env:
+          PYTHONPATH: ${{ github.workspace }}/.upstream/periph
+          CORE_B_SCHEMA: ${{ github.workspace }}/contracts/kernel/v0.1.0/schemas/kernel-goal-effect.schema.json
+        run: |
+          set -eo pipefail
+          prior=efa6e5933407ac3b0f2d11c12b7abebf52d1e2ad
+          git diff --exit-code "$prior" HEAD -- \
+            contracts/identity tests_identity docs/reconciliation/authority-witness \
+            ':(exclude)contracts/identity/witness-checkpoint-ledger/v0.1.0/checkpoint_ledger.py' \
+            ':(exclude)tests_identity/witness_durability/file_comparison.py' \
+            ':(exclude)contracts/identity/authority-witness-handoff' \
+            ':(exclude)tests_identity/authority_witness_handoff' \
+            ':(exclude)docs/reconciliation/authority-witness/CORE_C_2D3C1.md'
+          lab=tests_identity/authority_witness_handoff
+          for flag in '' -O; do
+            for suite in approval:30 agreement:15 recovery:22; do
+              log="$RUNNER_TEMP/handoff-${suite%:*}$flag.log"
+              python $flag "$lab/${suite%:*}.py" 2>&1 | tee "$log"
+              grep -q "^Ran ${suite#*:} tests in " "$log"
+              grep -Fxq 'OK' "$log"
+            done
+          done
       - name: Verify planned issuer and status changes against the 3B baseline
         env:
           PYTHONPATH: ${{ github.workspace }}/.upstream/periph
@@ -197,7 +225,7 @@ jobs:
           set -eo pipefail
           prior=6977ef89e653027afb2626e1723a12c4618d2209
           git merge-base --is-ancestor "$prior" HEAD
-          git diff --exit-code "$prior" HEAD -- \
+          git diff --exit-code "$prior" efa6e5933407ac3b0f2d11c12b7abebf52d1e2ad -- \
             contracts/identity/{trust-hierarchy,durable-trust-state,current-witness-statements} \
             contracts/identity/{witness-registration,durable-witness-registration,witness-checkpoint-ledger} \
             contracts/identity/{witness-retained-evidence,witness-retained-statements,witness-disclosure-conformance} \
@@ -312,7 +340,8 @@ jobs:
               grep -Fxq 'OK' "$log"
             done
             python $flag ".upstream/core-a5/$lab/file_comparison.py" conflict
-            python $flag "$lab/file_comparison.py" denial
+            python $flag ".upstream/core-3c/$lab/file_comparison.py" denial
+            python $flag "$lab/file_comparison.py" handoff
           done
       - name: Verify independent current authority, registered witness and exact D.2 receipts
         env:
@@ -330,7 +359,7 @@ jobs:
             contracts/identity/{witness-retained-statements,witness-disclosure-conformance}
           )
           git diff --exit-code "$parent" "$a5" -- "${protected[@]}"
-          git diff --exit-code "$a5" HEAD -- "${protected[@]}" \
+          git diff --exit-code "$a5" efa6e5933407ac3b0f2d11c12b7abebf52d1e2ad -- "${protected[@]}" \
             ':(exclude)tests_identity/witness_durability/file_comparison.py' \
             ':(exclude)contracts/identity/durable-trust-state/v0.1.0/README.md' \
             ':(exclude)contracts/identity/durable-trust-state/v0.1.0/durable_trust.py'
@@ -440,6 +469,6 @@ jobs:
       - name: Confirm all tracked inputs remain unchanged
         run: |
           git diff --exit-code HEAD --
-          for owner in periph periph-parity core-d1 core-d4 core-a4 core-a5 cal legacy ri core hierarchy history identity evol; do
+          for owner in periph periph-parity core-d1 core-d4 core-a4 core-a5 core-3c cal legacy ri core hierarchy history identity evol; do
             git -C ".upstream/$owner" diff --exit-code HEAD --
           done

@@ -8,7 +8,7 @@ No status issuance, responder, public query, data release, reset or grant.
 from __future__ import annotations
 
 import base64
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 import fcntl
 import os
 from pathlib import Path
@@ -50,6 +50,17 @@ class LedgerError(TrustReviewError):
 def require(ok,code):
     if not ok:raise LedgerError(code)
 
+@dataclass(frozen=True, repr=False)
+class PriorSegment:
+    """Private, provisioned history for a registered key change (3C.1)."""
+    configuration_raw: bytes
+    configuration_sha256: str
+    registry_state_sha256: str
+    ledger_state_sha256: str
+    successor_sequence: int
+    successor_sha256: str
+
+
 @dataclass(frozen=True)
 class RegistrySelection:
     """Private owner-provisioned pins, not enrollment or a global lane ID."""
@@ -59,6 +70,7 @@ class RegistrySelection:
     registry_id:str
     registry_state_sha256:str
     configuration_sha256:str
+    prior: tuple[PriorSegment, ...] = field(default=(), repr=False)
 
 
 @dataclass(frozen=True)
@@ -161,6 +173,46 @@ def _encode(selection,entries):
     require(next(VALIDATOR.iter_errors(value),None) is None,"LEDGER_SHAPE")
     return raw
 
+def _configurations(selection, config, entries):
+    """Use the original status key and scope for every historical segment."""
+    prior = selection.prior
+    require(type(prior) is tuple and len(prior) < len(entries), "LEDGER_HISTORY_REQUIRED")
+    if not prior:
+        return [config] * len(entries)
+    policy = m.registry_policy(selection.registry_policy_raw, selection.registry_policy_sha256)
+    configs = []
+    distinct = []
+    for segment in prior:
+        require(type(segment) is PriorSegment and p.uint(segment.successor_sequence)
+                and len(configs) + 1 < segment.successor_sequence <= len(entries),
+                "LEDGER_CUTOVER_ORDER")
+        split = segment.successor_sequence - 1
+        require(entries[split]["checkpoint_sha256"] == segment.successor_sha256,
+                "LEDGER_CUTOVER_PIN")
+        old = m.validate_config(segment.configuration_raw, segment.configuration_sha256,
+                                policy, selection.registry_policy_sha256)
+        entry = {"configuration": old, "configuration_sha256": segment.configuration_sha256}
+        distinct.append(entry)
+        registered = registry._state(selection.registry_policy_sha256, selection.registry_id, [entry])
+        require(digest(registered) == segment.registry_state_sha256, "LEDGER_PRIOR_REGISTRY_PIN")
+        previous = replace(selection, registry_state_sha256=segment.registry_state_sha256,
+                           configuration_sha256=segment.configuration_sha256, prior=())
+        require(digest(_encode(previous, entries[:split])) == segment.ledger_state_sha256,
+                "LEDGER_PREFIX_PIN")
+        configs.extend([old] * (split - len(configs)))
+    distinct.append({"configuration": config, "configuration_sha256": selection.configuration_sha256})
+    registry._unique(distinct)
+    for left, right in zip(distinct, distinct[1:]):
+        old, new = left["configuration"], right["configuration"]
+        require(all(old[k] == new[k] for k in ("trust_domain", "anchor_ref", "claim_ref",
+                "genesis_ref", "disclosure", "retention_policy_ref", "witness_ref"))
+                and old["scope"]["response_key"] == new["scope"]["response_key"]
+                and old["scope_window"]["end_s"] >= new["scope_window"]["end_s"]
+                and old["scope_window"]["start_s"] <= new["scope_window"]["start_s"],
+                "LEDGER_CUTOVER_SCOPE")
+    return configs + [config] * (len(entries) - len(configs))
+
+
 def _decode(raw,selection,config):
     require(type(raw) is bytes and 0<len(raw)<=MAX_STATE,"LEDGER_SIZE")
     value=parse(raw)
@@ -172,7 +224,9 @@ def _decode(raw,selection,config):
     entries=value["entries"]
     require(value["revision"]==len(entries),"LEDGER_REVISION_MISMATCH")
     rows=[];blobs=[];ids=set();last=None
+    configs = _configurations(selection, config, entries)
     for i,entry in enumerate(entries):
+        config = configs[i]
         blob=p._base64(entry["checkpoint_b64"],MAX_CHECKPOINT)
         _pin(blob,entry["checkpoint_sha256"])
         row=m.verify_genesis(config,blob) if i==0 else m.checkpoint_row(config,blob)
@@ -333,6 +387,8 @@ class CheckpointLedger:
     @classmethod
     def initialize(cls,path,*,selection,genesis_raw,expected_genesis_sha256,utc_bounds):
         path=d._path(path)
+        require(type(selection) is RegistrySelection and selection.prior == (),
+                "GENESIS_ONLY_INITIALIZATION")
         book,config=_open_registry(selection,utc_bounds)
         with d._closing(book.close):
             require(path!=book.path,"LEDGER_REGISTRY_PATH_CONFLICT")
@@ -387,8 +443,8 @@ class CheckpointLedger:
                          conflict_pins, resubmit)
 
     @classmethod
-    def _open(cls, path, selection, expected_ledger_state_sha256, utc_bounds, pins, resubmit):
-        require(p.is_digest(expected_ledger_state_sha256),"INDEPENDENT_LEDGER_PIN_REQUIRED")
+    def _lock_pair(cls, path, selection, utc_bounds):
+        """Lock in registry-first order. No usable ledger until replay succeeds."""
         require(callable(utc_bounds),"CLOCK_REQUIRED")
         self=cls();self.path=d._path(path);self._selection=selection;self._utc=utc_bounds
         self._owner=(os.getpid(),threading.get_ident());self._dir=self._lock=self._book=None
@@ -401,6 +457,18 @@ class CheckpointLedger:
             self._lock_identity=d._file_identity(self._lock)
             try:fcntl.flock(self._lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
             except BlockingIOError:raise LedgerError("LEDGER_BUSY") from None
+            return self
+        except BaseException as exc:
+            d._close_preserving(self.close, exc)
+            if isinstance(exc, OSError):
+                raise d._io_error(LedgerError("LEDGER_UNAVAILABLE"), exc) from None
+            raise
+
+    @classmethod
+    def _open(cls, path, selection, expected_ledger_state_sha256, utc_bounds, pins, resubmit):
+        require(p.is_digest(expected_ledger_state_sha256),"INDEPENDENT_LEDGER_PIN_REQUIRED")
+        self = cls._lock_pair(path, selection, utc_bounds)
+        try:
             stored = self._read()
             if pins is None:
                 require(not _pending_conflict(self._dir), "HOLD_CONFLICT_RECOVERY_REQUIRED")

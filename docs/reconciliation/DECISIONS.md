@@ -425,3 +425,14 @@ and fresh agreement on the predecessor. Preserve historical verification
 and terminal denials. The [procedure](authority-witness/CORE_C_2D3C.md)
 changes only one consumer file. Registered witness and authority handoff,
 root changes and compromise recovery remain separate decisions.
+
+## CORE-C.2D.3C.1 · Authority and witness rotation handoff
+
+**Status** · Candidate, 23 December 2026. Preserve the previous signed
+history and its original status keys. Require separate root approval,
+registrar acceptance and independently selected positions. The
+[handoff procedure](authority-witness/CORE_C_2D3C1.md) changes one
+dedicated registry and its ledger after the authority has reopened.
+Hold mixed positions and keep conflict evidence. Require a fresh pair
+of peer receipts after the files agree. Independent host coordination,
+shared registries, root changes and operational approval remain open.
