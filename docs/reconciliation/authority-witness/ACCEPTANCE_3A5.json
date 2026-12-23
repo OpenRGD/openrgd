@@ -1,0 +1,205 @@
+{
+  "stage": "CORE-C.2D.3A.5",
+  "parent": "bf1695f66c63b98b78b0ac8c3982b85d12e2449d",
+  "maturity": "candidate",
+  "operational": "HOLD",
+  "independent_revision_review": "OPEN",
+  "normative": false,
+  "accepted": false,
+  "disclosure_authorized": false,
+  "grants_authority": false,
+  "actuation_enabled": false,
+  "findings": [
+    {
+      "id": "A5-01",
+      "decision": "A3A1-03",
+      "kind": "OBSERVED",
+      "subject": "Partition and cleanup",
+      "finding": "The first blocking query has a subdeadline. A silent socket leaves time for a witness reply. An incomplete pair releases the supplied socket.",
+      "methods": [
+        "test_reserve_io_time_for_the_second_role",
+        "test_incomplete_pair_releases_the_supplied_socket",
+        "test_silent_first_socket_still_allows_witness_observation"
+      ]
+    },
+    {
+      "id": "A5-02",
+      "decision": "A3A1-05",
+      "kind": "OBSERVED",
+      "subject": "Verified negative observation",
+      "finding": "A later timeout, statement expiry or consumer pin change preserves the observed terminal flag. Comparison and advance remain on hold.",
+      "methods": [
+        "test_terminal_observation_survives_later_timeout",
+        "test_witness_denial_survives_expiry_during_reopen",
+        "test_partition_cannot_erase_a_local_denial",
+        "test_negative_evidence_survives_consumer_pin_change"
+      ]
+    },
+    {
+      "id": "A5-03",
+      "decision": "A3A1-03",
+      "kind": "OBSERVED",
+      "subject": "Rejection before observation",
+      "finding": "An invalid revision, initial expiry or regressed clock excludes that reply. Missing evidence cannot manufacture a denial.",
+      "methods": [
+        "test_wrong_revision_and_missing_peer_cannot_invent_a_denial",
+        "test_clock_regression_during_one_leg_prevents_commit",
+        "test_expired_before_first_check_is_no_observation"
+      ]
+    },
+    {
+      "id": "A5-04",
+      "decision": "A3A1-04",
+      "kind": "OBSERVED",
+      "subject": "Selective hold",
+      "finding": "A frozen witness lane has no automatic winner. A separate registered lane can complete an exact receipt exchange.",
+      "methods": [
+        "test_conflict_quarantine_is_local_to_one_registration",
+        "test_disputed_position_does_not_elect_a_winner"
+      ]
+    },
+    {
+      "id": "A5-05",
+      "decision": "A3A1-02",
+      "kind": "OBSERVED",
+      "subject": "Scoped query",
+      "finding": "The wrong client receives no response for either an absent or a present registration. A query supplying a checkpoint is refused.",
+      "methods": [
+        "test_unauthorized_peer_cannot_distinguish_missing_and_present_registration",
+        "test_no_caller_selected_checkpoint_or_history_query"
+      ]
+    },
+    {
+      "id": "A5-06",
+      "decision": "A3A1-04",
+      "kind": "OBSERVED",
+      "subject": "Bounded inputs",
+      "finding": "PERIPH rejects an oversized outgoing frame. The actual ledger reserves the last of sixteen entries for a terminal record.",
+      "methods": [
+        "test_frame_budget_stops_work_before_signing",
+        "test_real_capacity_reserves_last_position_for_denial"
+      ]
+    },
+    {
+      "id": "A5-07",
+      "decision": "A3A1-05",
+      "kind": "OBSERVED",
+      "subject": "Manual retry",
+      "finding": "A single read-only case permits at most one manual retry after unavailable evidence. A failed local preflight cannot switch scope.",
+      "methods": [
+        "test_one_manual_retry_then_stop_even_on_repeated_failure",
+        "test_manual_retry_never_inherits_a_write_plan",
+        "test_position_pin_failure_is_consumed_and_cannot_select_another_scope"
+      ]
+    },
+    {
+      "id": "A5-08",
+      "decision": "A3A1-05",
+      "kind": "OBSERVED",
+      "subject": "Local referral",
+      "finding": "A request for independent review freezes the case. It cannot change a terminal finding, send a message or approve an operation.",
+      "methods": [
+        "test_terminal_appeal_is_local_and_cannot_clear_evidence",
+        "test_appeal_freezes_unavailable_case_without_silently_retrying",
+        "test_verified_denial_with_other_peer_missing_stops_retry"
+      ]
+    },
+    {
+      "id": "A5-09",
+      "decision": "A3A1-06",
+      "kind": "OBSERVED",
+      "subject": "Private handling",
+      "finding": "Default diagnostics omit fixture values. Receipts omit the stable consumer digest. The owner can close the local case and drop its references.",
+      "methods": [
+        "test_private_values_absent_from_default_diagnostics",
+        "test_receipt_frames_exclude_stable_consumer_and_case_data",
+        "test_cancel_before_communication_drops_the_private_attempt",
+        "test_case_is_thread_bound_noncopyable_and_not_reentrant"
+      ]
+    },
+    {
+      "id": "A5-10",
+      "decision": "A3A1-01",
+      "kind": "OBSERVED",
+      "subject": "Separate diagnostic",
+      "finding": "The existing Life fixture performs its own read during partition. Its effect grant remains unavailable.",
+      "methods": [
+        "test_independent_life_diagnostic_remains_separate_during_partition"
+      ]
+    },
+    {
+      "id": "A5-11",
+      "decision": "A3A1-01",
+      "kind": "LIMIT",
+      "subject": "Common omission",
+      "finding": "Two authenticated replies and both confirmations can coexist with a newer signed denial retained outside the observed positions.",
+      "methods": [
+        "test_matching_successor_and_both_acks_can_omit_newer_denial"
+      ]
+    },
+    {
+      "id": "A5-12",
+      "decision": "A3A1-04",
+      "kind": "LIMIT",
+      "subject": "Joint restoration",
+      "finding": "Restoring all three positions and their trusted references can hide a previously retained terminal state.",
+      "methods": [
+        "test_restoring_files_and_all_references_hides_a_terminal_state"
+      ]
+    },
+    {
+      "id": "A5-13",
+      "decision": "A3A1-03",
+      "kind": "LIMIT",
+      "subject": "Common clock error",
+      "finding": "The same checkpoint can satisfy the fixture time bounds and fail a separate time review.",
+      "methods": [
+        "test_agreeing_fixture_clocks_cannot_establish_external_time"
+      ]
+    },
+    {
+      "id": "A5-14",
+      "decision": "A3A1-06",
+      "kind": "LIMIT",
+      "subject": "Correlation",
+      "finding": "A repeated scope and identical signed checkpoint remain linkable despite fresh challenges and separate aliases.",
+      "methods": [
+        "test_transcripts_are_pairwise_but_original_checkpoint_is_linkable"
+      ]
+    },
+    {
+      "id": "A5-15",
+      "decision": "A3A1-06",
+      "kind": "LIMIT",
+      "subject": "Late withdrawal",
+      "finding": "A permit withdrawn after a response can stop confirmation. It cannot retract bytes already received.",
+      "methods": [
+        "test_withdrawal_after_response_cannot_recall_released_bytes"
+      ]
+    },
+    {
+      "id": "A5-16",
+      "decision": "A3A1-07",
+      "kind": "OPEN",
+      "subject": "Independent owner disposition",
+      "finding": "Obtain an independent review of the proposed revision and its operational failure domains.",
+      "methods": []
+    },
+    {
+      "id": "A5-17",
+      "decision": "A3A1-06",
+      "kind": "OPEN",
+      "subject": "Real rights and retention",
+      "finding": "Establish purpose, consent, access, retention, deletion, referral custody and an accountable independent appeal process.",
+      "methods": []
+    },
+    {
+      "id": "A5-18",
+      "decision": "A3A1-05",
+      "kind": "OPEN",
+      "subject": "Emergency independence",
+      "finding": "The physical safety owner must separately evaluate emergency and reflex behavior during communication loss and overload.",
+      "methods": []
+    }
+  ]
+}
