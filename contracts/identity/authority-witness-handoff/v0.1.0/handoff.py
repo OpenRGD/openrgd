@@ -142,7 +142,7 @@ def _source(q, old, scope, policy):
         else:
             expected.append(item)
     need(blobs == expected and blobs[-1] == old.raw and rows[-1]["state"] == "ACTIVE"
-         and boundaries == [(x.successor_sequence, x.successor_sha256) for x in s.prior],
+         and boundaries == [(x.successor_sequence, x.successor_sha256) for x in l._segments(s)],
          "HANDOFF_PRIOR_HISTORY")
     return cfg, entries, rows
 
@@ -185,7 +185,7 @@ def _approve(q, a, cfg, policy, old, new, rows):
         if type(item) is k.Transition:
             evidence.add(k._authorization(item.authorization_raw, anchor)["record_id"])
     scopes = [record["record_id"], accepted["record_id"]]
-    for config in [parse(x.configuration_raw) for x in q.witness.selection.prior] + [cfg]:
+    for config in [parse(x.configuration_raw) for x in l._segments(q.witness.selection)] + [cfg]:
         evidence.update(config[name]["record_id"] for name in ("hierarchy_ref", "receipt_ref"))
         scopes.extend(config[name]["record_id"] for name in ("registration_ref", "acceptance_ref"))
     need(len(scopes) == len(set(scopes)) and evidence.isdisjoint(scopes), "HANDOFF_RECORD_REUSE")
@@ -195,7 +195,8 @@ def _approve(q, a, cfg, policy, old, new, rows):
 def prepare(q, approval):
     """Offline review. No write, no currentness assertion and no approval from a peer."""
     need(type(q) is Proposal and type(q.authority) is b.Position and type(q.witness) is b.Floor
-         and type(q.witness.selection) is l.RegistrySelection and type(q.history) is k.History
+         and type(q.witness.selection) in (l.RegistrySelection, l.RotationSelection)
+         and type(q.history) is k.History
          and type(q.history.updates) is tuple and 0 < len(q.history.updates) < l.MAX_ENTRIES
          and type(q.history.updates[-1]) is k.Transition, "HANDOFF_PROPOSAL")
     s = q.witness.selection
@@ -225,8 +226,8 @@ def prepare(q, approval):
     l.registry._decode(raw, policy, s.registry_policy_sha256, s.registry_id)
     prior = l.PriorSegment(q.configuration_raw, s.configuration_sha256, s.registry_state_sha256,
                            q.witness.state_sha256, new.row["sequence"], digest(new.raw))
-    selection = replace(s, registry_state_sha256=digest(raw), configuration_sha256=config_pin,
-                        prior=s.prior + (prior,))
+    selection = l.RotationSelection(s.registry_path, s.registry_policy_raw, s.registry_policy_sha256,
+                                    s.registry_id, digest(raw), config_pin, l._segments(s) + (prior,))
     need(type(q.receive_bounds) is tuple and len(q.receive_bounds) == 2, "HANDOFF_RECEIVE_BOUNDS")
     d._clock(*q.receive_bounds)
     p.active_at(window, *q.receive_bounds)

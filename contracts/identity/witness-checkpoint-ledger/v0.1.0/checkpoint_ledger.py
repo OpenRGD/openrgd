@@ -8,7 +8,7 @@ No status issuance, responder, public query, data release, reset or grant.
 from __future__ import annotations
 
 import base64
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 import fcntl
 import os
 from pathlib import Path
@@ -70,7 +70,20 @@ class RegistrySelection:
     registry_id:str
     registry_state_sha256:str
     configuration_sha256:str
-    prior: tuple[PriorSegment, ...] = field(default=(), repr=False)
+
+
+@dataclass(frozen=True)
+class RotationSelection(RegistrySelection):
+    """Separate input so legacy registry snapshots keep their exact six fields."""
+    prior: tuple[PriorSegment, ...] = field(repr=False)
+
+
+def _segments(selection):
+    if type(selection) is RegistrySelection:
+        return ()
+    require(type(selection) is RotationSelection and type(selection.prior) is tuple
+            and 0 < len(selection.prior) < MAX_ENTRIES, "LEDGER_HISTORY_REQUIRED")
+    return selection.prior
 
 
 @dataclass(frozen=True)
@@ -94,7 +107,7 @@ class ConflictHeld(LedgerError):
         self.pins = pins
 
 def _open_registry(selection,utc_bounds):
-    require(type(selection) is RegistrySelection and
+    require(type(selection) in (RegistrySelection, RotationSelection) and
             p.is_digest(selection.configuration_sha256),"INDEPENDENT_REGISTRATION_REQUIRED")
     book=registry.DurableRegistration.open(selection.registry_path,
         registry_policy_raw=selection.registry_policy_raw,
@@ -175,8 +188,8 @@ def _encode(selection,entries):
 
 def _configurations(selection, config, entries):
     """Use the original status key and scope for every historical segment."""
-    prior = selection.prior
-    require(type(prior) is tuple and len(prior) < len(entries), "LEDGER_HISTORY_REQUIRED")
+    prior = _segments(selection)
+    require(len(prior) < len(entries), "LEDGER_HISTORY_REQUIRED")
     if not prior:
         return [config] * len(entries)
     policy = m.registry_policy(selection.registry_policy_raw, selection.registry_policy_sha256)
@@ -195,8 +208,9 @@ def _configurations(selection, config, entries):
         distinct.append(entry)
         registered = registry._state(selection.registry_policy_sha256, selection.registry_id, [entry])
         require(digest(registered) == segment.registry_state_sha256, "LEDGER_PRIOR_REGISTRY_PIN")
-        previous = replace(selection, registry_state_sha256=segment.registry_state_sha256,
-                           configuration_sha256=segment.configuration_sha256, prior=())
+        previous = RegistrySelection(selection.registry_path, selection.registry_policy_raw,
+                                     selection.registry_policy_sha256, selection.registry_id,
+                                     segment.registry_state_sha256, segment.configuration_sha256)
         require(digest(_encode(previous, entries[:split])) == segment.ledger_state_sha256,
                 "LEDGER_PREFIX_PIN")
         configs.extend([old] * (split - len(configs)))
@@ -387,8 +401,7 @@ class CheckpointLedger:
     @classmethod
     def initialize(cls,path,*,selection,genesis_raw,expected_genesis_sha256,utc_bounds):
         path=d._path(path)
-        require(type(selection) is RegistrySelection and selection.prior == (),
-                "GENESIS_ONLY_INITIALIZATION")
+        require(type(selection) is not RotationSelection, "GENESIS_ONLY_INITIALIZATION")
         book,config=_open_registry(selection,utc_bounds)
         with d._closing(book.close):
             require(path!=book.path,"LEDGER_REGISTRY_PATH_CONFLICT")

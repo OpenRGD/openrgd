@@ -72,8 +72,8 @@ jobs:
           git merge-base --is-ancestor "$previous_rotation" HEAD
           git worktree add --detach .upstream/core-3c "$previous_rotation"
           test "$(git hash-object .upstream/core-3c/contracts/identity/witness-checkpoint-ledger/v0.1.0/checkpoint_ledger.py)" = cc7a804946677364092b0b92fa56bf8ad15a9ff3
-          test "$(git hash-object contracts/identity/witness-checkpoint-ledger/v0.1.0/checkpoint_ledger.py)" = db59c913cee4f5e43d24825b312706dc813efd55
-          test "$(git hash-object tests_identity/witness_durability/file_comparison.py)" = 0b5b3a5dcf27c76de7b1204b2d1f3053fde780b2
+          test "$(git hash-object contracts/identity/witness-checkpoint-ledger/v0.1.0/checkpoint_ledger.py)" = 7e21b4f18b48dad7dbb4f98c12596bad237c614b
+          test "$(git hash-object tests_identity/witness_durability/file_comparison.py)" = 35ea9b698d91e7a97c6605332ecde9a8e9903710
           test "$(git hash-object contracts/identity/witness-checkpoint-ledger/v0.1.0/conformance.py)" = 4d8310835f6be28e988eef66a9413ed0e949d2db
           test "$(git hash-object contracts/identity/witness-retained-evidence/v0.1.0/conformance.py)" = 2e2a68beb7016c165886523c9eab7ae60e2bf0ca
           test "$(git hash-object contracts/identity/witness-retained-statements/v0.1.0/conformance.py)" = 3f817a5366ed99854c30481a72c171e20e416d6f
@@ -210,7 +210,7 @@ jobs:
             ':(exclude)docs/reconciliation/authority-witness/CORE_C_2D3C1.md'
           lab=tests_identity/authority_witness_handoff
           for flag in '' -O; do
-            for suite in approval:30 agreement:15 recovery:22; do
+            for suite in approval:30 agreement:15 recovery:24; do
               log="$RUNNER_TEMP/handoff-${suite%:*}$flag.log"
               python $flag "$lab/${suite%:*}.py" 2>&1 | tee "$log"
               grep -q "^Ran ${suite#*:} tests in " "$log"

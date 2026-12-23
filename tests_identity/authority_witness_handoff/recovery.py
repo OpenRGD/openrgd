@@ -1,6 +1,8 @@
 """Interrupt each real replacement in a spawned process. Never choose pins by probing."""
-from dataclasses import replace
+from dataclasses import asdict, replace
+import json
 import os
+from pathlib import Path
 import unittest
 from unittest.mock import patch
 
@@ -23,7 +25,42 @@ def _exit_at(q, approval, expected, projection, file, after):
     raise RuntimeError("replacement not reached")
 
 
+def _recover_rotated(floor, pins, sender, unused):
+    # No signer, provisioning archive or updated owner time in the fresh interpreter.
+    with l.CheckpointLedger.recover(floor.path, selection=floor.selection,
+            expected_ledger_state_sha256=floor.state_sha256, conflict_pins=pins,
+            utc_bounds=lambda: None) as ledger:
+        sender.send((ledger.inspect()["status"], ledger.inspect()["local_revision"],
+                     ledger.conflict_evidence()["reason"]))
+    sender.close()
+
+
 class HandoffRecovery(HandoffLab):
+    def test_pre_rotation_selection_keeps_original_json_shape(self):
+        old = self.witness.selection
+        source = asdict(old)
+        self.assertEqual(set(source), {"registry_path", "registry_policy_raw",
+            "registry_policy_sha256", "registry_id", "registry_state_sha256", "configuration_sha256"})
+        encoded = dict(source, registry_path=str(old.registry_path),
+                       registry_policy_raw=old.registry_policy_raw.decode())
+        restored = json.loads(json.dumps(encoded))
+        restored["registry_path"] = Path(restored["registry_path"])
+        restored["registry_policy_raw"] = restored["registry_policy_raw"].encode()
+        with y._open(replace(self.witness, selection=l.RegistrySelection(**restored)),
+                     self.f.clock.utc) as ledger:
+            self.assertEqual(ledger._blobs, [self.initial.cp])
+
+    def test_rotated_conflict_recovered_in_a_fresh_interpreter(self):
+        self.cutover()
+        alternate = sign(dict(self.end.row, state="REVOKED"), [self.end.status])
+        with self.assertRaises(l.ConflictHeld) as held:
+            self.witness_append(alternate)
+        before = self.snapshot()
+        child, recv = self.start(_recover_rotated, self.witness, held.exception.pins)
+        self.check_exit(child)
+        self.assertEqual(self.read(recv), ("HOLD_OBSERVED_CONFLICT", 2, "HOLD_EQUIVOCATION"))
+        self.assertEqual(before, self.snapshot())
+
     def crash(self, filename, after):
         self.rotate_consumer()
         before = self.snapshot()

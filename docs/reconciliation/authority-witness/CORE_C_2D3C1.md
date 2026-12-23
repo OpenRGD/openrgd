@@ -90,12 +90,14 @@ candidate supplies no automatic extension or stale recovery permission.
 ## Verification after the change
 
 The [ledger](../../../contracts/identity/witness-checkpoint-ledger/v0.1.0/checkpoint_ledger.py)
-accepts an optional ordered tuple of private `PriorSegment` selections.
+keeps the original six-field `RegistrySelection` for pre-rotation
+restarts. The separate `RotationSelection` requires an ordered tuple of
+private `PriorSegment` selections.
 For each boundary, reconstruct the previous one-entry registry and ledger
 prefix under their original pins. Check the first successor digest, original
 receive times, all signatures with the applicable status key, unique
 record IDs, direct links and reserved terminal slot. Retain the original
-16-entry bound. Older ledgers use the empty tuple. The existing ledger
+16-entry bound. Older ledgers retain their original selection encoding. The existing ledger
 and registry file schemas, DSSE status bytes and PERIPH wire stay unchanged.
 A missing or reordered segment cannot reopen a migrated ledger.
 
@@ -121,7 +123,7 @@ new hierarchy. Only the authority may return approved intermediates.
 |---|---:|---|
 | [Approval](../../../tests_identity/authority_witness_handoff/approval.py) | 30 | Quorum, registrar, role separation, exact pins, minimal disclosure, archive and validity |
 | [Agreement](../../../tests_identity/authority_witness_handoff/agreement.py) | 15 | Fresh three-process exchanges, both denial types, missed history, signed conflict, stale peers and lost acknowledgment |
-| [Recovery](../../../tests_identity/authority_witness_handoff/recovery.py) | 22 | Exits immediately before and after each replace, contention, intervening changes, replay, time and two successive handoffs |
+| [Recovery](../../../tests_identity/authority_witness_handoff/recovery.py) | 24 | Exits before and after each replace, legacy and rotated restarts, contention, late changes, time and successive handoffs |
 
 The [workflow](../../../.github/workflows/core-c-2d3a3-2d1-failure-surface.yml)
 checks both Python modes on 3.10 and 3.12. It keeps the 3C writer and
