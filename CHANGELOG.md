@@ -4,8 +4,23 @@ All notable changes to the OpenRGD repository and Python toolchain are documente
 
 ## [Unreleased] — Historical reconciliation
 
+### Fixed
+
+- [Core-C adversarial and privacy review](docs/reconciliation/authority-witness/CORE_C_2D3A5.md) preserves verified terminal observations across a later timeout, reserves time for the witness, closes an incomplete channel pair and excludes private values from default diagnostics. A local read-only review can record a request for independent assessment without changing the owner state.
+- [Core-C durable conflict evidence and recovery](docs/reconciliation/witness-durability/CORE_C_2D3A33.md) preserves the first signed conflict alongside the exact ledger. Explicit recovery replays both inputs and keeps signing and disclosure on hold across restarts. Unconflicted snapshots retain their existing format.
+- [Core-C restart, replay and rollback](docs/reconciliation/witness-durability/CORE_C_2D3A32D3.md) rechecks trust and registration files before acknowledging an exact retry. A missing or changed file faults the handle. The new tests cover independent references, cross-store restoration, time and retained denials.
+- [Core-C process crash and uncertain commit](docs/reconciliation/witness-durability/CORE_C_2D3A32D2.md) checks complete writes and exact staged bytes before replacing trust state, witness registration and checkpoint ledger files. The candidate distinguishes local visibility from caller receipt and retains all 20 operational holds.
+
 ### Added
 
+- [Core-C identity recovery and clone conflicts](docs/reconciliation/identity/CORE_C_2D4.md) retains signed loss or conflicting instance evidence. The private lab checks independent retirement of previous presenters, fresh key possession and the exact History checkpoint for an optional exclusive role restore. No identity, role or grant is issued.
+- [Core-C independent holder proof](docs/reconciliation/authority-witness/CORE_C_2D3E.md) checks one fresh signature over a private session and intent commitment between two authority and witness comparisons. The candidate reports key possession only. No human appointment, operation approval or operational grant follows.
+- [Core-C root rotation and compromise recovery](docs/reconciliation/authority-witness/CORE_C_2D3D.md) tests planned succession with outgoing and incoming quorums. An independent recovery quorum can quarantine one consumer and authorize a separate replacement while preserving prior denials and witness history.
+- [Core-C authority and witness rotation handoff](docs/reconciliation/authority-witness/CORE_C_2D3C1.md) continues the signed checkpoint sequence under an explicitly accepted scope. The lab replays each historical key, resumes interrupted owner changes from independent pins and confirms the new position with fresh peer receipts.
+- [Core-C planned issuer and status key rotation](docs/reconciliation/authority-witness/CORE_C_2D3C.md) links a replacement hierarchy to its signed predecessor under the original root quorum. The consumer keeps checkpoint order and terminal denials across one local change. Peer registration remains separate.
+- [Core-C ordered revocation recovery](docs/reconciliation/authority-witness/CORE_C_2D3B.md) verifies every missing signed checkpoint before retaining a terminal denial. A separate authority permit limits history disclosure. Interrupted consumers reopen an independently selected position before retrying receipts.
+- [Core-C independent current authority and witness reconciliation](docs/reconciliation/authority-witness/CORE_C_2D3A4.md) compares three separately retained positions over authenticated private lab channels. An exact D.2 update must survive reopen before the requester sends either receipt. Divergence, replay and uncertain confirmation keep operational use on hold.
+- [Core-C integrated durability review](docs/reconciliation/witness-durability/CORE_C_2D3A32D4.md) links 20 failure surfaces to the evidence and remaining limits. New tests cover interrupted cleanup, split revocation updates and private reports after restart. Operational use remains on hold.
 - The [consolidated Core roadmap](docs/reconciliation/core-cons-01/README.md#consolidated-roadmap) maps 56 reviews to eight integration PRs and records the next checks for each owner.
 - [Evolution and evidence reconciliation](docs/reconciliation/core-cons-01/evolution.md) brings together 19 EVOL reviews and checks the detached comparison against the native Console reader.
 - [Reality Ingress and observation authority](docs/reconciliation/core-cons-01/reality-ingress.md) checks stored references, local revocation and receiver ordering across RI #22 and #24.
@@ -14,7 +29,7 @@ All notable changes to the OpenRGD repository and Python toolchain are documente
 - [Historical architecture and roadmap](docs/reconciliation/core-cons-01/architecture.md) reconciles three original reviews with issue #9 and tests profile selection and proposal compatibility with Cognition.
 - [Foundation and model composition](docs/reconciliation/core-cons-01/foundation-integration.md) integrates three candidate reviews and checks one synthetic design with CAL, ACT and EVOL.
 - [Common ABI integration](docs/reconciliation/core-cons-01/common-abi.md) brings together the five candidate packages and checks their compatibility with the pinned Cognition consumer.
-- [Identity and persistence](docs/reconciliation/core-cons-01/identity-persistence.md) combines 14 Core-C reviews and keeps the three observed partial-write failures open.
+- [Identity and persistence](docs/reconciliation/core-cons-01/identity-persistence.md) combines 14 Core-C reviews and preserves the three original partial-write reproductions.
 - [CORE-CONS-01](docs/reconciliation/core-cons-01/README.md) records nine candidate coordination decisions, the Foundation review profile and the corresponding pull request revisions.
 - Active GitHub Actions validation for Python 3.10 and 3.12.
 - Windows executable build and CI artifact publication.
