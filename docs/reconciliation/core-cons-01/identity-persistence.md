@@ -140,6 +140,12 @@ quorum, incoming acceptance and the original registrar. The witness retains
 each signed checkpoint. The same binding and terminal denials survive.
 Independent custody, incident delivery and operational recovery remain open.
 
+[3E](../authority-witness/CORE_C_2D3E.md) checks possession of a separately
+selected key on one authenticated connection. The holder answers a fresh
+challenge between two pairs of current and witness statements. A failed
+answer leaves terminal evidence visible. Identity recovery, clone conflicts,
+offline limits and human admission remain open.
+
 | Entries | Evidence and remaining review |
 |---|---|
 | DUR-01–09 and DUR-15–17 · D.2 | Review the owner fixes, 71 fault tests and 94 process and control tests. Check cleanup diagnostics and the separation between a visible file, a local response and a peer receipt. |

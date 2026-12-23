@@ -201,6 +201,28 @@ jobs:
           python -m pip install --require-hashes --only-binary=:all: --no-deps -r "$lock"
           python -m pip install 'securesystemslib[crypto]==1.6.0'
           python -m pip check
+      - name: Verify independent holder possession between fresh authority and witness rounds
+        env:
+          PYTHONPATH: ${{ github.workspace }}/.upstream/periph
+          CORE_B_SCHEMA: ${{ github.workspace }}/contracts/kernel/v0.1.0/schemas/kernel-goal-effect.schema.json
+        run: |
+          set -eo pipefail
+          prior=62e1d69c42ce6c0973043a8b3e93e45e581cc772
+          git merge-base --is-ancestor "$prior" HEAD
+          git diff --exit-code "$prior" HEAD -- \
+            contracts/identity tests_identity docs/reconciliation/authority-witness \
+            ':(exclude)contracts/identity/holder-proof' \
+            ':(exclude)tests_identity/holder_proof' \
+            ':(exclude)docs/reconciliation/authority-witness/CORE_C_2D3E.md'
+          lab=tests_identity/holder_proof
+          for flag in '' -O; do
+            for suite in policy:26 possession:18 integration:27; do
+              log="$RUNNER_TEMP/holder-${suite%:*}$flag.log"
+              python $flag "$lab/${suite%:*}.py" 2>&1 | tee "$log"
+              grep -q "^Ran ${suite#*:} tests in " "$log"
+              grep -Fxq 'OK' "$log"
+            done
+          done
       - name: Verify root succession, independent recovery and persistent quarantine
         env:
           PYTHONPATH: ${{ github.workspace }}/.upstream/periph
@@ -208,7 +230,7 @@ jobs:
         run: |
           set -eo pipefail
           prior=bb1303ae46d92b6b9a74aa4245c08bb487e9e9bc
-          git diff --exit-code "$prior" HEAD -- \
+          git diff --exit-code "$prior" 62e1d69c42ce6c0973043a8b3e93e45e581cc772 -- \
             contracts/identity tests_identity docs/reconciliation/authority-witness \
             ':(exclude)contracts/identity/witness-checkpoint-ledger/v0.1.0/checkpoint_ledger.py' \
             ':(exclude)contracts/identity/authority-witness-handoff/v0.1.0/handoff.py' \

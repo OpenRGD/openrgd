@@ -447,3 +447,13 @@ replacement after compromise. Require incoming acceptance, registrar
 approval and fresh peer evidence in the [procedure](authority-witness/CORE_C_2D3D.md).
 Preserve the genesis, terminal denials and conflict evidence. Independent
 custody, rollback protection, holder proof and live use remain open.
+
+## CORE-C.2D.3E · Independent holder proof
+
+**Status** · Candidate, 23 December 2026. Provision the private holder key
+and exact session and intent scope independently. Require a fresh response
+on the presenting connection and two agreeing authority and witness
+comparisons in the [private procedure](authority-witness/CORE_C_2D3E.md).
+A match establishes scoped signing-key control in the lab. Keep human
+appointment, delegation, consent, operation approval, current authority,
+offline use, recovery and clone resolution under separate review.
