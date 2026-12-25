@@ -468,3 +468,14 @@ exclusive role separate from the holder proof. Require exact prior Life,
 binding and activation bytes, new runtime and role generation, plus
 independent History evidence. No automatic transfer, new identity,
 activation, role lease, History commit, grant or physical operation.
+
+## CORE-C.2D.5 · Offline authority and bounded continuity
+
+**Status** · Candidate, 25 December 2026. Preserve independent emergency
+safety. Unavailable current authority holds every privileged use. Allow
+only the [bounded lab comparison](identity/CORE_C_2D5.md) of one fixed
+source fragment under a separate, preselected session policy. Consume
+the reservation before loss. Never restore the budget, infer revocation
+from silence, inherit an approval or replay work on return. Recheck
+current evidence independently. Retain denials through the existing
+owners. Keep operational admission and C.2E consumer review open.

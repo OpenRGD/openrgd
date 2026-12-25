@@ -13,6 +13,7 @@ All notable changes to the OpenRGD repository and Python toolchain are documente
 
 ### Added
 
+- [Core-C offline authority and bounded continuity](docs/reconciliation/identity/CORE_C_2D5.md) limits one private diagnostic session to a fixed local source comparison. Loss, expiry, process restart and re-entry never authorize an operation. Fresh holder and peer comparisons remain separate from ordered denial intake.
 - [Core-C identity recovery and clone conflicts](docs/reconciliation/identity/CORE_C_2D4.md) retains signed loss or conflicting instance evidence. The private lab checks independent retirement of previous presenters, fresh key possession and the exact History checkpoint for an optional exclusive role restore. No identity, role or grant is issued.
 - [Core-C independent holder proof](docs/reconciliation/authority-witness/CORE_C_2D3E.md) checks one fresh signature over a private session and intent commitment between two authority and witness comparisons. The candidate reports key possession only. No human appointment, operation approval or operational grant follows.
 - [Core-C root rotation and compromise recovery](docs/reconciliation/authority-witness/CORE_C_2D3D.md) tests planned succession with outgoing and incoming quorums. An independent recovery quorum can quarantine one consumer and authorize a separate replacement while preserving prior denials and witness history.

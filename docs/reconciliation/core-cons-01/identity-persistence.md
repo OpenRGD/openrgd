@@ -153,6 +153,12 @@ fencing and a new proof are required to review a replacement. A separate
 restore comparison binds the exact checkpoint and History watermark.
 Operational recovery, offline bounds and consumer conformance remain open.
 
+[C.2D.5](../identity/CORE_C_2D5.md) tests a single preselected,
+session-scoped source comparison across a partition. Fresh online
+evidence, denial delivery, independent safety and effect approval
+remain separate. No offline positive authority. C.2E still needs
+independent consumer evidence under the owners' actual contracts.
+
 | Entries | Evidence and remaining review |
 |---|---|
 | DUR-01–09 and DUR-15–17 · D.2 | Review the owner fixes, 71 fault tests and 94 process and control tests. Check cleanup diagnostics and the separation between a visible file, a local response and a peer receipt. |

@@ -36,11 +36,13 @@ jobs:
       matrix:
         python: ['3.10', '3.12']
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - &checkout-core
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - &checkout-periph
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: OpenRGD/rgd-periph
           ref: a17c841a21755aa3c72fc8a4d3137937b52137c8
@@ -52,7 +54,8 @@ jobs:
           ref: 6950697e5f1cc785800db2f5d82b4d5036e358a8
           path: .upstream/periph-parity
           persist-credentials: false
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+      - &setup-python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: ${{ matrix.python }}
       - name: Verify the original reviews and the proposed integration
@@ -188,7 +191,8 @@ jobs:
           git diff --exit-code "$parent" HEAD -- \
             tests_identity/witness_durability/{cold_open,restart_owners,restart_history,restart_exchange}.py \
             docs/reconciliation/witness-durability/CORE_C_2D3A32D3.md
-      - name: Exact owner dependency lock and existing DSSE library
+      - &install-owner-lock
+        name: Exact owner dependency lock and existing DSSE library
         env:
           MATRIX_PYTHON: ${{ matrix.python }}
         run: |
@@ -201,51 +205,6 @@ jobs:
           python -m pip install --require-hashes --only-binary=:all: --no-deps -r "$lock"
           python -m pip install 'securesystemslib[crypto]==1.6.0'
           python -m pip check
-      - name: Verify identity recovery, conflicting instances and exclusive role restores
-        env:
-          PYTHONPATH: ${{ github.workspace }}/.upstream/periph
-          CORE_B_SCHEMA: ${{ github.workspace }}/contracts/kernel/v0.1.0/schemas/kernel-goal-effect.schema.json
-        run: |
-          set -eo pipefail
-          prior=77b433617e662402c4b16c1734f73ee9223f69f3
-          git merge-base --is-ancestor "$prior" HEAD
-          git diff --exit-code "$prior" HEAD -- \
-            contracts/identity tests_identity docs/reconciliation/authority-witness \
-            docs/reconciliation/identity \
-            ':(exclude)contracts/identity/identity-recovery' \
-            ':(exclude)tests_identity/identity_recovery' \
-            ':(exclude)docs/reconciliation/identity/CORE_C_2D4.md'
-          lab=tests_identity/identity_recovery
-          for flag in '' -O; do
-            for suite in policy:24 restore:19 integration:26 restart:15; do
-              log="$RUNNER_TEMP/recovery-${suite%:*}$flag.log"
-              python $flag "$lab/${suite%:*}.py" 2>&1 | tee "$log"
-              grep -q "^Ran ${suite#*:} tests in " "$log"
-              grep -Fxq 'OK' "$log"
-            done
-          done
-      - name: Verify independent holder possession between fresh authority and witness rounds
-        env:
-          PYTHONPATH: ${{ github.workspace }}/.upstream/periph
-          CORE_B_SCHEMA: ${{ github.workspace }}/contracts/kernel/v0.1.0/schemas/kernel-goal-effect.schema.json
-        run: |
-          set -eo pipefail
-          prior=62e1d69c42ce6c0973043a8b3e93e45e581cc772
-          git merge-base --is-ancestor "$prior" HEAD
-          git diff --exit-code "$prior" 77b433617e662402c4b16c1734f73ee9223f69f3 -- \
-            contracts/identity tests_identity docs/reconciliation/authority-witness \
-            ':(exclude)contracts/identity/holder-proof' \
-            ':(exclude)tests_identity/holder_proof' \
-            ':(exclude)docs/reconciliation/authority-witness/CORE_C_2D3E.md'
-          lab=tests_identity/holder_proof
-          for flag in '' -O; do
-            for suite in policy:26 possession:18 integration:27; do
-              log="$RUNNER_TEMP/holder-${suite%:*}$flag.log"
-              python $flag "$lab/${suite%:*}.py" 2>&1 | tee "$log"
-              grep -q "^Ran ${suite#*:} tests in " "$log"
-              grep -Fxq 'OK' "$log"
-            done
-          done
       - name: Verify root succession, independent recovery and persistent quarantine
         env:
           PYTHONPATH: ${{ github.workspace }}/.upstream/periph
@@ -550,3 +509,90 @@ jobs:
           for owner in periph periph-parity core-d1 core-d4 core-a4 core-a5 core-3c core-3c1 cal legacy ri core hierarchy history identity evol; do
             git -C ".upstream/$owner" diff --exit-code HEAD --
           done
+
+  continuity-review:
+    name: Core-C continuity on Python ${{ matrix.python }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12']
+    steps:
+      - *checkout-core
+      - *checkout-periph
+      - *setup-python
+      - *install-owner-lock
+      - name: Verify offline bounds, restart, re-entry and independent denial intake
+        env:
+          PYTHONPATH: ${{ github.workspace }}/.upstream/periph
+          CORE_B_SCHEMA: ${{ github.workspace }}/contracts/kernel/v0.1.0/schemas/kernel-goal-effect.schema.json
+        run: |
+          set -eo pipefail
+          prior=627d19faa3fa590a905f10be482a66cff9dfc843
+          git merge-base --is-ancestor "$prior" HEAD
+          test "$(git -C .upstream/periph rev-parse HEAD)" = a17c841a21755aa3c72fc8a4d3137937b52137c8
+          git diff --exit-code "$prior" HEAD -- \
+            contracts/identity tests_identity docs/reconciliation/authority-witness \
+            docs/reconciliation/identity docs/reconciliation/witness-durability \
+            ':(exclude)contracts/identity/offline-continuity' \
+            ':(exclude)tests_identity/offline_continuity' \
+            ':(exclude)docs/reconciliation/identity/CORE_C_2D5.md'
+          lab=tests_identity/offline_continuity
+          for flag in '' -O; do
+            for suite in policy:25 partition:26 reconnect:23 restart:20; do
+              log="$RUNNER_TEMP/offline-${suite%:*}$flag.log"
+              python $flag "$lab/${suite%:*}.py" 2>&1 | tee "$log"
+              grep -q "^Ran ${suite#*:} tests in " "$log"
+              grep -Fxq 'OK' "$log"
+            done
+          done
+      - name: Verify identity recovery, conflicting instances and exclusive role restores
+        env:
+          PYTHONPATH: ${{ github.workspace }}/.upstream/periph
+          CORE_B_SCHEMA: ${{ github.workspace }}/contracts/kernel/v0.1.0/schemas/kernel-goal-effect.schema.json
+        run: |
+          set -eo pipefail
+          prior=77b433617e662402c4b16c1734f73ee9223f69f3
+          git merge-base --is-ancestor "$prior" HEAD
+          git diff --exit-code "$prior" 627d19faa3fa590a905f10be482a66cff9dfc843 -- \
+            contracts/identity tests_identity docs/reconciliation/authority-witness \
+            docs/reconciliation/identity \
+            ':(exclude)contracts/identity/identity-recovery' \
+            ':(exclude)tests_identity/identity_recovery' \
+            ':(exclude)docs/reconciliation/identity/CORE_C_2D4.md'
+          lab=tests_identity/identity_recovery
+          for flag in '' -O; do
+            for suite in policy:24 restore:19 integration:26 restart:15; do
+              log="$RUNNER_TEMP/recovery-${suite%:*}$flag.log"
+              python $flag "$lab/${suite%:*}.py" 2>&1 | tee "$log"
+              grep -q "^Ran ${suite#*:} tests in " "$log"
+              grep -Fxq 'OK' "$log"
+            done
+          done
+      - name: Verify independent holder possession between fresh authority and witness rounds
+        env:
+          PYTHONPATH: ${{ github.workspace }}/.upstream/periph
+          CORE_B_SCHEMA: ${{ github.workspace }}/contracts/kernel/v0.1.0/schemas/kernel-goal-effect.schema.json
+        run: |
+          set -eo pipefail
+          prior=62e1d69c42ce6c0973043a8b3e93e45e581cc772
+          git merge-base --is-ancestor "$prior" HEAD
+          git diff --exit-code "$prior" 77b433617e662402c4b16c1734f73ee9223f69f3 -- \
+            contracts/identity tests_identity docs/reconciliation/authority-witness \
+            ':(exclude)contracts/identity/holder-proof' \
+            ':(exclude)tests_identity/holder_proof' \
+            ':(exclude)docs/reconciliation/authority-witness/CORE_C_2D3E.md'
+          lab=tests_identity/holder_proof
+          for flag in '' -O; do
+            for suite in policy:26 possession:18 integration:27; do
+              log="$RUNNER_TEMP/holder-${suite%:*}$flag.log"
+              python $flag "$lab/${suite%:*}.py" 2>&1 | tee "$log"
+              grep -q "^Ran ${suite#*:} tests in " "$log"
+              grep -Fxq 'OK' "$log"
+            done
+          done
+      - name: Confirm continuity inputs remain unchanged
+        run: |
+          git diff --exit-code HEAD --
+          git -C .upstream/periph diff --exit-code HEAD --
