@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:uuid:ad3a2aa1-1b72-456d-88ca-6e633939b4bf",
+  "title": "Private independently provisioned holder scope (synthetic candidate)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_type",
+    "purpose",
+    "holder_key",
+    "credential_epoch",
+    "selection_sha256",
+    "recovery_policy_sha256",
+    "statement_policy_sha256",
+    "session_sha256",
+    "presenter_tls_sha256",
+    "verifier_tls_sha256",
+    "intent",
+    "issued_at_s",
+    "expires_at_s",
+    "identity_verified",
+    "holder_verified",
+    "current_authority_verified",
+    "operation_approved",
+    "grants_authority",
+    "actuation_enabled"
+  ],
+  "properties": {
+    "schema_version": {"const": "openrgd_holder_proof_v0.1-candidate"},
+    "record_type": {"const": "LocalHolderPolicy"},
+    "purpose": {"const": "HOLDER_KEY_REVIEW_ONLY"},
+    "holder_key": {"$ref": "#/$defs/key"},
+    "credential_epoch": {"$ref": "#/$defs/positive"},
+    "selection_sha256": {"$ref": "#/$defs/digest"},
+    "recovery_policy_sha256": {"$ref": "#/$defs/digest"},
+    "statement_policy_sha256": {"$ref": "#/$defs/digest"},
+    "session_sha256": {"$ref": "#/$defs/digest"},
+    "presenter_tls_sha256": {"$ref": "#/$defs/digest"},
+    "verifier_tls_sha256": {"$ref": "#/$defs/digest"},
+    "intent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "owner_ref",
+        "verifier_ref",
+        "audience_ref",
+        "required_scope",
+        "operation_sha256"
+      ],
+      "properties": {
+        "owner_ref": {"$ref": "#/$defs/ref"},
+        "verifier_ref": {"$ref": "#/$defs/ref"},
+        "audience_ref": {"$ref": "#/$defs/ref"},
+        "required_scope": {"$ref": "#/$defs/ref"},
+        "operation_sha256": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "issued_at_s": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "expires_at_s": {"$ref": "#/$defs/positive"},
+    "identity_verified": {"const": false},
+    "holder_verified": {"const": false},
+    "current_authority_verified": {"const": false},
+    "operation_approved": {"const": false},
+    "grants_authority": {"const": false},
+    "actuation_enabled": {"const": false}
+  },
+  "$defs": {
+    "positive": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "key": {"$ref": "urn:uuid:045c0aa2-a8ff-4c6f-9049-a7e2f9852a6b#/$defs/Key"},
+    "digest": {"$ref": "urn:uuid:045c0aa2-a8ff-4c6f-9049-a7e2f9852a6b#/$defs/Digest"},
+    "ref": {"$ref": "urn:uuid:045c0aa2-a8ff-4c6f-9049-a7e2f9852a6b#/$defs/Ref"}
+  }
+}

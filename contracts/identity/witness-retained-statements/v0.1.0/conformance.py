@@ -253,16 +253,18 @@ class Tests(unittest.TestCase):
             x=self.reviewer();a=self.issuer(x)
             with patch.object(Envelope,"sign",side_effect=AssertionError):
                 self.deny(lambda:self.issue(store,a),"HOLD_OBSERVED_CONFLICT")
-    def test_reopened_conflict_limit_not_claimed_conflict_free(self):
+    def test_recovered_conflict_refuses_issuance_before_signing(self):
         f=self.f
         with f.open(self.pin) as store:
             self.pin=f.append(store,f.successor(),self.pin)["ledger_state_sha256"]
-            self.deny(lambda:f.append(store,f.successor("REVOKED",record_id="fixture:branch"),self.pin),"HOLD_EQUIVOCATION")
-        with f.open(self.pin) as store:
-            x,out=self.exchange(store);row=e.record(out.evidence_raw)
-            self.assertEqual(row["knowledge"]["conflict_knowledge"],"NOT_ESTABLISHED")
-            self.assertFalse(row["knowledge"]["durable_conflict_history_verified"])
-            self.inert(self.check(x,out))
+            with self.assertRaisesRegex(l.ConflictHeld, "^HOLD_EQUIVOCATION$") as caught:
+                f.append(store,f.successor("REVOKED",record_id="fixture:branch"),self.pin)
+        self.deny(lambda:f.open(self.pin),"RETAINED_LEDGER_PIN_MISMATCH")
+        with f.recover(self.pin,caught.exception.pins) as store:
+            x=self.reviewer();a=self.issuer(x)
+            with patch.object(Envelope,"sign",side_effect=AssertionError) as signer:
+                self.deny(lambda:self.issue(store,a),"HOLD_OBSERVED_CONFLICT")
+                signer.assert_not_called()
     def test_signing_callback_cannot_reenter_ledger_or_close(self):
         with self.f.open(self.pin) as store:
             x=self.reviewer();a=self.issuer(x);original=Envelope.sign

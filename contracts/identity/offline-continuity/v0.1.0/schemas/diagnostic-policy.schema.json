@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:uuid:b11d331b-c388-486a-88be-b542d723b729",
+  "title": "One independently selected session for private provisional diagnostics",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_type",
+    "purpose",
+    "runtime_sha256",
+    "fragment_sha256",
+    "context_sha256",
+    "enrollment_sha256",
+    "state_sha256",
+    "issued_at_s",
+    "expires_at_s",
+    "max_elapsed_ms",
+    "max_checks",
+    "identity_verified",
+    "current_authority_verified",
+    "continuity_verified",
+    "operation_approved",
+    "grants_authority",
+    "actuation_enabled"
+  ],
+  "properties": {
+    "schema_version": {"const": "openrgd_offline_continuity_v0.1-candidate"},
+    "record_type": {"const": "LocalDiagnosticPolicy"},
+    "purpose": {"const": "COMPARE_ONE_LOCAL_SOURCE_FRAGMENT"},
+    "runtime_sha256": {"$ref": "#/$defs/digest"},
+    "fragment_sha256": {"$ref": "#/$defs/digest"},
+    "context_sha256": {"$ref": "#/$defs/digest"},
+    "enrollment_sha256": {"$ref": "#/$defs/digest"},
+    "state_sha256": {"$ref": "#/$defs/digest"},
+    "issued_at_s": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "expires_at_s": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "max_elapsed_ms": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 60000
+    },
+    "max_checks": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8
+    },
+    "identity_verified": {"const": false},
+    "current_authority_verified": {"const": false},
+    "continuity_verified": {"const": false},
+    "operation_approved": {"const": false},
+    "grants_authority": {"const": false},
+    "actuation_enabled": {"const": false}
+  },
+  "$defs": {
+    "digest": {"$ref": "urn:uuid:045c0aa2-a8ff-4c6f-9049-a7e2f9852a6b#/$defs/Digest"}
+  }
+}
