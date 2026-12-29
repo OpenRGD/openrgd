@@ -22,8 +22,11 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Protect existing contracts
         run: |
-          git diff --exit-code 279cbdf187c7711d0d6843aef8eb7a225bda14b7 HEAD -- spec standard src contracts/module-vocabulary contracts/module-publication contracts/release-ledger contracts/release-admission contracts/module-planning pyproject.toml
-          git diff --check 279cbdf187c7711d0d6843aef8eb7a225bda14b7 HEAD
+          # MOD-DIST-01B.1 pins the shared writer adapter separately.
+          test "$(git rev-parse HEAD:contracts/release-admission/v0.1.0/admission.py)" = 6fb6649158798005c63059850291a6bc5b25e528
+          git diff --exit-code 279cbdf187c7711d0d6843aef8eb7a225bda14b7 HEAD -- spec standard src contracts/module-vocabulary contracts/module-publication contracts/release-ledger contracts/release-admission contracts/module-planning pyproject.toml ':(exclude)contracts/release-admission/v0.1.0/admission.py'
+          git diff --check 279cbdf187c7711d0d6843aef8eb7a225bda14b7 HEAD -- contracts/manager-service
+          git diff --check "${{ github.event.pull_request.base.sha }}" HEAD
       - run: python -m pip install jsonschema==4.23.0
       - name: Wire conformance
         env:
