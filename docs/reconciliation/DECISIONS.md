@@ -345,3 +345,13 @@ uses the existing publication envelope and the R04 replay alongside a
 two-file custom producer. Treat service entry points as descriptive evidence.
 Keep PERIPH admission on hold and all installation and lifecycle boundaries
 unchanged. This is a request for owner review under the candidate process.
+
+## MOD-DIST-01B.1 · Projected build provenance
+
+**Proposed candidate · 29 December 2026.** Reuse the eight EXT packages in
+[Core #69](core-cons-01/ext-integration.md) and the existing source projection.
+The [new build profile](../../contracts/build-provenance/v0.2.0/README.md)
+binds the projected materials and outputs. A distinct writer context feeds
+the existing evidence checks and preview record. Retain the whole-tree
+verifier, all consumer schemas, owner roles and default install restrictions.
+The R04 production and service decisions remain open.

@@ -1,0 +1,18 @@
+{
+  "package": "openrgd-build-provenance",
+  "version": "0.2.0",
+  "maturity": "candidate",
+  "normative": false,
+  "accepted": false,
+  "stable_release_allowed": false,
+  "runtime_implemented": false,
+  "publication_implemented": false,
+  "scope": "PROJECTED_PASSIVE_COMMAND_BUILD_REVIEW",
+  "decision": "MOD-DIST-01B.1",
+  "promotion_requires": [
+    "Independent producer and consumer review",
+    "Authenticated current builder policy, evidence retention and revocation",
+    "Isolated build execution and complete environment qualification",
+    "Explicit governance acceptance"
+  ]
+}
