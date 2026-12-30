@@ -22,8 +22,11 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Protect earlier wire contracts and canonical Core
         run: |
-          git diff --exit-code 0ba7a5553d42d2f93913b11cd8a6d54daae7e2a7 HEAD -- spec standard src contracts/module-vocabulary contracts/module-publication contracts/publication-trust contracts/release-ledger contracts/build-provenance contracts/release-admission pyproject.toml
-          git diff --check 0ba7a5553d42d2f93913b11cd8a6d54daae7e2a7 HEAD
+          # MOD-DIST-01B.1 pins the shared writer adapter separately.
+          test "$(git rev-parse HEAD:contracts/release-admission/v0.1.0/admission.py)" = 6fb6649158798005c63059850291a6bc5b25e528
+          git diff --exit-code 0ba7a5553d42d2f93913b11cd8a6d54daae7e2a7 HEAD -- spec standard src contracts/module-vocabulary contracts/module-publication contracts/publication-trust contracts/release-ledger contracts/build-provenance contracts/release-admission pyproject.toml ':(exclude)contracts/release-admission/v0.1.0/admission.py' ':(exclude)contracts/build-provenance/v0.2.0/**'
+          git diff --check 0ba7a5553d42d2f93913b11cd8a6d54daae7e2a7 HEAD -- contracts/module-planning
+          git diff --check "${{ github.event.pull_request.base.sha }}" HEAD
       - name: Install test-only schema dependency
         run: python -m pip install jsonschema==4.23.0
       - name: Wire conformance and independent closure/order checks

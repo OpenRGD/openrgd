@@ -143,7 +143,7 @@ def verify_projected_build(*, policy_raw, attestation_raw, local_repository, pro
         raise ProvenanceError("PROJECTED_BUILD_REJECTED") from exc
 
 
-def bound_report(context, receipt, review, proposal):
+def bound_report(context, receipt, review, release):
     """Check links in the trusted writer's v0.2 context. The catalog stays v0.1."""
     from catalog_contract import key, need
     from ledger_contract import decode
@@ -156,11 +156,16 @@ def bound_report(context, receipt, review, proposal):
          and cp["event_sha256"] == receipt["previous_event_sha256"]
          and digest(encode(cp)) == intake["ledger_checkpoint_sha256"],
          "PROJECTION_CHECKPOINT_MISMATCH")
+    for k in ("trusted_root_sha256", "timestamp_sha256"):
+        proposal.validate(proposal.PUB + "#/$defs/Digest", intake[k], "PROJECTED_TRUST_PIN")
+    need(all(type(intake[k]) is int and intake[k] > 0 for k in ("timestamp_version", "snapshot_version")),
+         "PROJECTED_TRUST_VERSION")
     suffix = f'{prov["module_id"]}/{prov["module_version"]}.json'
     need(context["profile"] == CONTEXT and intake["status"] == "ADMITTED_FOR_REVIEW_ONLY"
          and intake["recipe"] == passive.RECIPE and intake["projection_profile"] == reconcile.PROFILE
          and intake["namespace"] == review["publisher_namespace"] and key(intake) == key(prov)
-         and intake["source"] == proposal["source_claim"]
+         and intake["source"] == release["source_claim"]
+         and intake["selected_inputs"] == 2 and intake["generated_outputs"] == 6
          and intake["registry_review_sha256"] == receipt["evidence_sha256"]
          and intake["projection_target"] == "projections/" + suffix
          and context["build_review_target"] == "build-reviews/" + suffix
@@ -168,11 +173,12 @@ def bound_report(context, receipt, review, proposal):
          and all(intake[k] == prov[k] for k in ("projection_sha256","inspection_sha256","proposal_sha256"))
          and all(intake[k] is True for k in ("publisher_delegation_verified","registry_review_target_verified",
                                              "reference_bytes_matched","projection_target_verified"))
-         and all(intake[k] is False for k in ("release_admitted","publication_committed","installable",
+         and all(intake[k] is False for k in ("build_provenance_verified","dependency_resolution_verified",
+                                              "release_admitted","publication_committed","installable",
                                               "host_compatibility_verified","grants_authority")),
          "PROJECTED_INTAKE_MISMATCH")
-    need(len(proposal["artifact_commitments"]) == 1
+    need(len(release["artifact_commitments"]) == 1
          and intake["wheel_filename"] == prov["artifact_filename"]
-         and intake["wheel_size_bytes"] == prov["artifact_size_bytes"] == proposal["artifact_commitments"][0]["size_bytes"]
+         and intake["wheel_size_bytes"] == prov["artifact_size_bytes"] == release["artifact_commitments"][0]["size_bytes"]
          and intake["wheel_sha256"] == prov["artifact_sha256"], "PROJECTED_ARTIFACT_MISMATCH")
     return prov
