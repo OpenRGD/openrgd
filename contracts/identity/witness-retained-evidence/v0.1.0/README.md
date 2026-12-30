@@ -1,5 +1,8 @@
 # CORE-C.2D.3A.3.2C.1 — Retained Head & Source Evidence Contract
 
+**Current candidate · 3A.3.3.** [Conflict recovery](../../../../docs/reconciliation/witness-durability/CORE_C_2D3A33.md)
+supersedes the historical volatile behavior under #58. A recovered hold projects as `OBSERVED_IN_HANDLE`. The C.1 wire retains its original limits on completeness.
+
 **Candidate / non-normative / private unsigned local comparison only.** Stacked on exact [Core #58](https://github.com/OpenRGD/openrgd/pull/58) `cb365cd1c285f5c8f493b5c64df796b47d01b508`, [CI 46764990838](https://github.com/OpenRGD/openrgd/actions/runs/46764990838) SUCCESS, 417 distinct prior methods. This is the first deliberately bounded step of durable witness statements. No statement signer, response endpoint, independent source acquisition, new ledger/registry, requester authentication, disclosure, permission, operational trust or deployment. Preserve exact 3A.3.2B/2A/3.1/3A.2 and earlier schemas, validators and pins.
 
 ## 1. Three propositions, not one certificate

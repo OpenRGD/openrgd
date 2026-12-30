@@ -1,0 +1,19 @@
+{
+  "package": "openrgd-source-projection",
+  "version": "0.2.0",
+  "maturity": "candidate",
+  "normative": false,
+  "accepted": false,
+  "stable_release_allowed": false,
+  "scope": "OFFLINE_PASSIVE_PYTHON_COMMAND_REVIEW",
+  "runtime_implemented": false,
+  "publication_implemented": false,
+  "predecessor": "source-projection/v0.1.0",
+  "decision": "MOD-DIST-01A",
+  "promotion_requires": [
+    "Independent producer and consumer review",
+    "Reconciled source projection, toolchain and authenticated provenance",
+    "Compatibility rules and negative conformance",
+    "Explicit governance acceptance"
+  ]
+}

@@ -2,6 +2,16 @@
 
 **Candidate / non-normative / Linux offline filesystem lab only.** Stacked on exact [Core #51](https://github.com/OpenRGD/openrgd/pull/51) `470d98ebb33ec92d27db46828dda7762d9dc8740`. Preserve C2D.1 hierarchy, C2C trust and C2B binding schemas, validators and historical pins. No operational authority, issuer, key custody, network service, grant, identity enrollment, production trust store or deployment.
 
+## 3B ordered terminal replay
+
+The direct rules below apply when `denial_history` is absent. The
+[3B candidate](../../../../docs/reconciliation/authority-witness/CORE_C_2D3B.md) also accepts
+an explicitly selected sequence of original signed intermediate envelopes
+to retain a terminal denial. Every transition must satisfy the direct
+predecessor rules. All intermediate checks run in memory under the owner
+lock. Only the final REVOKED or WITHDRAWN checkpoint can replace the
+snapshot. The file format and exact retry rules are unchanged.
+
 ## Owner reconciliation
 
 - D.1 [CI 46708451065](https://github.com/OpenRGD/openrgd/actions/runs/46708451065) SUCCESS, 49 actual signature tests + 169 retained methods. Reuse actual D.1 signature/quorum/key-role, typed refs and time primitives and its complete positive reviewer. D.1 intentionally rejects revoked/withdrawn states for positive review; this increment separately validates signed **negative** status for retention. It cannot require a revoked holder to authenticate in order to remember a denial.

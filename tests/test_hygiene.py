@@ -154,7 +154,20 @@ def test_identity_schema_ids_and_references_resolve_offline() -> None:
         targets[expected] = schema
         occurrences += raw.casefold().count(domain)
         collect(schema)
-    assert (len(targets), len(references), occurrences) == (11, 144, 155)
+    assert (len(targets), len(references), occurrences) == (12, 147, 159)
+    # The conflict record reuses the whole private ledger and its signed
+    # entry shape. Only these two references point outside named definitions.
+    prefix = f"https://{domain}/contracts/identity/witness-checkpoint-ledger/v0.1.0/"
+    ledger = prefix + "ledger.schema.json"
+    entry = ledger + "#/properties/entries/items"
+    conflict = targets[prefix + "conflict.schema.json"]["properties"]
+    assert conflict["ledger"] == {"$ref": ledger}
+    assert conflict["incoming"] == {"$ref": entry}
+    assert targets[ledger]["properties"]["entries"]["items"]["type"] == "object"
+    for ref in (ledger, entry):
+        assert references.count(ref) == 1
+        references.remove(ref)
+    assert len(references) == 145
     for ref in references:
         uri, separator, name = ref.partition("#/$defs/")
         assert separator and name in targets[uri]["$defs"]

@@ -1,5 +1,8 @@
 # CORE-C.2D.3A.3.2C.3 — Disclosure Boundaries & Statement Conformance
 
+**Current candidate · 3A.3.3.** [Conflict recovery](../../../../docs/reconciliation/witness-durability/CORE_C_2D3A33.md)
+supersedes the historical volatile behavior under #58. A recovered conflict blocks the private comparison before signing. The report discloses zero bytes.
+
 **Candidate / non-normative / private offline zero-disclosure lab.** Stacked on exact [Core #60](https://github.com/OpenRGD/openrgd/pull/60) `1128bbf6b3b6c0b6a3959ee70b2b7a1af96f0289`, [CI 46920801329](https://github.com/OpenRGD/openrgd/actions/runs/46920801329) SUCCESS (480 distinct prior methods). This is a local conformance composition, not a disclosure service, current authority, actual consent, authenticated requester, legal assessment, retention enforcement or grant. All earlier source and owner pins unchanged.
 
 ## 1. Ethical separation of powers

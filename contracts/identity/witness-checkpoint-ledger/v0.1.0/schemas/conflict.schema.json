@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openrgd.org/contracts/identity/witness-checkpoint-ledger/v0.1.0/conflict.schema.json",
+  "title": "Local retained checkpoint conflict (candidate)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "record_type", "purpose", "ledger", "ledger_state_sha256",
+    "incoming", "reason", "grants_authority", "actuation_enabled"
+  ],
+  "properties": {
+    "schema_version": {"const": "openrgd_witness_conflict_v0.1-candidate"},
+    "record_type": {"const": "LocalWitnessCheckpointConflict"},
+    "purpose": {"const": "IDENTITY_STATE_REVIEW"},
+    "ledger": {
+      "$ref": "https://openrgd.org/contracts/identity/witness-checkpoint-ledger/v0.1.0/ledger.schema.json"
+    },
+    "ledger_state_sha256": {
+      "$ref": "https://openrgd.org/contracts/identity/provider-trust/v0.1.0/provider-trust.schema.json#/$defs/Digest"
+    },
+    "incoming": {
+      "$ref": "https://openrgd.org/contracts/identity/witness-checkpoint-ledger/v0.1.0/ledger.schema.json#/properties/entries/items"
+    },
+    "reason": {
+      "enum": ["HOLD_EQUIVOCATION", "HOLD_CHAIN_CONFLICT", "HOLD_TERMINAL_CONFLICT"]
+    },
+    "grants_authority": {"const": false},
+    "actuation_enabled": {"const": false}
+  }
+}

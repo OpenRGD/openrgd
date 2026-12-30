@@ -1,0 +1,315 @@
+{
+  "format": "openrgd-witness-durability-review-v1",
+  "date": "2026-12-22",
+  "profile": "linux_private_local_processes",
+  "maturity": "candidate",
+  "operational": "HOLD",
+  "independent_review": "PENDING",
+  "normative": false,
+  "accepted": false,
+  "extraction_approved": false,
+  "grants_authority": false,
+  "actuation_enabled": false,
+  "disclosure_authorized": false,
+  "witness_durable_verified": false,
+  "current_authority_verified": false,
+  "power_loss_verified": false,
+  "external_rollback_protection_verified": false,
+  "sources": [
+    {
+      "phase": "D.1",
+      "pr": 65,
+      "head": "96e2b2ea5ce0814ca56340cf04ce913afcc642fc",
+      "run": 47647680175,
+      "python310": 146076283038,
+      "python312": 146076283345
+    },
+    {
+      "phase": "D.2",
+      "pr": 75,
+      "head": "811fcfb53a65542a1e4b02b7fd97d82260a171df",
+      "run": 50926657753,
+      "python310": 157208349087,
+      "python312": 157208348793
+    },
+    {
+      "phase": "D.3",
+      "pr": 76,
+      "head": "1e12b471349fb32f070a9505e5198fbec4099fcb",
+      "run": 51060224433,
+      "python310": 157654317747,
+      "python312": 157654317180
+    }
+  ],
+  "methods_per_invocation": {
+    "write_faults": 71,
+    "process_crash": 94,
+    "restart_owners": 31,
+    "restart_history": 13,
+    "restart_exchange": 10,
+    "integrated_durability": 22
+  },
+  "file_comparison": {
+    "observer": "6950697e5f1cc785800db2f5d82b4d5036e358a8",
+    "writer_blobs": {
+      "CORE_TRUST": "ef9f74d9b4d9f53e6c06c0d6eb87ca6b2ce8edd3",
+      "CORE_REGISTRATION": "51f6f6b845cc26808b1a965476bb0355744dfbae",
+      "CORE_LEDGER": "e737f1a0f0c2aeda34999c323b04939b5b13b11c"
+    },
+    "historical": {
+      "PASS": 44,
+      "FAIL": 28,
+      "UNSUPPORTED": 40,
+      "UNOBSERVABLE": 8
+    },
+    "candidate": {
+      "PASS": 47,
+      "FAIL": 25,
+      "UNSUPPORTED": 40,
+      "UNOBSERVABLE": 8
+    },
+    "core_changes": {
+      "FILE-13": "PASS",
+      "FILE-16": "PASS",
+      "FILE-17": "FAIL",
+      "FILE-18": "PASS",
+      "FILE-28": "FAIL"
+    },
+    "check_retained_target": [
+      "FILE-02",
+      "FILE-13",
+      "FILE-14",
+      "FILE-15",
+      "FILE-16",
+      "FILE-17",
+      "FILE-18",
+      "FILE-28",
+      "FILE-29"
+    ]
+  },
+  "surfaces": [
+    {
+      "id": "DUR-01",
+      "lab": "OBSERVED",
+      "operational": "HOLD",
+      "observed": "Interrupted creation does not authorize a new initialization.",
+      "remaining": "Review partial directories before any recovery.",
+      "evidence": [
+        "write_faults.test_initialization_errors_never_reprovision",
+        "process_crash.test_ledger_init_before_parent_sync"
+      ]
+    },
+    {
+      "id": "DUR-02",
+      "lab": "OBSERVED",
+      "operational": "HOLD",
+      "observed": "Lock substitution and reentry interrupt the tested access paths.",
+      "remaining": "Keep the cooperating single-owner and private directory assumptions.",
+      "evidence": [
+        "write_faults.test_lock_or_name_substitution_faults_owner",
+        "write_faults.test_reentry_during_write_cannot_inspect_or_close_the_owner"
+      ]
+    },
+    {
+      "id": "DUR-03",
+      "lab": "LIMIT_OBSERVED",
+      "operational": "HOLD",
+      "observed": "An unsafe name blocks cleanup. A matching private regular file at the reserved name has no independent provenance.",
+      "remaining": "Require a trusted directory and independent review of ambiguous stages.",
+      "evidence": [
+        "write_faults.test_collision_and_lost_create_do_not_unlink_a_stage",
+        "integrated_durability.test_reserved_name_does_not_establish_origin",
+        "integrated_durability.test_registration_cleanup_before_unlink",
+        "write_faults.test_cleanup_error_on_verified_reopen_preserves_primary_state"
+      ]
+    },
+    {
+      "id": "DUR-04",
+      "lab": "OBSERVED",
+      "operational": "HOLD",
+      "observed": "Incomplete progress and mismatched stage bytes preserve the prior target.",
+      "remaining": "Review the remaining differences from portable write progress semantics.",
+      "evidence": [
+        "write_faults.test_original_one_byte_injector_now_stops_before_replace",
+        "write_faults.test_ledger_false_full"
+      ]
+    },
+    {
+      "id": "DUR-05",
+      "lab": "OBSERVED",
+      "operational": "HOLD",
+      "observed": "Failure before file sync leaves the prior state and requires a verified reopen.",
+      "remaining": "Only the owner can reconcile a pending stage.",
+      "evidence": [
+        "write_faults.test_registration_before_file_sync",
+        "integrated_durability.test_trust_cleanup_after_unlink"
+      ]
+    },
+    {
+      "id": "DUR-06",
+      "lab": "OBSERVED",
+      "operational": "HOLD",
+      "observed": "The predecessor survives interruption before replacement. The other store may already have advanced.",
+      "remaining": "Resolve each owner independently. A multi-store receipt is unavailable.",
+      "evidence": [
+        "integrated_durability.test_trust_second_before_replace",
+        "integrated_durability.test_ledger_second_before_replace"
+      ]
+    },
+    {
+      "id": "DUR-07",
+      "lab": "OBSERVED",
+      "operational": "HOLD",
+      "observed": "The new file can be visible before directory sync. The stale pin fails.",
+      "remaining": "Review external reference custody before treating visibility as a durable fact.",
+      "evidence": [
+        "restart_owners.test_registration_after_replace",
+        "integrated_durability.test_ledger_second_after_replace"
+      ]
+    },
+    {
+      "id": "DUR-08",
+      "lab": "OBSERVED",
+      "operational": "HOLD",
+      "observed": "A result can be lost between owner return and caller receipt.",
+      "remaining": "A peer acknowledgement would require a separately defined protocol.",
+      "evidence": [
+        "restart_owners.test_ledger_owner_returned",
+        "integrated_durability.test_trust_second_owner_returned"
+      ]
+    },
+    {
+      "id": "DUR-09",
+      "lab": "OBSERVED",
+      "operational": "HOLD",
+      "observed": "Primary failure survives a secondary close error. An interrupted cleanup can require another verified reopen.",
+      "remaining": "Keep the stage for owner review after a failed write. Shared cleanup semantics remain open.",
+      "evidence": [
+        "write_faults.test_owner_close_does_not_mask_write_failure_or_retry_a_descriptor",
+        "integrated_durability.test_ledger_cleanup_after_sync"
+      ]
+    },
+    {
+      "id": "DUR-10",
+      "lab": "OBSERVED",
+      "operational": "HOLD",
+      "observed": "A correct external reference and successful resync are required. A changed retry target faults its handle.",
+      "remaining": "No automatic reset or reconstruction of a missing reference.",
+      "evidence": [
+        "restart_owners.test_registration_lost_at_second_clock_sample",
+        "restart_owners.test_trust_changed_during_retry",
+        "restart_owners.test_ledger_directory_resync"
+      ]
+    },
+    {
+      "id": "DUR-11",
+      "lab": "OBSERVED",
+      "operational": "HOLD",
+      "observed": "Extending the registry cannot silently migrate the original ledger.",
+      "remaining": "Require explicit review of any ledger migration.",
+      "evidence": [
+        "restart_history.test_trust_registry_ledger_010",
+        "restart_history.test_trust_registry_ledger_111"
+      ]
+    },
+    {
+      "id": "DUR-12",
+      "lab": "LIMIT_OBSERVED",
+      "operational": "HOLD",
+      "observed": "A jointly restored file and reference can match. A new path can duplicate a lane.",
+      "remaining": "Independent latest-state custody and enrollment remain open under 3A.4 and 3B.",
+      "evidence": [
+        "restart_history.test_duplicate_path_does_not_replace_retained_revocation",
+        "restart_owners.test_trust_rollback",
+        "restart_history.test_trust_registry_ledger_000"
+      ]
+    },
+    {
+      "id": "DUR-13",
+      "lab": "OBSERVED",
+      "operational": "HOLD",
+      "observed": "The terminal slot, stored denials and predecessor order survive tested retries and real capacity limits.",
+      "remaining": "Review missing history and unretained denials under 3A.3.3 and 3B.",
+      "evidence": [
+        "restart_history.test_real_ledger_limit_reserves_terminal_slot",
+        "restart_history.test_real_registry_limit_preserves_every_entry",
+        "restart_history.test_missing_predecessor_cannot_be_filled_by_replay"
+      ]
+    },
+    {
+      "id": "DUR-14",
+      "lab": "LIMIT_OBSERVED",
+      "operational": "HOLD",
+      "observed": "A lost handle can lose conflict knowledge. Reopening returns NOT_ESTABLISHED.",
+      "remaining": "3A.3.3 must define durable conflict evidence and recovery.",
+      "evidence": [
+        "restart_exchange.test_unrecorded_conflict_returns_to_unknown"
+      ]
+    },
+    {
+      "id": "DUR-15",
+      "lab": "OBSERVED",
+      "operational": "HOLD",
+      "observed": "Replay failure faults the live owner. Old evidence fails after a head change.",
+      "remaining": "Private replay cannot verify the completeness of an external history.",
+      "evidence": [
+        "process_crash.test_replay_fault_discards_result_and_faults_live_handle",
+        "restart_exchange.test_prior_evidence_cannot_follow_new_terminal_head"
+      ]
+    },
+    {
+      "id": "DUR-16",
+      "lab": "OBSERVED",
+      "operational": "HOLD",
+      "observed": "Signing can precede process loss or later withdrawal. No result reaches the caller at the tested cut.",
+      "remaining": "Keep external issuance and key custody out of the private profile.",
+      "evidence": [
+        "process_crash.test_after_signature",
+        "process_crash.test_rule_withdrawal_after_signature",
+        "integrated_durability.test_trust_second_after_replace"
+      ]
+    },
+    {
+      "id": "DUR-17",
+      "lab": "OBSERVED",
+      "operational": "HOLD",
+      "observed": "Withheld private checks return zero disclosed bytes. A process exit can lose a completed local report.",
+      "remaining": "Independent disclosure authority, recipient and policy checks remain open.",
+      "evidence": [
+        "process_crash.test_rule_withdrawal_after_review",
+        "process_crash.test_after_report",
+        "integrated_durability.test_ledger_second_owner_returned"
+      ]
+    },
+    {
+      "id": "DUR-18",
+      "lab": "LIMIT_OBSERVED",
+      "operational": "HOLD",
+      "observed": "A fresh requester rejects old responses. There is no durable issuer request log. Registry clock history belongs to the handle.",
+      "remaining": "3A.4 needs independent time and replay assumptions.",
+      "evidence": [
+        "restart_exchange.test_old_statement_refused_by_new_requester",
+        "restart_exchange.test_issuer_has_no_durable_request_log",
+        "restart_exchange.test_registration_clock_history_is_local_to_handle"
+      ]
+    },
+    {
+      "id": "DUR-19",
+      "lab": "LIMIT_OBSERVED",
+      "operational": "HOLD",
+      "observed": "Two matching local stores cannot reveal an unreceived denial. Current authority remains unknown.",
+      "remaining": "3A.4 must establish an independent current source. Safety remains separately governed.",
+      "evidence": [
+        "integrated_durability.test_unreceived_denial_cannot_be_inferred_from_matching_stores"
+      ]
+    },
+    {
+      "id": "DUR-20",
+      "lab": "NOT_EXERCISED",
+      "operational": "HOLD",
+      "observed": "No device, kernel, power-cut or hostile-owner qualification was performed.",
+      "remaining": "Require separate storage and host qualification before stronger durability claims.",
+      "evidence": []
+    }
+  ]
+}

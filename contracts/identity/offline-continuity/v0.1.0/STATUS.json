@@ -1,0 +1,23 @@
+{
+  "maturity": "candidate",
+  "profile": "linux_private_offline_source_diagnostic",
+  "normative": false,
+  "accepted": false,
+  "runtime_implemented": false,
+  "stable_release_allowed": false,
+  "identity_verified": false,
+  "target_verified": false,
+  "holder_verified": false,
+  "current_authority_verified": false,
+  "witness_durable_verified": false,
+  "clock_qualified": false,
+  "disclosure_authorized": false,
+  "continuity_verified": false,
+  "operation_approved": false,
+  "role_granted": false,
+  "grants_authority": false,
+  "actuation_enabled": false,
+  "physical_execution_authorized": false,
+  "offline_grant_allowed": false,
+  "operational": "HOLD"
+}

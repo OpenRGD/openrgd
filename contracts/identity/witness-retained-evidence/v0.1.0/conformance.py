@@ -237,22 +237,23 @@ class Tests(unittest.TestCase):
             self.assertEqual(row["knowledge"]["conflict_knowledge"],"OBSERVED_IN_HANDLE")
             self.assertEqual(row["retained"]["head"]["checkpoint"]["sha256"],digest(cp))
             self.denied(lambda:self.compare(store,before),"RETAINED_EVIDENCE_MISMATCH")
-            self.assertEqual(f.bytes(),old)
+            self.assertEqual(canonical(f.state()["ledger"]),old)
             self.inert(row)
 
-    def test_conflict_after_reopen_unknown_not_conflict_free(self):
+    def test_recovered_conflict_remains_on_hold_in_restricted_projection(self):
         f=self.f
         with f.open(self.pin) as store:
             self.pin=f.append(store,f.successor(),self.pin)["ledger_state_sha256"]
-            self.denied(lambda:f.append(store,f.successor("REVOKED",record_id="fixture:branch"),self.pin),
-                        "HOLD_EQUIVOCATION")
+            with self.assertRaisesRegex(l.ConflictHeld, "^HOLD_EQUIVOCATION$") as caught:
+                f.append(store,f.successor("REVOKED",record_id="fixture:branch"),self.pin)
             held=record(self.derive(store))
-        with f.open(self.pin) as store:
+        self.denied(lambda:f.open(self.pin),"RETAINED_LEDGER_PIN_MISMATCH")
+        with f.recover(self.pin,caught.exception.pins) as store:
             row=record(self.derive(store))
             self.assertEqual(held["knowledge"]["conflict_knowledge"],"OBSERVED_IN_HANDLE")
-            self.assertEqual(row["knowledge"]["conflict_knowledge"],"NOT_ESTABLISHED")
+            self.assertEqual(row,held)
+            self.assertEqual(row["status"],"HOLD_OBSERVED_CONFLICT")
             self.inert(row)
-        # Characterization of volatile conflict history, not recovery.
 
     def test_gap_denial_not_fabricated_in_retained_head(self):
         f=self.f

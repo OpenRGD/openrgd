@@ -26,17 +26,27 @@ def project_admission(*,manifest_raw,proposal_raw,review_raw,receipt_raw,authori
              and receipt["authority_context_sha256"]==digest(authority_raw),"RECEIPT_COMMITMENT_MISMATCH")
         need(review["disposition"]=="REVIEWED_CANDIDATE" and m["module_id"].startswith(review["publisher_namespace"]+"."),
              "REVIEW_TARGET_MISMATCH")
-        need(c["profile"]=="TUF_AND_BUILD_PROVENANCE_REVIEW_CANDIDATE"
+        projected = c["profile"] == "TUF_AND_PROJECTED_BUILD_V02_CANDIDATE"
+        need((projected or c["profile"]=="TUF_AND_BUILD_PROVENANCE_REVIEW_CANDIDATE")
              and c["builder_key_separation_verified"] is True,"PROVENANCE_CONTEXT_REQUIRED")
         need(c["request_sha256"]==receipt["request_sha256"] and
              c["review_target_sha256"]==digest(review_raw),"CONTEXT_BINDING_MISMATCH")
         for k in ("publication_committed","installable","grants_authority"):
             need(c[k] is False,"CONTEXT_AUTHORITY_MISMATCH")
-        tuf=c["tuf_review_context"]
-        need(tuf["profile"]=="TUF_OFFLINE_REVIEW_CANDIDATE"
-             and tuf["request_sha256"]==receipt["request_sha256"]
-             and tuf["review_target_sha256"]==digest(review_raw),"TUF_CONTEXT_MISMATCH")
-        prov=prov_checked("ProvenanceReview",c["provenance_review"])
+        if projected:
+            # New writer evidence only. Keep the existing consumer record and
+            # never reinterpret a whole-tree report as a projected build.
+            try:
+                from projected_build import bound_report
+            except ImportError as exc:
+                raise AdmissionError("PROJECTED_VERIFIER_REQUIRED") from exc
+            prov=bound_report(c,receipt,review,p)
+        else:
+            tuf=c["tuf_review_context"]
+            need(tuf["profile"]=="TUF_OFFLINE_REVIEW_CANDIDATE"
+                 and tuf["request_sha256"]==receipt["request_sha256"]
+                 and tuf["review_target_sha256"]==digest(review_raw),"TUF_CONTEXT_MISMATCH")
+            prov=prov_checked("ProvenanceReview",c["provenance_review"])
         need(key(prov)==key(p) and prov["proposal_sha256"]==digest(proposal_raw)
              and prov["inspection_sha256"]==review["inspection_sha256"]
              and prov["policy_sha256"]==c["builder_policy_sha256"]

@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:uuid:714c40f6-ec02-4878-b693-9c950c70f7fe",
+  "title": "Independently provisioned binding recovery policy (candidate)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "record_type", "purpose", "origin_anchor_sha256",
+    "genesis_sha256", "claim_sha256", "recovery_keys", "recovery_threshold",
+    "authority_key", "witness_key", "registrar_key", "grants_authority", "actuation_enabled"
+  ],
+  "properties": {
+    "schema_version": {"const": "openrgd_root_recovery_v0.1-candidate"},
+    "record_type": {"const": "LocalRootRecoveryPolicy"},
+    "purpose": {"const": "IDENTITY_BINDING"},
+    "origin_anchor_sha256": {"$ref": "#/$defs/digest"},
+    "genesis_sha256": {"$ref": "#/$defs/digest"},
+    "claim_sha256": {"$ref": "#/$defs/digest"},
+    "recovery_keys": {
+      "type": "array", "minItems": 2, "maxItems": 5, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/key"}
+    },
+    "recovery_threshold": {"type": "integer", "minimum": 2, "maximum": 5},
+    "authority_key": {"$ref": "#/$defs/key"},
+    "witness_key": {"$ref": "#/$defs/key"},
+    "registrar_key": {"$ref": "#/$defs/key"},
+    "grants_authority": {"const": false},
+    "actuation_enabled": {"const": false}
+  },
+  "$defs": {
+    "key": {"$ref": "urn:uuid:045c0aa2-a8ff-4c6f-9049-a7e2f9852a6b#/$defs/Key"},
+    "digest": {"$ref": "urn:uuid:045c0aa2-a8ff-4c6f-9049-a7e2f9852a6b#/$defs/Digest"}
+  }
+}

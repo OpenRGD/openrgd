@@ -226,6 +226,7 @@ See [`docs/reconciliation/EVIDENCE_SCOPE.md`](docs/reconciliation/EVIDENCE_SCOPE
 
 ## Documentation
 
+- [Current Core integration review](docs/reconciliation/core-cons-02/README.md) — proposed source baseline, owner decisions and next checks
 - [`CLI_GUIDE.md`](CLI_GUIDE.md) — current command behavior;
 - [`GUIDE_IMPORT.md`](GUIDE_IMPORT.md) — evidence-only URDF/USDA import and enrichment boundary;
 - [`GUIDE_EXPORT.md`](GUIDE_EXPORT.md) — deterministic static ROS 2 output;

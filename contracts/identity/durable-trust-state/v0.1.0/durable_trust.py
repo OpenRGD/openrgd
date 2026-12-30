@@ -10,7 +10,9 @@ or a hostile same-UID owner remains outside the local filesystem model.
 from __future__ import annotations
 
 import base64
+from contextlib import contextmanager
 from dataclasses import dataclass
+from functools import wraps
 import fcntl
 import json
 import os
@@ -34,6 +36,9 @@ LOCK = "owner.lock"
 PENDING = ".pending-state"
 MAX_CHECKPOINT_BYTES = 32768
 MAX_STATE_BYTES = 65536
+# The bounded 3B profile fits a single registered witness history.
+MAX_REPLAY_SEQUENCE = 16
+MAX_REPLAY_CHECKPOINT_BYTES = 4096
 STORE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}")
 SCHEMA = parse((ROOT / "schemas" / "local-state.schema.json").read_bytes())
 Draft202012Validator.check_schema(SCHEMA)
@@ -148,6 +153,59 @@ def _active_review(pins, material, raw, retained_raw, projection, lower, upper):
                 "current_authority_verified","holder_verified","grants_authority","actuation_enabled")),
             "NON_INERT_HIERARCHY_RESULT")
 
+def _direct_link(row, previous, previous_raw):
+    require(previous["state"] == "ACTIVE", "TERMINAL_DENIAL")
+    require(row["sequence"] == previous["sequence"] + 1 and
+            row["previous_checkpoint_sha256"] == digest(previous_raw) and
+            row["record_id"] != previous["record_id"] and
+            row["issued_at_s"] >= previous["issued_at_s"], "CHECKPOINT_NOT_DIRECT_SUCCESSOR")
+
+
+@dataclass(frozen=True, repr=False)
+class DenialHistory:
+    """Original signed intermediate envelopes and a separately selected path pin."""
+    intermediates: tuple[bytes, ...]
+    path_sha256: str
+
+
+def denial_path_sha256(start_raw, intermediates, terminal_raw):
+    """Private ordered commitment for provisioning. No trust from this digest alone."""
+    require(type(intermediates) is tuple and 1 <= len(intermediates) <= MAX_REPLAY_SEQUENCE - 2,
+            "DENIAL_HISTORY_COUNT")
+    path = (start_raw, *intermediates, terminal_raw)
+    require(all(type(raw) is bytes and 0 < len(raw) <= MAX_REPLAY_CHECKPOINT_BYTES
+                for raw in path), "DENIAL_HISTORY_SIZE")
+    commitment = {"kind": "D2_ORDERED_DENIAL_PATH_V1",
+                  "checkpoints": [digest(raw) for raw in path]}
+    return digest(json.dumps(commitment, sort_keys=True, separators=(",", ":")).encode("ascii"))
+
+
+def _verified_denial_history(lane, start_raw, history, terminal_raw, lower, upper):
+    """Check every original link as history. Never activate an intermediate."""
+    _clock(lower, upper)
+    require(type(history) is DenialHistory and p.is_digest(history.path_sha256),
+            "DENIAL_HISTORY_REQUIRED")
+    path_pin = denial_path_sha256(start_raw, history.intermediates, terminal_raw)
+    require(path_pin == history.path_sha256, "DENIAL_HISTORY_PIN_MISMATCH")
+    previous, previous_raw = _checkpoint(start_raw, lane), start_raw
+    seen = {previous["record_id"]}
+    for raw in history.intermediates:
+        row = _checkpoint(raw, lane)
+        _direct_link(row, previous, previous_raw)
+        require(row["state"] == "ACTIVE", "TERMINAL_INSIDE_HISTORY")
+        require(row["record_id"] not in seen, "DENIAL_HISTORY_ID_REUSE")
+        seen.add(row["record_id"])
+        previous, previous_raw = row, raw
+    end = _checkpoint(terminal_raw, lane)
+    require(end["state"] in ("REVOKED", "WITHDRAWN"), "DENIAL_REQUIRED")
+    require(end["sequence"] <= MAX_REPLAY_SEQUENCE and end["record_id"] not in seen,
+            "DENIAL_HISTORY_ENDPOINT")
+    _direct_link(end, previous, previous_raw)
+    # Issuance never decreases. The last bound covers the entire path.
+    require(end["issued_at_s"] <= lower, "CHECKPOINT_FROM_FUTURE")
+    return previous, previous_raw
+
+
 def _check_candidate(pins, material, row, raw, old_row, old_raw, projection, lower, upper):
     _clock(lower, upper)
     # A denial may be historically expired, but must be a valid signed
@@ -163,11 +221,7 @@ def _check_candidate(pins, material, row, raw, old_row, old_raw, projection, low
         if row["sequence"] == old_row["sequence"]:
             require(raw == old_raw, "CHECKPOINT_EQUIVOCATION")
         else:
-            require(old_row["state"] == "ACTIVE", "TERMINAL_DENIAL")
-            require(row["sequence"] == old_row["sequence"] + 1 and
-                    row["previous_checkpoint_sha256"] == digest(old_raw) and
-                    row["record_id"] != old_row["record_id"] and
-                    row["issued_at_s"] >= old_row["issued_at_s"], "CHECKPOINT_NOT_DIRECT_SUCCESSOR")
+            _direct_link(row, old_row, old_raw)
     if row["state"] == "ACTIVE":
         # No cached positive path, including byte-identical current state.
         _active_review(pins, material, raw, retained, projection, lower, upper)
@@ -208,6 +262,46 @@ def _file_identity(fd):
             stat.S_IMODE(s.st_mode) == 0o600 and s.st_nlink == 1, "UNSAFE_STATE_FILE")
     return s.st_dev, s.st_ino
 
+def _check_location(path, dirfd, lock_identity):
+    current, opened = path.lstat(), os.fstat(dirfd)
+    require((current.st_dev, current.st_ino) == (opened.st_dev, opened.st_ino) and
+            stat.S_ISDIR(current.st_mode) and current.st_uid == os.getuid() and
+            stat.S_IMODE(current.st_mode) == 0o700, "STATE_DIRECTORY_CHANGED")
+    fd = os.open(LOCK, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=dirfd)
+    with _closing(lambda: os.close(fd)):
+        require(_file_identity(fd) == lock_identity, "STATE_LOCK_CHANGED")
+
+def _check_private_name(dirfd, name, identity):
+    # The private directory and cooperating single writer remain prerequisites.
+    entry = os.stat(name, dir_fd=dirfd, follow_symlinks=False)
+    require((entry.st_dev, entry.st_ino) == identity and stat.S_ISREG(entry.st_mode)
+            and entry.st_uid == os.getuid() and stat.S_IMODE(entry.st_mode) == 0o600
+            and entry.st_nlink == 1, "PRIVATE_STAGE_CHANGED")
+
+def _close_preserving(close, primary):
+    """Keep the original diagnostic if closing also fails."""
+    try:
+        close()
+    except OSError:
+        if primary is None:
+            raise
+        primary.cleanup_failed = True
+
+@contextmanager
+def _closing(close):
+    try:
+        yield
+    except BaseException as primary:
+        _close_preserving(close, primary)
+        raise
+    else:
+        close()
+
+def _io_error(error, cause):
+    # Transfer only the cleanup flag to the stable private diagnostic.
+    error.cleanup_failed = getattr(cause, "cleanup_failed", False)
+    return error
+
 def _directory(path):
     fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     try:
@@ -215,8 +309,8 @@ def _directory(path):
         require(stat.S_ISDIR(s.st_mode) and s.st_uid == os.getuid() and
                 stat.S_IMODE(s.st_mode) == 0o700, "UNSAFE_STATE_DIRECTORY")
         return fd
-    except BaseException:
-        os.close(fd)
+    except BaseException as exc:
+        _close_preserving(lambda: os.close(fd), exc)
         raise
 
 def _read_state_file(dirfd, *, sync=False):
@@ -229,25 +323,28 @@ def _read_state_file(dirfd, *, sync=False):
             os.fsync(stream.fileno())
     return raw
 
-def _atomic(dirfd, raw):
-    # Fixed private staging name: never adopt it as state. On open it may
-    # be removed only after the independent retained pin has matched.
-    fd = os.open(PENDING, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+def _atomic(dirfd, raw, *, check_owner=None):
+    # Never unlink by name on an uncertain outcome. Only a verified reopen
+    # can discard an abandoned private stage. Initialization stays creation-only.
+    fd = os.open(PENDING, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
                  0o600, dir_fd=dirfd)
-    try:
-        with os.fdopen(fd, "wb") as stream:
-            os.fchmod(stream.fileno(), 0o600)
-            _file_identity(stream.fileno())
-            stream.write(raw)
+    with _closing(lambda: os.close(fd)):
+        os.fchmod(fd, 0o600)
+        identity = _file_identity(fd)
+        stream = os.fdopen(fd, "wb", buffering=0, closefd=False)
+        with _closing(stream.close):
+            count = stream.write(raw)
+            require(type(count) is int and count == len(raw), "STAGE_WRITE_INCOMPLETE")
             stream.flush()
-            os.fsync(stream.fileno())
-        os.replace(PENDING, STATE, src_dir_fd=dirfd, dst_dir_fd=dirfd)
-        os.fsync(dirfd)
-    finally:
-        try:
-            os.unlink(PENDING, dir_fd=dirfd)
-        except FileNotFoundError:
-            pass
+        os.fsync(fd)
+        require(os.pread(fd, len(raw) + 1, 0) == raw and os.fstat(fd).st_size == len(raw),
+                "STAGE_BYTES_MISMATCH")
+        require(_file_identity(fd) == identity, "PRIVATE_STAGE_CHANGED")
+    if check_owner is not None:
+        check_owner()
+    _check_private_name(dirfd, PENDING, identity)
+    os.replace(PENDING, STATE, src_dir_fd=dirfd, dst_dir_fd=dirfd)
+    os.fsync(dirfd)
 
 def _snapshot(raw, cp_raw, row, *, reviewed=False):
     return {"status": ("LOCAL_TERMINAL_DENIAL_RETAINED" if row["state"] != "ACTIVE" else
@@ -256,6 +353,18 @@ def _snapshot(raw, cp_raw, row, *, reviewed=False):
             "checkpoint_sequence": row["sequence"], "checkpoint_state": row["state"],
             "identity_verified": False, "target_verified": False, "holder_verified": False,
             "current_authority_verified": False, "grants_authority": False, "actuation_enabled": False}
+
+def _owner_operation(fn):
+    @wraps(fn)
+    def guarded(self, *args, **kwargs):
+        self._check_owner()
+        require(not self._busy, "STORE_REENTRANT")
+        self._busy = True
+        try:
+            return fn(self, *args, **kwargs)
+        finally:
+            self._busy = False
+    return guarded
 
 class DurableTrustStore:
     """One local writer/owner thread, fixed lane, compare-and-swap only.
@@ -280,27 +389,27 @@ class DurableTrustStore:
         except FileExistsError:
             raise StoreError("STORE_ALREADY_EXISTS") from None
         dirfd = _directory(path)
-        lockfd = None
         try:
-            lockfd = os.open(LOCK, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
-                             0o600, dir_fd=dirfd)
-            os.fchmod(lockfd, 0o600)
-            _file_identity(lockfd)
-            fcntl.flock(lockfd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            os.fsync(lockfd)
-            _atomic(dirfd, raw)
-            require(_read_state_file(dirfd) == raw, "INITIALIZATION_STATE_MISMATCH")
-            parent = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
-            try:
-                os.fsync(parent)
-            finally:
-                os.close(parent)
-        except OSError:
-            raise StoreError("INITIALIZATION_UNCERTAIN") from None
-        finally:
-            if lockfd is not None:
-                os.close(lockfd)
-            os.close(dirfd)
+            with _closing(lambda: os.close(dirfd)):
+                lockfd = os.open(LOCK, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+                                 0o600, dir_fd=dirfd)
+                with _closing(lambda: os.close(lockfd)):
+                    os.fchmod(lockfd, 0o600)
+                    lock_identity = _file_identity(lockfd)
+                    fcntl.flock(lockfd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    os.fsync(lockfd)
+
+                    def check_owner():
+                        _check_location(path, dirfd, lock_identity)
+
+                    _atomic(dirfd, raw, check_owner=check_owner)
+                    require(_read_state_file(dirfd) == raw, "INITIALIZATION_STATE_MISMATCH")
+                    parent = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+                    with _closing(lambda: os.close(parent)):
+                        os.fsync(parent)
+                    check_owner()
+        except OSError as exc:
+            raise _io_error(StoreError("INITIALIZATION_UNCERTAIN"), exc) from None
         return _snapshot(raw, checkpoint_raw, row, reviewed=True)
 
     @classmethod
@@ -314,6 +423,7 @@ class DurableTrustStore:
         instance.pins, instance.material, instance.lane = pins, material, lane
         instance._owner = (os.getpid(), threading.get_ident())
         instance._dir = instance._lock = None
+        instance._busy = False
         instance._healthy = False
         try:
             instance._dir = _directory(instance.path)
@@ -341,24 +451,16 @@ class DurableTrustStore:
             instance._healthy = True
             return instance
         except BaseException as exc:
-            instance.close()
+            _close_preserving(instance.close, exc)
             if isinstance(exc, OSError):
-                raise StoreError("STORE_UNAVAILABLE") from None
+                raise _io_error(StoreError("STORE_UNAVAILABLE"), exc) from None
             raise
 
     def _check_owner(self):
         require((os.getpid(), threading.get_ident()) == self._owner, "WRONG_STORE_OWNER")
 
     def _check_path(self):
-        current, opened = self.path.lstat(), os.fstat(self._dir)
-        require((current.st_dev, current.st_ino) == (opened.st_dev, opened.st_ino) and
-                stat.S_ISDIR(current.st_mode) and current.st_uid == os.getuid() and
-                stat.S_IMODE(current.st_mode) == 0o700, "STATE_DIRECTORY_CHANGED")
-        fd = os.open(LOCK, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=self._dir)
-        try:
-            require(_file_identity(fd) == self._lock_identity, "STATE_LOCK_CHANGED")
-        finally:
-            os.close(fd)
+        _check_location(self.path, self._dir, self._lock_identity)
 
     def _read(self, *, sync=False):
         self._check_path()
@@ -369,11 +471,10 @@ class DurableTrustStore:
             fd = os.open(PENDING, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=self._dir)
         except FileNotFoundError:
             return
-        try:
-            _file_identity(fd)
-        finally:
-            os.close(fd)
-        os.unlink(PENDING, dir_fd=self._dir)
+        with _closing(lambda: os.close(fd)):
+            identity = _file_identity(fd)
+            _check_private_name(self._dir, PENDING, identity)
+            os.unlink(PENDING, dir_fd=self._dir)
         os.fsync(self._dir)
 
     def _live(self):
@@ -384,35 +485,44 @@ class DurableTrustStore:
         except BaseException as exc:
             self._healthy = False
             if isinstance(exc, OSError):
-                raise StoreError("STORE_UNAVAILABLE") from None
+                raise _io_error(StoreError("STORE_UNAVAILABLE"), exc) from None
             raise
 
+    @_owner_operation
     def inspect(self):
         self._live()
         # This is deliberately not a fresh provider/clock review on restart.
         return _snapshot(self._raw, self._cp_raw, self._row)
 
+    @_owner_operation
     def reconcile(self, *, checkpoint_raw, expected_checkpoint_sha256, expected_state_sha256,
-                  utc_lower_s, utc_upper_s, projection=None):
+                  utc_lower_s, utc_upper_s, projection=None, denial_history=None):
         self._live()
         require(p.is_digest(expected_state_sha256) and digest(self._raw) == expected_state_sha256,
                 "STATE_CAS_MISMATCH")
         _current_pin(checkpoint_raw, expected_checkpoint_sha256)
         row = _checkpoint(checkpoint_raw, self.lane)
-        _check_candidate(self.pins, self.material, row, checkpoint_raw, self._row, self._cp_raw,
+        previous, previous_raw = self._row, self._cp_raw
+        if denial_history is not None:
+            previous, previous_raw = _verified_denial_history(
+                self.lane, self._cp_raw, denial_history, checkpoint_raw, utc_lower_s, utc_upper_s)
+        _check_candidate(self.pins, self.material, row, checkpoint_raw, previous, previous_raw,
                          projection, utc_lower_s, utc_upper_s)
         if checkpoint_raw != self._cp_raw:
             raw = _encode_state(self.pins, checkpoint_raw)
             try:
                 self._live()
-                _atomic(self._dir, raw)
+                _atomic(self._dir, raw, check_owner=self._live)
                 require(self._read() == raw, "COMMITTED_STATE_MISMATCH")
             except BaseException as exc:
                 self._healthy = False
                 if isinstance(exc, OSError):
-                    raise StoreError("COMMIT_UNCERTAIN_REOPEN_REQUIRED") from None
+                    raise _io_error(StoreError("COMMIT_UNCERTAIN_REOPEN_REQUIRED"), exc) from None
                 raise
             self._raw, self._cp_raw, self._row = raw, checkpoint_raw, row
+        else:
+            # An exact retry still needs the retained bytes after review.
+            self._live()
         return _snapshot(self._raw, self._cp_raw, self._row, reviewed=True)
 
     def close(self):
@@ -422,15 +532,18 @@ class DurableTrustStore:
         owner = getattr(self, "_owner", None)
         if owner is not None and os.getpid() == owner[0]:
             self._check_owner()
+            require(not self._busy, "STORE_REENTRANT")
         self._healthy = False
-        for name in ("_lock", "_dir"):
-            fd = getattr(self, name, None)
-            if fd is not None:
-                os.close(fd)
-                setattr(self, name, None)
+        # A failed close can already have released its descriptor. Never retry
+        # that number, and still attempt to release the other resources.
+        lock, directory = self._lock, self._dir
+        self._lock = self._dir = None
+        with _closing(lambda: directory is not None and os.close(directory)):
+            if lock is not None:
+                os.close(lock)
 
     def __enter__(self):
         return self
 
-    def __exit__(self, *_):
-        self.close()
+    def __exit__(self, exc_type, exc, traceback):
+        _close_preserving(self.close, exc)
