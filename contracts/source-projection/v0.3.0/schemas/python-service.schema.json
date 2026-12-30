@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:openrgd:source-projection:v0.3-candidate",
+  "title": "Offline review of one Python distribution with independently classified scripts",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["profile", "source", "inputs", "package_root", "initializer", "entry_points",
+               "wheel", "target", "auto_start", "installable", "grants_authority"],
+  "properties": {
+    "profile": {"const": "python-service-1"},
+    "source": {"$ref": "urn:openrgd:module-publication:v0.1-candidate#/$defs/SourceClaim"},
+    "inputs": {
+      "type": "array", "minItems": 4, "maxItems": 32,
+      "items": {"$ref": "urn:openrgd:source-projection:v0.2-candidate#/$defs/Input"}
+    },
+    "package_root": {"type": "string", "maxLength": 100, "pattern": "^[a-z][a-z0-9_]*(?![\\s\\S])"},
+    "initializer": {"type": "string", "maxLength": 256},
+    "entry_points": {
+      "type": "array", "minItems": 1, "maxItems": 16,
+      "items": {
+        "allOf": [
+          {"$ref": "urn:openrgd:source-projection:v0.2-candidate#/$defs/EntryPoint"},
+          {"properties": {"group": {"const": "console_scripts"}}}
+        ]
+      }
+    },
+    "wheel": {
+      "type": "object", "additionalProperties": false,
+      "required": ["filename", "sha256", "size_bytes"],
+      "properties": {
+        "filename": {"type": "string", "maxLength": 200, "pattern": "^[A-Za-z0-9_.-]+-py3-none-any\\.whl(?![\\s\\S])"},
+        "sha256": {"$ref": "urn:openrgd:module-publication:v0.1-candidate#/$defs/Digest"},
+        "size_bytes": {"type": "integer", "minimum": 1, "maximum": 1048576}
+      }
+    },
+    "target": {"const": "cp312-linux-x86_64"},
+    "auto_start": {"const": false},
+    "installable": {"const": false},
+    "grants_authority": {"const": false}
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "package": "openrgd-source-projection",
+  "version": "0.3.0",
+  "maturity": "candidate",
+  "normative": false,
+  "accepted": false,
+  "stable_release_allowed": false,
+  "scope": "OFFLINE_PYTHON_SERVICE_AND_CONSUMER_COMPARISON",
+  "runtime_implemented": false,
+  "publication_implemented": false,
+  "predecessor": "source-projection/v0.2.0",
+  "decision": "CORE-EXT R04",
+  "promotion_requires": [
+    "Independent producer and consumer evidence on a selected service and client pair",
+    "Authenticated build custody and complete target dependencies",
+    "Owner review of lifecycle, withdrawal, transport and resource boundaries",
+    "Explicit governance acceptance"
+  ]
+}

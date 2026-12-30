@@ -1,0 +1,168 @@
+{
+  "profile": "python-service-1",
+  "source": {
+    "repository_uri": "https://github.com/OpenRGD/rgd-periph",
+    "git_commit": "7741790b65da1ebbd3ee1127162ab98bc89e4300"
+  },
+  "inputs": [
+    {
+      "source_path": "LICENSE",
+      "mode": "100644",
+      "git_blob_sha1": "96f4a610a83139ac96d915e26033fa0805644229",
+      "sha256": "sha256:b5f4cc499e460f9df1a9abf2605ab389415c17838e0d763608966774e2ab211d",
+      "size_bytes": 1077,
+      "destination": "LICENSE"
+    },
+    {
+      "source_path": "contracts/console/v1/peripheral-action-result.v0.1-candidate.schema.json",
+      "mode": "100644",
+      "git_blob_sha1": "82b47c4d006bbdb96af00a12304723c9d3bf98bc",
+      "sha256": "sha256:373bc1ed05444f53e5bbace2eb9443007de211775c69e1496f8056bc3df70cc7",
+      "size_bytes": 1859,
+      "destination": "rgd_periph_host/schemas/peripheral-action-result.v0.1-candidate.schema.json"
+    },
+    {
+      "source_path": "contracts/console/v1/peripheral-action.v0.1-candidate.schema.json",
+      "mode": "100644",
+      "git_blob_sha1": "e4b363f59a1e2130c54994e013440874847b00eb",
+      "sha256": "sha256:8a296b25b3bc2a1df11f209efe5706281a317ec0016dbcf6bea78e056bed7aee",
+      "size_bytes": 1157,
+      "destination": "rgd_periph_host/schemas/peripheral-action.v0.1-candidate.schema.json"
+    },
+    {
+      "source_path": "contracts/console/v1/peripheral-descriptor.v0.1-candidate.schema.json",
+      "mode": "100644",
+      "git_blob_sha1": "84ba411243c08ebbf06a0de22759d913d40ed6ec",
+      "sha256": "sha256:cea35bfbcb33e21baa05c1cf576f0de10370524ea0430d3139226c405168f626",
+      "size_bytes": 4853,
+      "destination": "rgd_periph_host/schemas/peripheral-descriptor.v0.1-candidate.schema.json"
+    },
+    {
+      "source_path": "contracts/console/v1/peripheral-host-allowlist.v0.1-candidate.schema.json",
+      "mode": "100644",
+      "git_blob_sha1": "bdf69f984d08021bb5101e8f7f790bf1ba143aaa",
+      "sha256": "sha256:6de573c795b221d19863fbd38e3289041973d5d5ce86b248e508c54c2b824e84",
+      "size_bytes": 1674,
+      "destination": "rgd_periph_host/schemas/peripheral-host-allowlist.v0.1-candidate.schema.json"
+    },
+    {
+      "source_path": "contracts/console/v1/peripheral-host-request.v0.1-candidate.schema.json",
+      "mode": "100644",
+      "git_blob_sha1": "7a2dc7286f43ac4932b89a70910934fcf6efe69b",
+      "sha256": "sha256:3a037a37c52539f9518b766914f20e873d65011ee8e2ab3003bd5e95fe934fd6",
+      "size_bytes": 1561,
+      "destination": "rgd_periph_host/schemas/peripheral-host-request.v0.1-candidate.schema.json"
+    },
+    {
+      "source_path": "contracts/console/v1/peripheral-host-response.v0.1-candidate.schema.json",
+      "mode": "100644",
+      "git_blob_sha1": "b24fe1ad725547e19fae64ec7cc37d4d04efc49e",
+      "sha256": "sha256:c38846c4c6b00df3cb88f0cf64514e173a15830e8825f2044339507aee601c82",
+      "size_bytes": 2499,
+      "destination": "rgd_periph_host/schemas/peripheral-host-response.v0.1-candidate.schema.json"
+    },
+    {
+      "source_path": "contracts/console/v1/peripheral-status.v0.1-candidate.schema.json",
+      "mode": "100644",
+      "git_blob_sha1": "ec083ccec48ba47c1d9726480bac149ca6fb3e3c",
+      "sha256": "sha256:ac5a344d196ab90e0d592edfae55f155dc2dcffa9d044a872570ffc12db2fe1b",
+      "size_bytes": 4588,
+      "destination": "rgd_periph_host/schemas/peripheral-status.v0.1-candidate.schema.json"
+    },
+    {
+      "source_path": "packaging/build_host_wheel.py",
+      "mode": "100644",
+      "git_blob_sha1": "d0d53d10e00eb169e934c412b47583f6ba10f691",
+      "sha256": "sha256:e57565b44fe17142f544421c3a8a56da4025e96c2c1afc00f2d494280d332f19",
+      "size_bytes": 2639,
+      "destination": null
+    },
+    {
+      "source_path": "packaging/pyproject.toml",
+      "mode": "100644",
+      "git_blob_sha1": "1922d27725cdc4f9a5f23d7e47ac9bfa03d73a10",
+      "sha256": "sha256:d5919f9bf4c0de94e6b5e9ab3b7bd66979d7e74bf0e9d40b52045e0637d025b4",
+      "size_bytes": 652,
+      "destination": "pyproject.toml"
+    },
+    {
+      "source_path": "provenance/source-snapshot.json",
+      "mode": "100644",
+      "git_blob_sha1": "230bdacbf85b03f79bf9fae7b77a8a3d373f0045",
+      "sha256": "sha256:f4823963250f238dc69eddeb9e9fe718c52c30c97d3a515e2c6b005f6aaca880",
+      "size_bytes": 6035,
+      "destination": null
+    },
+    {
+      "source_path": "requirements-host.lock.txt",
+      "mode": "100644",
+      "git_blob_sha1": "e9ae4582542aa07327691ab5c4352589377c0c5b",
+      "sha256": "sha256:3d7fa74980dfec84855edc46fffa39c240f50afa87f53686aae8ff6558901e84",
+      "size_bytes": 942,
+      "destination": "runtime.lock"
+    },
+    {
+      "source_path": "services/peripheral-manager/contract_validation.py",
+      "mode": "100644",
+      "git_blob_sha1": "cd236b8af225aa7a7129e2cca3a380b05438a6c3",
+      "sha256": "sha256:14f0a681dfa7f0b7d153b48be71be2ebc971e696998717caefd65ba418ec2fb4",
+      "size_bytes": 1549,
+      "destination": "rgd_periph_host/contract_validation.py"
+    },
+    {
+      "source_path": "services/peripheral-manager/control_cli.py",
+      "mode": "100644",
+      "git_blob_sha1": "06d2b6401321496a6517149978a64d25bf29d542",
+      "sha256": "sha256:2849f2afae04b86940943682ddc85c359adec5e8bd9a024b92a4e4f2987fef5b",
+      "size_bytes": 8279,
+      "destination": "rgd_periph_host/control_cli.py"
+    },
+    {
+      "source_path": "services/peripheral-manager/host_broker.py",
+      "mode": "100644",
+      "git_blob_sha1": "1f50197c5b9855e587430c21f1120d521fc2927c",
+      "sha256": "sha256:b6772fc0dbae64c6cb99ade6138940aa99095e529da5ab09a9fd1a6142523be2",
+      "size_bytes": 26235,
+      "destination": "rgd_periph_host/host_broker.py"
+    },
+    {
+      "source_path": "services/peripheral-manager/recovery_state.py",
+      "mode": "100644",
+      "git_blob_sha1": "05cefb00ff170fb98be2aaea5b2c15896db9dfb7",
+      "sha256": "sha256:298402ed620741474017ed6c833ce4f21c37152fc156f138c3c6403bf81951d0",
+      "size_bytes": 10732,
+      "destination": "rgd_periph_host/recovery_state.py"
+    }
+  ],
+  "package_root": "rgd_periph_host",
+  "initializer": "\"\"\"RGD-PERIPH host candidate; no auto-start.\"\"\"\n",
+  "entry_points": [
+    {
+      "group": "console_scripts",
+      "name": "rgd-periph-broker",
+      "target": "rgd_periph_host.host_broker:entrypoint",
+      "execution": {
+        "execution_form": "interpreted_module",
+        "activation_mode": "supervised_service"
+      }
+    },
+    {
+      "group": "console_scripts",
+      "name": "rgd-periph-control",
+      "target": "rgd_periph_host.control_cli:entrypoint",
+      "execution": {
+        "execution_form": "interpreted_module",
+        "activation_mode": "on_demand"
+      }
+    }
+  ],
+  "wheel": {
+    "filename": "rgd_periph_host-0.1.0a1-py3-none-any.whl",
+    "sha256": "sha256:29f6f3b8bd0f2b87d511a825634aa0fb928e32ac45ab3af81cae95e3cff37acd",
+    "size_bytes": 24684
+  },
+  "target": "cp312-linux-x86_64",
+  "auto_start": false,
+  "installable": false,
+  "grants_authority": false
+}

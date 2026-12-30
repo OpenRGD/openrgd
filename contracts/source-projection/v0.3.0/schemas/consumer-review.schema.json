@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:openrgd:source-projection:consumer-review:v0.3-candidate",
+  "title": "Design-time selection for a single EXT pair",
+  "$ref": "#/$defs/Selection",
+  "$defs": {
+    "ScriptMapping": {
+      "type": "object", "additionalProperties": false,
+      "required": ["profile_sha256", "manifest_sha256", "by_script"],
+      "properties": {
+        "profile_sha256": {"$ref": "urn:openrgd:module-publication:v0.1-candidate#/$defs/Digest"},
+        "manifest_sha256": {"$ref": "urn:openrgd:module-publication:v0.1-candidate#/$defs/Digest"},
+        "by_script": {
+          "type": "object", "maxProperties": 16,
+          "propertyNames": {"$ref": "urn:openrgd:extensions:0.1.0:manifest#/properties/cli/properties/entry_point_name"},
+          "additionalProperties": {"$ref": "urn:openrgd:module-publication:v0.1-candidate#/$defs/DescriptorRef/properties/path"}
+        }
+      }
+    },
+    "Selection": {
+      "type": "object", "additionalProperties": false, "required": ["composition", "context"],
+      "properties": {
+        "composition": {"$ref": "urn:openrgd:extensions:0.1.0:composition"},
+        "context": {"$ref": "#/$defs/Context"}
+      }
+    },
+    "Context": {
+      "type": "object", "additionalProperties": false,
+      "required": ["provider", "consumer", "direction", "purpose", "scope", "deadline_unix_s"],
+      "properties": {
+        "provider": {"$ref": "#/$defs/Endpoint"},
+        "consumer": {"$ref": "#/$defs/Endpoint"},
+        "direction": {"const": "consumer_to_provider"},
+        "purpose": {"$ref": "#/$defs/Label"},
+        "scope": {"$ref": "#/$defs/Label"},
+        "deadline_unix_s": {"type": "integer", "minimum": 1, "maximum": 9007199254740991}
+      }
+    },
+    "Label": {"type": "string", "pattern": "^[a-z][a-z0-9._-]{0,95}(?![\\s\\S])"},
+    "Endpoint": {
+      "type": "object", "additionalProperties": false, "required": ["instance", "generation"],
+      "properties": {
+        "instance": {"$ref": "urn:openrgd:extensions:0.1.0:composition#/properties/instances/items/properties/instance_id"},
+        "generation": {"type": "integer", "minimum": 1, "maximum": 9007199254740991}
+      }
+    }
+  }
+}
