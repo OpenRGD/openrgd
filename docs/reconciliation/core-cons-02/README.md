@@ -35,9 +35,9 @@ consumer pin, contract maturity, version, release or authority.
 | Priority | Deliverable and lead | Exit evidence |
 | --- | --- | --- |
 | 0 · CORE-CONS-02 | Core reviews this combined source and the EXT decision below. | Both input sets accounted for, required checks and both specialist suites green, differences reviewed and a separate maintainer decision. |
-| 1 · R04 · Python service profile | Core EXT with Registry, Manager, Cognition, Voice, IMU and PERIPH. Review the smallest shared contract against real package declarations. | Keep the passive control valid. Classify each entry point. Reject incomplete dependencies, unbound ports and implicit startup. Qualify acquisition separately on the existing Manager track. |
+| 1 · R04 · Python service profile | Core EXT with Registry, Manager, Cognition, Voice, IMU and PERIPH. Review the smallest shared contract against real package declarations. | Keep the passive control valid. Classify each entry point. Reject incomplete dependencies, unbound ports and implicit startup. Reuse Manager #12 for acquisition. Keep the installation decision separate. |
 | 1 · R05 · Work completion | Core-B and Cognition can work in parallel using the existing [exit test](../core-cons-01/README.md#r05). | Two different replies with the same old outcome must have different commitments. Consume one selected result once, reject late, substituted, cancelled and replayed results, release the job budget once. No model call or durable History needed. |
-| 1 · R06/R08 · Observation | IMU, Console and RI own the finite observation rehearsal below. Chronograf and Cognition select the time profile independently. | Preserve source, pairing, receipt window and expected batch. Demonstrate missing-member refusal and no replay after uncertain delivery. |
+| 1 · R06/R08 · Observation | IMU, Console and RI own the finite observation rehearsal below. Chronograf and Cognition select the time profile independently. | Reuse the RI #38 source and synthetic rehearsal. Preserve pairing, receipt window and batch membership. Keep physical evidence and actual consumer acceptance separate. |
 | 2 · Core-C.2E · Consumer conformance | Compare independent implementations at their actual owner boundaries. Start with Manager and PERIPH. Console projects the owner result. | At least two independently owned consumers, retained withdrawal through restart and agreement on the common negatives. Resolve the 12 session differences before claiming holder compatibility. |
 | 3 · R01/R02/R03/R07 | Foundation, CAL, ACT, EVOL and History qualify physical and historical claims under their respective profiles. | Exact units, subject, configuration, frame, qualified observation time, applicability and permitted historical coverage. Keep these out of the passive software acceptance path. |
 
@@ -57,8 +57,29 @@ preview. [Manager #11](https://github.com/OpenRGD/rgd-module-manager/blob/cf8244
 bootstrap, retention and recovery. It consumes signed catalog state.
 [Manager #9](https://github.com/OpenRGD/rgd-module-manager/commit/a9e43260151330b3ca5e742a18aef67e8f91ce30) addresses synthetic operator admission and
 [#10](https://github.com/OpenRGD/rgd-module-manager/commit/ad995a0d1ec3681d185ced4aa0735e6477524b30) addresses transport. Keep all three results distinct.
-An authenticated catalog does not demonstrate artifact acquisition,
-install eligibility, an installation receipt or lifecycle acceptance.
+The next step already exists in [Manager #12](https://github.com/OpenRGD/rgd-module-manager/blob/227b19719f72ebdc485ffe4bdfee38da1dc689af/docs/MOD-DIST-01D.md).
+It acquires a supplied set from the authenticated preview and checks
+the artifact and its proofs. [Acquisition CI](https://github.com/OpenRGD/rgd-module-manager/actions/runs/52815754432) ran the 16 cases on Python 3.10
+and 3.12 in normal and optimized modes. Keep `acquisition=VERIFIED` and
+`installation_eligibility=HOLD` visible together. Publication is uncommitted,
+the lock is advisory, and the wheel install profile, target compatibility
+and package closure remain open. No installation receipt or lifecycle grant.
+
+**Compatibility check.** The [Registry verifier](https://github.com/OpenRGD/rgd-modules/blob/bf649b1ef93639019f19882a556bcfb5c5031ca4/tools/check_projected_source.py)
+and [Manager check](https://github.com/OpenRGD/rgd-module-manager/blob/227b19719f72ebdc485ffe4bdfee38da1dc689af/scripts/check_acquisition.sh) require the original
+#90 commit for projected inputs. The combined source preserves the same
+60 tracked files and modes in the nine families below, including all 22
+in build provenance and source projection. Run from the proposed Core revision
+with the reviewed #90 commit available locally. An empty diff checks content
+only. Keep both consumers on their original revisions until their owners
+test a new pin.
+
+```bash
+git diff --exit-code 1d1dd2f4a8a3e9f28ada90943232cae03de122db HEAD -- \
+  contracts/module-publication contracts/publication-trust contracts/build-provenance \
+  contracts/release-ledger contracts/source-projection contracts/module-vocabulary \
+  contracts/module-planning contracts/manager-service contracts/release-admission
+```
 
 **CHANGE for services.** The [Cognition request](https://github.com/OpenRGD/openrgd/pull/90#issuecomment-8198916050)
 needs a separately reviewed execution profile. Reuse the release envelope,
@@ -68,9 +89,18 @@ these supplied inputs offline, without importing or launching a producer.
 | Producer | Inspected inputs | What remains to prove |
 | --- | --- | --- |
 | Cognition | [#25 package](https://github.com/OpenRGD/rgd-cognition/blob/2ecefcfae8f4c0b9e477d602ae434e1a9a90e94e/pyproject.toml) and [#41 UTC branch](https://github.com/OpenRGD/rgd-cognition/blob/af6240d110650c55418c3b1c31d1574799397baa/pyproject.toml) declare `rgd-cognition`. [#42](https://github.com/OpenRGD/rgd-cognition/blob/6474e97213ff26da7106b4c878ba8556d8eb3103/docs/COG-AI-01C-INTERACTIVE-GROUNDED-COGNITION.md) is a separate knowledge and playground line. | One owner-selected package and dependency set including model resources. Separate deterministic review, optional provider egress and Work. Never infer a live robot or Life from a corpus label. |
-| Voice | [#12](https://github.com/OpenRGD/rgd-voice/blob/ee00d0e3aa409ae7da7107c3e6834d4fcb0174e9/pyproject.toml) declares `rgd-voice-lab` and `rgd-voice-say`. | Separate service and client. Keep models and endpoint selection host-local. Capture consent and playback admission are independent. |
-| IMU | [#8](https://github.com/OpenRGD/rgd-imu/blob/3ef55508bf31e54c65463f0ccd44897fb85f15a7/pyproject.toml) declares `rgd-imu-publish` in 0.1.0a5. | Verify the actual installed artifact and serial dependency, selected resource and single acquisition owner. A publisher command alone cannot claim managed service status. |
+| Voice | [#12](https://github.com/OpenRGD/rgd-voice/blob/ee00d0e3aa409ae7da7107c3e6834d4fcb0174e9/pyproject.toml) declares `rgd-voice-lab` and `rgd-voice-say`. | [#14](https://github.com/OpenRGD/rgd-voice/blob/27ff8ca6fc9ee2c675aaa20830353e07e95e81db/docs/VOICE-PREVIEW-01A.md) preserves that declaration. Its local preview lock cannot reserve the audio device. Keep client, service, capture consent, playback and optional cloud egress separate. |
+| IMU | The [a5 producer](https://github.com/OpenRGD/rgd-reality-ingress/pull/38#issuecomment-8230943690) remains owner-local. Review only the synthetic result here. | Verify the actual installed artifact and serial dependency, selected resource and single acquisition owner. A publisher command alone cannot claim managed service status. |
 | PERIPH | [#16](https://github.com/OpenRGD/rgd-periph/blob/9fe777ca3f9988c6dfad0cbe51088e2b8da3170e/packaging/pyproject.toml) separates `rgd-periph-broker` and `rgd-periph-control`. | Keep broker and client distinct. Require a reviewed binding revision, conflict group, endpoint generation and resource lease. |
+
+**Offline check of the boundary.** On Python 3.12, normal and optimized,
+the v0.2.0 `passive.configuration` reader refused all five supplied TOML
+declarations across four packages at the top-level shape check. The two
+Cognition declarations are identical. This is the expected limit of this
+recipe. No producer was imported or launched. The documented pair of example
+ports matched with binding, installation and authority all false. Changing
+capability, contract ID, version or semantic profile, using the same package
+or naming a missing port each caused a refusal.
 
 The current Cognition package pins `jsonschema==4.26.0` and PERIPH pins
 `jsonschema==4.23.0`. A shared environment cannot satisfy both exact pins.
@@ -101,16 +131,23 @@ needed before any service can enter this path.
 ## Observation and authority
 
 **P01 · proposed software milestone.** Show an observation with its source,
-age and limitations. Use [IMU #8](https://github.com/OpenRGD/rgd-imu/blob/3ef55508bf31e54c65463f0ccd44897fb85f15a7/docs/IMU-CONS-01A.md)
-against [the reviewed Console main](https://github.com/OpenRGD/rgd-console/commit/23cea43ddbac0686d1e207b762e8216fd92c4293) for synthetic HTTP checks.
+age and limitations. Keep the owner-local IMU synthetic HTTP check against
+[the reviewed Console main](https://github.com/OpenRGD/rgd-console/commit/23cea43ddbac0686d1e207b762e8216fd92c4293) separate from browser and real host acceptance.
 Keep [Console #42](https://github.com/OpenRGD/rgd-console/blob/9fddcfd5437645d09728981fbabc518bcce4c169/docs/CONSOLE-RC-0.5A.md) as a separate
 synthetic host readiness profile. A latest-value GET or HTTP 202 cannot
 establish a normalized pair, physical acquisition or a fresh authorization.
 Keep an uncertain send unresolved. A real device rehearsal is a separate decision.
 
-[RI #38](https://github.com/OpenRGD/rgd-reality-ingress/blob/d288f26a62726b00394503f9db451af57bff9c64/docs/RI-P01-CONS-01-PILOT-READINESS.md) integrates
-#34–37 for a finite batch. Use the original completed export, its report,
-independent expectations and retained receipt. Review all expected members
+[RI #38](https://github.com/OpenRGD/rgd-reality-ingress/blob/d288f26a62726b00394503f9db451af57bff9c64/docs/RI-P01-CONS-01-PILOT-READINESS.md) integrated
+#34–37 for a finite batch. The [source merge](https://github.com/OpenRGD/rgd-reality-ingress/commit/ade0cbdc41406b93256ed5771d5feef5e6eeae4e)
+has the same tree as the reviewed candidate. Retain the [synthetic G1 result](https://github.com/OpenRGD/rgd-reality-ingress/pull/38#issuecomment-8230943690)
+and [post-merge evidence](https://github.com/OpenRGD/rgd-reality-ingress/pull/38#issuecomment-8231074756).
+Physical A07 remains on HOLD. The remaining steps include G0 owner decisions,
+actual G2 host checks, G3 operator approval, a finite export-off rehearsal,
+separate export-on approval,
+independent receipt custody and actual consumer use.
+
+Use the original completed export, its report, independent expectations and retained receipt. Review all expected members
 before the selected projection and the existing A04–A06 checks. A missing
 member blocks the comparison even if the selected record survives. Replay
 keeps freshness unknown. There is no new live delivery route here.
@@ -134,8 +171,15 @@ These are planning targets only. No robot-specific default belongs in Core.
 
 **Core-C.2E inputs.** Preserve [Core #86](https://github.com/OpenRGD/openrgd/issues/86#issuecomment-8167867293)
 and the [PERIPH return](https://github.com/OpenRGD/rgd-periph/issues/2#issuecomment-8167910357).
-Use [#17](https://github.com/OpenRGD/rgd-periph/commit/0cc9163d7db2eef34a7ba4604122490d2b6f987a) for scoped delivery evidence. Keep independent
-implementations and common negative vectors. A cumulative ACK, a signed
+Use [#17](https://github.com/OpenRGD/rgd-periph/commit/0cc9163d7db2eef34a7ba4604122490d2b6f987a) for scoped delivery evidence.
+[PERIPH #18](https://github.com/OpenRGD/rgd-periph/blob/c204347ac318b4742ef3c116b6f0a2518eca86dd/docs/E3D-NO-EXTRACTION.md) records NO-EXTRACTION.
+Its [successor check](https://github.com/OpenRGD/rgd-periph/actions/runs/52815161972) exercised seven independent cases against Manager #10
+and separately repeated the 17 Manager budget cases, each on Python 3.10
+and 3.12 in both modes. Keep the owner implementations and shared negative
+vectors. This transport evidence leaves SC-09 and SC-11 open. The six cases
+per actor cover extra scope, foreign role, changes to issued-at or expiry,
+added not-before and refresh. Reconcile them once in #86.
+A cumulative ACK, a signed
 status comparison and explicit approval are three distinct decisions.
 
 - Separate human and workload. Compare the direct input shape, one audience,
