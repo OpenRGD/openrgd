@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:openrgd:published-release:v0.2-candidate",
+  "title": "Offline Registry approval, publication receipt and paired catalog",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/PublicationApproval"
+    },
+    {
+      "$ref": "#/$defs/PublishedRelease"
+    },
+    {
+      "$ref": "#/$defs/PublishedCatalog"
+    }
+  ],
+  "$defs": {
+    "PublicationApproval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "operation",
+        "request_id",
+        "module_id",
+        "module_version",
+        "checkpoint",
+        "previous_publication_sha256",
+        "admission_sha256",
+        "release_policy_sha256",
+        "installable",
+        "grants_authority"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "openrgd.publication-approval.v0.2-candidate"
+        },
+        "operation": {
+          "const": "PUBLISH_OFFLINE"
+        },
+        "request_id": {
+          "$ref": "urn:openrgd:release-ledger:v0.1-candidate#/$defs/Uuid"
+        },
+        "module_id": {
+          "$ref": "urn:openrgd:module-vocabulary:v0.1-candidate#/$defs/ModuleId"
+        },
+        "module_version": {
+          "$ref": "urn:openrgd:module-vocabulary:v0.1-candidate#/$defs/ReleaseVersion"
+        },
+        "checkpoint": {
+          "$ref": "urn:openrgd:release-ledger:v0.1-candidate#/$defs/ReleaseLedgerCheckpoint"
+        },
+        "previous_publication_sha256": {
+          "anyOf": [
+            {
+              "$ref": "urn:openrgd:module-publication:v0.1-candidate#/$defs/Digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "admission_sha256": {
+          "$ref": "urn:openrgd:module-publication:v0.1-candidate#/$defs/Digest"
+        },
+        "release_policy_sha256": {
+          "$ref": "urn:openrgd:module-publication:v0.1-candidate#/$defs/Digest"
+        },
+        "installable": {
+          "const": false
+        },
+        "grants_authority": {
+          "const": false
+        }
+      }
+    },
+    "PublishedRelease": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "approval",
+        "approval_timestamp_sha256",
+        "approval_targets_sha256",
+        "publication_committed",
+        "installable",
+        "grants_authority"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "openrgd.published-release.v0.2-candidate"
+        },
+        "approval": {
+          "$ref": "#/$defs/PublicationApproval"
+        },
+        "approval_timestamp_sha256": {
+          "$ref": "urn:openrgd:module-publication:v0.1-candidate#/$defs/Digest"
+        },
+        "approval_targets_sha256": {
+          "$ref": "urn:openrgd:module-publication:v0.1-candidate#/$defs/Digest"
+        },
+        "publication_committed": {
+          "const": true
+        },
+        "installable": {
+          "const": false
+        },
+        "grants_authority": {
+          "const": false
+        }
+      }
+    },
+    "PublishedCatalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "preview_sha256",
+        "publications",
+        "installable",
+        "grants_authority"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "openrgd.published-catalog.v0.2-candidate"
+        },
+        "preview_sha256": {
+          "$ref": "urn:openrgd:module-publication:v0.1-candidate#/$defs/Digest"
+        },
+        "publications": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/PublishedRelease"
+          }
+        },
+        "installable": {
+          "const": false
+        },
+        "grants_authority": {
+          "const": false
+        }
+      }
+    }
+  }
+}

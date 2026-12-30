@@ -1,4 +1,4 @@
-name: EXT-01B.4 release admission preview
+name: Release admission preview and published release
 on:
   pull_request:
     paths: ['contracts/release-admission/**', '.github/workflows/release-admission.yml']
@@ -33,5 +33,7 @@ jobs:
         run: |
           python contracts/release-admission/v0.1.0/conformance.py
           python -O contracts/release-admission/v0.1.0/conformance.py
+          python contracts/release-admission/v0.2.0/conformance.py
+          python -O contracts/release-admission/v0.2.0/conformance.py
           python contracts/build-provenance/v0.1.0/conformance.py
           python contracts/release-ledger/v0.1.0/conformance.py
