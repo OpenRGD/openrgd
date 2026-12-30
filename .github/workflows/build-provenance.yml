@@ -22,11 +22,26 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Protect previous source and contracts
         run: |
-          git diff --exit-code fb9ac5e34c0bfe082bb33f4d8346f881b871a620 HEAD -- spec standard src contracts/agent contracts/module-vocabulary contracts/module-publication contracts/publication-trust contracts/release-ledger docs/history pyproject.toml
+          git diff --exit-code fb9ac5e34c0bfe082bb33f4d8346f881b871a620 HEAD -- spec standard src contracts/agent contracts/module-vocabulary contracts/module-publication contracts/publication-trust/v0.1.0 contracts/release-ledger docs/history pyproject.toml
+          # The historical tree contained v0.1.0 only. Freeze the entire newer
+          # trust family plus both older provenance contracts at reviewed #97.
+          git diff --exit-code 549d802b2bbdccb3083eaa8b279f75ae3efdb014 HEAD -- contracts/publication-trust contracts/build-provenance/v0.1.0 contracts/build-provenance/v0.2.0
           git diff --check fb9ac5e34c0bfe082bb33f4d8346f881b871a620 HEAD -- contracts/build-provenance
           git diff --check "${{ github.event.pull_request.base.sha }}" HEAD
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/openrgd
+          ref: 32fd3c2ac5d7766c9871ba10ed938806a41717f1
+          path: .upstream/r04
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-cognition
+          ref: e05e3dc6766ea2c68d8de6b951859485f1b13d84
+          path: .upstream/cognition
+          persist-credentials: false
       - name: Install test-only pinned direct dependencies
-        run: python -m pip install jsonschema==4.23.0 packaging==25.0 build==1.3.0 setuptools==80.9.0 wheel==0.45.1 'securesystemslib[crypto]==1.6.0'
+        run: python -m pip install jsonschema==4.23.0 packaging==25.0 build==1.3.0 setuptools==80.9.0 wheel==0.45.1 'securesystemslib[crypto]==1.6.0' 'tomli==2.2.1; python_version < "3.11"'
       - name: Real Git build and DSSE verification, plus prior trust and ledger tests
         env:
           PYTHONPATH: ${{ github.workspace }}/contracts/module-publication/v0.1.0:${{ github.workspace }}/contracts/publication-trust/v0.1.0:${{ github.workspace }}/contracts/release-ledger/v0.1.0:${{ github.workspace }}/contracts/build-provenance/v0.1.0
@@ -35,3 +50,22 @@ jobs:
           python -O contracts/build-provenance/v0.1.0/conformance.py
           python contracts/publication-trust/v0.1.0/conformance.py
           python contracts/release-ledger/v0.1.0/conformance.py
+      - name: Build and verify the selected CLI projection offline
+        env:
+          PIP_NO_INDEX: '1'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          test "$(git -C .upstream/cognition rev-parse HEAD)" = e05e3dc6766ea2c68d8de6b951859485f1b13d84
+          test "$(git -C .upstream/r04 rev-parse HEAD)" = 32fd3c2ac5d7766c9871ba10ed938806a41717f1
+          export PYTHONPATH="$PWD/.upstream/r04/contracts/source-projection/v0.3.0"
+          for name in module-publication publication-trust release-ledger build-provenance source-projection; do
+            export PYTHONPATH="$PYTHONPATH:$PWD/contracts/$name/v0.1.0"
+          done
+          for name in build-provenance source-projection publication-trust; do
+            export PYTHONPATH="$PYTHONPATH:$PWD/contracts/$name/v0.2.0"
+          done
+          export PYTHONPATH="$PYTHONPATH:$PWD/contracts/publication-trust/v0.3.0"
+          for mode in -B -BO; do
+            python "$mode" contracts/build-provenance/v0.3.0/conformance.py .upstream/cognition "$RUNNER_TEMP/ref$mode"
+          done

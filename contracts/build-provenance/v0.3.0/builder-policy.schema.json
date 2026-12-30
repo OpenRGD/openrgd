@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:openrgd:producer-builder-policy:v0.3.0-candidate",
+  "title": "Owner-selected builder for one exact Python distribution and target",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "builder_id", "builder_keyid", "builder_public_key", "materials_sha256", "grants_authority"],
+  "properties": {
+    "schema_version": {"const": "openrgd.producer-builder-policy.v0.3.0-candidate"},
+    "builder_id": {"$ref": "urn:openrgd:build-provenance:v0.1-candidate#/$defs/BuilderPolicy/properties/builder_id"},
+    "builder_keyid": {"$ref": "urn:openrgd:build-provenance:v0.1-candidate#/$defs/BuilderPolicy/properties/builder_keyid"},
+    "builder_public_key": {"$ref": "urn:openrgd:build-provenance:v0.1-candidate#/$defs/BuilderPolicy/properties/builder_public_key"},
+    "materials_sha256": {"$ref": "urn:openrgd:module-publication:v0.1-candidate#/$defs/Digest"},
+    "grants_authority": {"const": false}
+  }
+}

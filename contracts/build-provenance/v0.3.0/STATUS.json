@@ -1,0 +1,11 @@
+{
+  "package": "openrgd-build-provenance",
+  "version": "0.3.0",
+  "maturity": "candidate",
+  "normative": false,
+  "accepted": false,
+  "stable_release_allowed": false,
+  "runtime_implemented": false,
+  "publication_implemented": false,
+  "scope": "OFFLINE_SELECTED_DISTRIBUTION_BUILD_REVIEW"
+}
