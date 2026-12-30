@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:openrgd:source-projection:v0.2-candidate",
+  "title": "Selected passive command sources and generated files for offline review",
+  "description": "Compare to an independently selected recipe, repository, commit and projection digest before use. No publication, installation, loader or trust grant.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "recipe", "release", "source", "git_tree", "package_root", "inputs", "generators", "entry_point", "build", "installable", "grants_authority"],
+  "properties": {
+    "schema_version": {"const": "openrgd.source-projection.v0.2-candidate"},
+    "recipe": {"enum": ["passive-command-1", "visual-r04-1"]},
+    "release": {"$ref": "urn:openrgd:module-vocabulary:v0.1-candidate#/$defs/ModuleReleaseKey"},
+    "source": {"$ref": "urn:openrgd:module-publication:v0.1-candidate#/$defs/SourceClaim"},
+    "git_tree": {"type": "string", "minLength": 1, "maxLength": 40, "pattern": "^[a-f0-9]{40}(?![\\s\\S])"},
+    "package_root": {"type": "string", "minLength": 1, "maxLength": 90, "pattern": "^[a-z][a-z0-9_]*(?![\\s\\S])"},
+    "inputs": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/Input"},
+      "minItems": 1,
+      "maxItems": 32,
+      "uniqueItems": true
+    },
+    "generators": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/Generated"},
+      "minItems": 1,
+      "maxItems": 8,
+      "uniqueItems": true
+    },
+    "entry_point": {"$ref": "#/$defs/PassiveCommand"},
+    "build": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["wheel_filename", "python_requires", "source_date_epoch", "toolchain", "python_3_10_only"],
+      "properties": {
+        "wheel_filename": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "pattern": "^[A-Za-z0-9_.-]+-py3-none-any\\.whl(?![\\s\\S])"
+        },
+        "python_requires": {"type": "string", "minLength": 1, "maxLength": 96},
+        "source_date_epoch": {"type": "string", "minLength": 1, "maxLength": 12, "pattern": "^[0-9]+(?![\\s\\S])"},
+        "toolchain": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["setuptools", "wheel", "packaging", "build", "pyproject-hooks"],
+          "properties": {
+            "setuptools": {"type": "string", "minLength": 1, "maxLength": 32},
+            "wheel": {"type": "string", "minLength": 1, "maxLength": 32},
+            "packaging": {"type": "string", "minLength": 1, "maxLength": 32},
+            "build": {"type": "string", "minLength": 1, "maxLength": 32},
+            "pyproject-hooks": {"type": "string", "minLength": 1, "maxLength": 32}
+          }
+        },
+        "python_3_10_only": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["tomli"],
+          "properties": {"tomli": {"type": "string", "minLength": 1, "maxLength": 32}}
+        }
+      }
+    },
+    "installable": {"const": false},
+    "grants_authority": {"const": false}
+  },
+  "$defs": {
+    "Author": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["module_id", "module_version", "role", "namespace", "provides"],
+      "properties": {
+        "module_id": {"$ref": "urn:openrgd:module-vocabulary:v0.1-candidate#/$defs/ModuleId"},
+        "module_version": {"$ref": "urn:openrgd:module-vocabulary:v0.1-candidate#/$defs/ReleaseVersion"},
+        "role": {"$ref": "urn:openrgd:module-vocabulary:v0.1-candidate#/$defs/FunctionalRole"},
+        "namespace": {"$ref": "urn:openrgd:extensions:0.1.0:manifest#/properties/cli/properties/namespace"},
+        "provides": {"$ref": "urn:openrgd:extensions:0.1.0:manifest#/properties/provides"},
+        "requires": {"$ref": "urn:openrgd:extensions:0.1.0:manifest#/properties/requires"}
+      }
+    },
+    "EntryPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["group", "name", "target", "execution"],
+      "properties": {
+        "group": {"enum": ["rgd.commands", "console_scripts"]},
+        "name": {"$ref": "urn:openrgd:extensions:0.1.0:manifest#/properties/cli/properties/entry_point_name"},
+        "target": {"$ref": "urn:openrgd:extensions:0.1.0:manifest#/properties/cli/properties/entry_point_target"},
+        "execution": {"$ref": "urn:openrgd:module-vocabulary:v0.1-candidate#/$defs/ExecutionClassification"}
+      },
+      "if": {"properties": {"group": {"const": "rgd.commands"}}},
+      "then": {"properties": {"execution": {
+        "const": {"execution_form": "interpreted_module", "activation_mode": "host_loaded"}
+      }}},
+      "else": {"properties": {"execution": {"properties": {
+        "execution_form": {"const": "interpreted_module"},
+        "activation_mode": {"enum": ["on_demand", "supervised_service"]}
+      }}}}
+    },
+    "PassiveCommand": {
+      "allOf": [
+        {"$ref": "#/$defs/EntryPoint"},
+        {"properties": {"group": {"const": "rgd.commands"}}}
+      ]
+    },
+    "Input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_path", "mode", "git_blob_sha1", "sha256", "size_bytes", "destination"],
+      "properties": {
+        "source_path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "pattern": "^(?:[A-Za-z0-9_][A-Za-z0-9_.-]*/)*[A-Za-z0-9_][A-Za-z0-9_.-]*(?![\\s\\S])"
+        },
+        "mode": {"const": "100644"},
+        "git_blob_sha1": {"type": "string", "minLength": 1, "maxLength": 40, "pattern": "^[a-f0-9]{40}(?![\\s\\S])"},
+        "sha256": {"$ref": "urn:openrgd:module-publication:v0.1-candidate#/$defs/Digest"},
+        "size_bytes": {"type": "integer", "minimum": 0, "maximum": 65536},
+        "destination": {
+          "anyOf": [{"type": "string", "minLength": 1, "maxLength": 240, "pattern": "^(?:[A-Za-z0-9_][A-Za-z0-9_.-]*/)*[A-Za-z0-9_][A-Za-z0-9_.-]*(?![\\s\\S])"},{"type": "null"}]
+        }
+      }
+    },
+    "Generated": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["generator", "destination", "sha256", "size_bytes"],
+      "properties": {
+        "generator": {
+          "enum": ["module-publication/v0.1.0/project_command_facade", "source-projection/v0.1.0/visual_manifest", "passive-command-1/manifest", "passive-command-1/extension", "passive-command-1/registration", "passive-command-1/init", "passive-command-1/metadata"]
+        },
+        "destination": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "pattern": "^(?:[A-Za-z0-9_][A-Za-z0-9_.-]*/)*[A-Za-z0-9_][A-Za-z0-9_.-]*(?![\\s\\S])"
+        },
+        "sha256": {"$ref": "urn:openrgd:module-publication:v0.1-candidate#/$defs/Digest"},
+        "size_bytes": {"type": "integer", "minimum": 0, "maximum": 65536}
+      }
+    }
+  }
+}

@@ -479,3 +479,12 @@ the reservation before loss. Never restore the budget, infer revocation
 from silence, inherit an approval or replay work on return. Recheck
 current evidence independently. Retain denials through the existing
 owners. Keep operational admission and C.2E consumer review open.
+
+## MOD-DIST-01A · Shared distribution and authoring
+
+**Status** · Proposed candidate, 29 December 2026. The
+[source projection delta](../../contracts/source-projection/v0.2.0/README.md)
+uses the existing publication envelope and the R04 replay alongside a
+two-file custom producer. Treat service entry points as descriptive evidence.
+Keep PERIPH admission on hold and all installation and lifecycle boundaries
+unchanged. This is a request for owner review under the candidate process.
