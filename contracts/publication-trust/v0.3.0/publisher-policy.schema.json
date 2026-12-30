@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:openrgd:dependency-publisher-policy:v0.3.0-candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "base_policy_sha256", "sigstore_root_sha256", "selections"],
+  "properties": {
+    "schema_version": {"const": "openrgd.dependency-publisher-policy.v0.3.0-candidate"},
+    "base_policy_sha256": {"$ref": "#/$defs/Hash"},
+    "sigstore_root_sha256": {"$ref": "#/$defs/Hash"},
+    "selections": {
+      "type": "array", "minItems": 1, "maxItems": 8,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["evidence_sha256", "producer_lock_sha256", "publishers"],
+        "properties": {
+          "evidence_sha256": {"$ref": "#/$defs/Hash"},
+          "producer_lock_sha256": {"$ref": "#/$defs/Hash"},
+          "publishers": {"type": "array", "maxItems": 32, "items": {"$ref": "#/$defs/Publisher"}}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "Hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "maxLength": 71},
+    "Publisher": {
+      "type": "object", "additionalProperties": false,
+      "required": ["filename", "subject", "wheel_sha256", "repository", "repository_id", "workflow", "ref", "revision", "provenance_sha256"],
+      "properties": {
+        "filename": {"type": "string", "maxLength": 240, "pattern": "^[a-zA-Z0-9_][a-zA-Z0-9_.-]*\\.whl$"},
+        "subject": {"type": "string", "maxLength": 240, "pattern": "^[a-zA-Z0-9_][a-zA-Z0-9_.-]*\\.whl$"},
+        "wheel_sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "maxLength": 71},
+        "provenance_sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "maxLength": 71},
+        "repository": {"type": "string", "pattern": "^[a-zA-Z0-9_-]+/[a-zA-Z0-9_][a-zA-Z0-9_.-]*$", "maxLength": 160},
+        "repository_id": {"type": "string", "pattern": "^[1-9][0-9]{0,18}$"},
+        "workflow": {"type": "string", "pattern": "^[a-zA-Z0-9_][a-zA-Z0-9_.-]*\\.ya?ml$", "maxLength": 100},
+        "ref": {"type": "string", "pattern": "^refs/tags/[a-zA-Z0-9_][a-zA-Z0-9_.-]*$", "maxLength": 128},
+        "revision": {"type": "string", "pattern": "^[0-9a-f]{40}$", "maxLength": 40}
+      }
+    }
+  }
+}
