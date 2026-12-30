@@ -13,6 +13,8 @@ All notable changes to the OpenRGD repository and Python toolchain are documente
 
 ### Added
 
+- [Core-C active profile review](contracts/identity/active-profile/v0.1.0/README.md) compares a current host selection with verified source bytes for one local turn. It separates kernel selection from permission to disclose persona and aspiration fields.
+
 - [CORE-CONS-02](docs/reconciliation/core-cons-02/README.md) reconciles the Core-C and module distribution drafts, records their exact inputs and identifies the next independent consumer checks.
 - [MOD-DIST-01B.1](contracts/build-provenance/v0.2.0/README.md) binds the passive source projection and wheel to signed build evidence. The existing read-only catalog format stays unchanged.
 - [MOD-DIST-01A](contracts/source-projection/v0.2.0/README.md) adds candidate offline module authoring, explicit port comparison and source projection replay. The Visual v0.1.0 profile and installation boundaries stay unchanged.
