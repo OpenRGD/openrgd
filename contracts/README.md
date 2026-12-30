@@ -12,6 +12,8 @@ Contract maturity is explicit and machine-readable:
 To try a custom passive Python module, see the [two-file authoring example](source-projection/v0.2.0/README.md).
 This offline candidate generates the existing extension, CLI and publication descriptors for review.
 
+For the corresponding [projected build review](build-provenance/v0.2.0/README.md), use the existing Registry and Manager preview path.
+
 The current `agent/v0.1.0` package is a **convergence candidate**. Its status is frozen in:
 
 ```text

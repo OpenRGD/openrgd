@@ -7,7 +7,8 @@ on:
       - 'contracts/module-vocabulary/v0.1.0/**'
       - 'contracts/module-publication/v0.1.0/**'
       - 'contracts/publication-trust/v0.1.0/**'
-      - 'contracts/build-provenance/v0.1.0/**'
+      - 'contracts/build-provenance/**'
+      - 'contracts/release-admission/v0.1.0/**'
       - 'docs/history/extension-architecture/**'
       - '.github/workflows/module-authoring.yml'
   workflow_dispatch:
@@ -59,6 +60,13 @@ jobs:
           python -m pip install --only-binary=:all: jsonschema==4.23.0 packaging==25.0 \
             build==1.3.0 pyproject-hooks==1.2.0 setuptools==80.9.0 wheel==0.45.1 \
             'securesystemslib[crypto]==1.6.0' 'tomli==2.2.1; python_version < "3.11"'
+      - name: Retain and install the exact packaging tools for the offline build
+        run: |
+          set -euo pipefail
+          python -m pip download --only-binary=:all: --no-deps --dest "$RUNNER_TEMP/tool-wheels" \
+            build==1.3.0 pyproject-hooks==1.2.0 packaging==25.0 setuptools==80.9.0 wheel==0.45.1 \
+            'tomli==2.2.1; python_version < "3.11"'
+          python -m pip install --no-index --no-deps --force-reinstall "$RUNNER_TEMP"/tool-wheels/*.whl
       - name: Offline conformance and negative controls
         env:
           PIP_NO_INDEX: '1'
@@ -67,5 +75,6 @@ jobs:
           set -euo pipefail
           for mode in -IB -IBO; do
             python "$mode" contracts/source-projection/v0.2.0/conformance.py .upstream
+            python "$mode" contracts/build-provenance/v0.2.0/conformance.py "$RUNNER_TEMP/tool-wheels"
           done
           git diff --exit-code HEAD -- contracts spec standard src
