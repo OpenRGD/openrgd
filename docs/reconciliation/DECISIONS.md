@@ -498,3 +498,13 @@ binds the projected materials and outputs. A distinct writer context feeds
 the existing evidence checks and preview record. Retain the whole-tree
 verifier, all consumer schemas, owner roles and default install restrictions.
 The R04 production and service decisions remain open.
+
+## CORE-CONS-02 · Source integration and owner roadmap
+
+**Proposed candidate · 30 December 2026.** [Review the 14 inputs together](core-cons-02/README.md).
+Keep the Core-C lineage and replay the three EXT changes individually.
+Preserve existing maturity, owners, historical inputs and consumer pins.
+Accept passive source and build comparison for offline review. Keep service
+admission, installation, operator authority, physical use and release on hold.
+The next shared work covers service evidence, Work completion and independent
+consumer checks. A source merge requires a separate maintainer decision.
