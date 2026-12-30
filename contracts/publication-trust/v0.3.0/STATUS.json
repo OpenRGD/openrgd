@@ -1,0 +1,11 @@
+{
+  "package": "openrgd-publication-trust",
+  "version": "0.3.0",
+  "maturity": "candidate",
+  "normative": false,
+  "accepted": false,
+  "stable_release_allowed": false,
+  "runtime_implemented": false,
+  "publication_implemented": false,
+  "scope": "OFFLINE_PYPI_PUBLISHER_AND_PRODUCER_LOCK_REVIEW"
+}

@@ -1,0 +1,101 @@
+[
+  {
+    "filename": "attrs-26.1.0-py3-none-any.whl",
+    "provenance_sha256": "sha256:d95c9c0866771375bc25a49b0811a1c7f81fc6ed3e64eacc9be40e5b779306e9",
+    "ref": "refs/tags/26.1.0",
+    "repository": "python-attrs/attrs",
+    "repository_id": "29918975",
+    "revision": "7bfc49e9b22d5ba25b6e429524c3d49fee27cb36",
+    "subject": "attrs-26.1.0-py3-none-any.whl",
+    "wheel_sha256": "sha256:c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309",
+    "workflow": "pypi-package.yml"
+  },
+  {
+    "filename": "jsonschema-4.26.0-py3-none-any.whl",
+    "provenance_sha256": "sha256:958c1e1c7f6fc3a09d587b087911035c1bbd1447eecaab26c2d4d8459db0656e",
+    "ref": "refs/tags/v4.26.0",
+    "repository": "python-jsonschema/jsonschema",
+    "repository_id": "3072629",
+    "revision": "a7277432b0f7bcd0551f6e589d30457017125df4",
+    "subject": "jsonschema-4.26.0-py3-none-any.whl",
+    "wheel_sha256": "sha256:d489f15263b8d200f8387e64b4c3a75f06629559fb73deb8fdfb525f2dab50ce",
+    "workflow": "ci.yml"
+  },
+  {
+    "filename": "jsonschema_specifications-2025.9.1-py3-none-any.whl",
+    "provenance_sha256": "sha256:21b5ad296a48e5d864f8e95ce19a68cb0b3918d0a2161ae8f4c5c84ee13b7da4",
+    "ref": "refs/tags/v2025.9.1",
+    "repository": "python-jsonschema/jsonschema-specifications",
+    "repository_id": "582755777",
+    "revision": "3b846010c34ce254d8ced23023451d1d64de37f5",
+    "subject": "jsonschema_specifications-2025.9.1-py3-none-any.whl",
+    "wheel_sha256": "sha256:98802fee3a11ee76ecaca44429fda8a41bff98b00a0f2838151b113f210cc6fe",
+    "workflow": "ci.yml"
+  },
+  {
+    "filename": "referencing-0.37.0-py3-none-any.whl",
+    "provenance_sha256": "sha256:e4a7e79cf112c1f7dc82fa4b40f4594210e2f1b6d49034f24b7e789e83b046d9",
+    "ref": "refs/tags/v0.37.0",
+    "repository": "python-jsonschema/referencing",
+    "repository_id": "569027868",
+    "revision": "944ed5a20bc5125f2349156cbdc365daac0e67e6",
+    "subject": "referencing-0.37.0-py3-none-any.whl",
+    "wheel_sha256": "sha256:381329a9f99628c9069361716891d34ad94af76e461dcb0335825aecc7692231",
+    "workflow": "ci.yml"
+  },
+  {
+    "filename": "rpds_py-2026.5.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+    "provenance_sha256": "sha256:df30f48b234b8464699524425b5c3d5affbd6a29b49e783b368b6a41cb69b30d",
+    "ref": "refs/tags/v2026.5.1",
+    "repository": "crate-py/rpds",
+    "repository_id": "608018848",
+    "revision": "daef72a8872e6a8a0e04b3ffbdc8e9802173b0b6",
+    "subject": "rpds_py-2026.5.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+    "wheel_sha256": "sha256:b6825cc329b290e93c5f6a9be2393118a763f6ccf6abd83704e0c102ca583644",
+    "workflow": "CI.yml"
+  },
+  {
+    "filename": "typing_extensions-4.15.0-py3-none-any.whl",
+    "provenance_sha256": "sha256:fe31b5f4390e8f1575ff1cc3617f7e00eb773d33c6022d3fdf3c702060dba2f3",
+    "ref": "refs/tags/4.15.0",
+    "repository": "python/typing_extensions",
+    "repository_id": "494077289",
+    "revision": "9d1637e264b5c1a6b7acee3e907015f89b20c2c9",
+    "subject": "typing_extensions-4.15.0-py3-none-any.whl",
+    "wheel_sha256": "sha256:f0fa19c6845758ab08074a0cfa8b7aecb71c999ca73d62883bc25cc018c4e548",
+    "workflow": "publish.yml"
+  },
+  {
+    "filename": "rpds_py-0.27.1-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+    "provenance_sha256": "sha256:65273a0c605b7e746f58a70b0960552cbf4f470890f08468b822ab7fa652feb2",
+    "ref": "refs/tags/v0.27.1",
+    "repository": "crate-py/rpds",
+    "repository_id": "608018848",
+    "revision": "7ecc7a56108a64383fe5fbf5c0ca08a6f797db18",
+    "subject": "rpds_py-0.27.1-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "wheel_sha256": "sha256:50c946f048209e6362e22576baea09193809f87687a95a8db24e5fbdb307b93a",
+    "workflow": "CI.yml"
+  },
+  {
+    "filename": "rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+    "provenance_sha256": "sha256:e1607eeb61352c0c5bb9a3e74e823c4bc089a5ea245c343609890327939109e1",
+    "ref": "refs/tags/v2026.9.1",
+    "repository": "crate-py/rpds",
+    "repository_id": "608018848",
+    "revision": "fc7a1853152f23ee056c07fc97bb2a63557553ed",
+    "subject": "rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+    "wheel_sha256": "sha256:addeda51556dac7c1a2f14cda62db8b621cd12afba3091d03a96c72932387eab",
+    "workflow": "CI.yml"
+  },
+  {
+    "filename": "typing_extensions-4.16.0-py3-none-any.whl",
+    "provenance_sha256": "sha256:e6345ee710840491d555e4ec8e60d6767f0a4594b9a1cbe7faf39a776a8c38cc",
+    "ref": "refs/tags/4.16.0",
+    "repository": "python/typing_extensions",
+    "repository_id": "494077289",
+    "revision": "f29cd28d8ed7642cafb1d18daf5aa41be6a5c0aa",
+    "subject": "typing_extensions-4.16.0-py3-none-any.whl",
+    "wheel_sha256": "sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+    "workflow": "publish.yml"
+  }
+]
