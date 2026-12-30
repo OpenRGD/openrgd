@@ -1,0 +1,16 @@
+{
+  "package": "openrgd-publication-trust",
+  "version": "0.2.0",
+  "maturity": "candidate",
+  "normative": false,
+  "accepted": false,
+  "stable_release_allowed": false,
+  "runtime_implemented": false,
+  "publication_implemented": false,
+  "scope": "OFFLINE_TARGET_EVIDENCE_AND_RELEASE_POLICY_BINDING",
+  "promotion_requires": [
+    "independent producer and native dependency provenance",
+    "admission of the specific root and toolchain",
+    "isolated environment, recovery and execution policy"
+  ]
+}
