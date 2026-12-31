@@ -37,7 +37,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: OpenRGD/rgd-cognition
-          ref: e05e3dc6766ea2c68d8de6b951859485f1b13d84
+          ref: c0a1f4aea9db3a890079e2c3b3014c50870d33ad
           path: .upstream/cognition
           persist-credentials: false
       - name: Install test-only pinned direct dependencies
@@ -56,7 +56,7 @@ jobs:
           PYTHONDONTWRITEBYTECODE: '1'
         run: |
           set -euo pipefail
-          test "$(git -C .upstream/cognition rev-parse HEAD)" = e05e3dc6766ea2c68d8de6b951859485f1b13d84
+          test "$(git -C .upstream/cognition rev-parse HEAD)" = c0a1f4aea9db3a890079e2c3b3014c50870d33ad
           test "$(git -C .upstream/r04 rev-parse HEAD)" = 32fd3c2ac5d7766c9871ba10ed938806a41717f1
           export PYTHONPATH="$PWD/.upstream/r04/contracts/source-projection/v0.3.0"
           for name in module-publication publication-trust release-ledger build-provenance source-projection; do

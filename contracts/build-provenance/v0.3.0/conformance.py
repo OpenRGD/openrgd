@@ -8,14 +8,15 @@ import tempfile
 import unittest
 
 import distribution_source as cli
+import cli_distribution as dist
 import producer_build as build
-from proposal import digest, encode_proposal as encode
+from proposal import DOCS, digest, encode_proposal as encode, parse, validate
 from provenance import ProvenanceError
 import wheel_inspection
 
 SOURCE = {"repository_uri": "https://github.com/OpenRGD/rgd-cognition",
-          "git_commit": "e05e3dc6766ea2c68d8de6b951859485f1b13d84"}
-PROJECTION = "sha256:bc1b574f9365355aa47c4a704fa2ff478eab70dc92ee836f72418a1fd5bde1e2"
+          "git_commit": "c0a1f4aea9db3a890079e2c3b3014c50870d33ad"}
+PROJECTION = "sha256:b4395b935742198c8892e283eabb1ff68de6264fd759648a5ae84c9e017bbd2d"
 WHEEL = "rgd_cognition-0.1.0a1-py3-none-any.whl"
 SHA = "sha256:ee24d0b0d32dda5c3fa1a95da007abaaa03e8b12560a7a757941627706b3e742"
 
@@ -42,11 +43,81 @@ def rebuild(repo, destination):
     return path.read_bytes()
 
 
+def example(**changes):
+    # Test namespace only. No assignment to OpenRGD or the producer.
+    choices = dict(module_id="org.example.cli", module_version="0.1.0-alpha.1",
+                   display_name="Test CLI", functional_roles=["cognition"], extension_kind="example.cli",
+                   package_name="rgd-cognition", package_version="0.1.0a1", dependencies=[])
+    return dist.declare(**{**choices, **changes})
+
+
 class DistributionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.repo = Path(sys.argv[1])
         cls.wheel = rebuild(cls.repo, sys.argv[2])
+
+    def test_mapping_target_never_occupies_a_valid_proposal_path(self):
+        selector = DOCS[1]["$id"] + "#/$defs/ReleaseVersion"
+        version = "0.1.0-alpha.1"
+        validate(selector, version + ".cli", "VALID_PRERELEASE")
+        path = dist.mapping_target("org.example.cli", version)
+        self.assertEqual(path, "proposals/org.example.cli/cli-0.1.0-alpha.1.json")
+        with self.assertRaisesRegex(ValueError, "RESERVED_BASENAME"):
+            validate(selector, Path(path).stem, "RESERVED_BASENAME")
+
+    def test_external_cli_on_actual_hosted_materials(self):
+        raw = Path(__file__).with_name("cognition-43.materials.json").read_bytes()
+        self.assertEqual(digest(raw), "sha256:6eab606f50ef29e8e3a6a4e71a2a2d3546c28fc723565bd56eced2d3d0830dbe")
+        self.assertEqual(parse(raw)["projection"]["sha256"], PROJECTION)
+        self.assertEqual(parse(raw)["source"], SOURCE)
+        manifest, descriptors = example()
+        proposal, binding = dist.prepare(manifest, descriptors, self.wheel, raw)
+        dist.check_binding(binding, binding, digest(binding))
+        entry = parse(binding)["entry_point"]
+        self.assertEqual((entry["group"], entry["name"], entry["target"]),
+                         ("console_scripts", "rgd-cognition", "rgd_cognition.__main__:main"))
+        self.assertEqual(entry["execution"]["activation_mode"], "on_demand")
+        self.assertEqual(parse(dist.review_target(binding, "org.example"))["proposal_sha256"], digest(proposal))
+        self.assertEqual(parse(proposal)["module_version"], "0.1.0-alpha.1")
+        self.assertFalse(parse(manifest)["command_facades"] or parse(binding)["installable"])
+        with self.assertRaisesRegex(ValueError, "UNSUPPORTED_ARTIFACT_PROFILE"):
+            wheel_inspection.inspect_wheel(manifest, descriptors, {"wheel": self.wheel},
+                                           encode(SOURCE), proposal, WHEEL)
+
+    def test_cli_requires_explicit_independent_choices(self):
+        raw = Path(__file__).with_name("cognition-43.materials.json").read_bytes()
+        manifest, descriptors = example()
+        _, binding = dist.prepare(manifest, descriptors, self.wheel, raw)
+        for group, mode in (("rgd.commands", "host_loaded"), ("console_scripts", "supervised_service")):
+            change = parse(binding)
+            change["entry_point"]["group"] = group
+            change["entry_point"]["execution"]["activation_mode"] = mode
+            with self.assertRaisesRegex(ValueError, "CLI_MAPPING_MISMATCH"):
+                dist.check_binding(binding, encode(change), digest(encode(change)))
+        with self.assertRaisesRegex(ValueError, "CLI_MAPPING_MISMATCH"):
+            dist.check_binding(binding, binding, digest(b"other"))
+        with self.assertRaisesRegex(ValueError, "CLI_NAMESPACE"):
+            dist.review_target(binding, "org.other")
+        with self.assertRaises(ValueError):
+            example(module_version="0.1.0a1")
+        with self.assertRaisesRegex(ValueError, "CLI_ARTIFACT_BINDING"):
+            dist.prepare(*example(package_version="0.1.0"), self.wheel, raw)
+
+    def test_even_recommitted_external_grants_or_services_are_denied(self):
+        raw = Path(__file__).with_name("cognition-43.materials.json").read_bytes()
+        manifest, descriptors = example()
+        path, = descriptors
+        for field, update in (("authority", {"requested_effects": ["observe"]}),
+                              ("execution", {"host": "core_cli"}),
+                              ("execution", {"isolation": "in_process"}),
+                              ("lifecycle", {"replacement": "restart_required"})):
+            ext = parse(descriptors[path])
+            ext[field].update(update)
+            doc = parse(manifest)
+            doc["extension_descriptors"][0]["sha256"] = digest(encode(ext))
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "CLI_PASSIVE_BOUNDARY"):
+                dist.prepare(encode(doc), {path: encode(ext)}, self.wheel, raw)
 
     def test_exact_package_projection(self):
         record, license_sha = cli.inspect(self.repo, SOURCE, WHEEL, self.wheel)
