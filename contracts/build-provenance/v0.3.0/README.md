@@ -57,7 +57,15 @@ the fixed reviewed projection digest.
    protected TUF cache. An absent policy or signature cannot yield a verified
    report. No report can substitute for the original signed inputs.
 
-## First producer
+## Standalone CLI mapping
+
+[D.4D](ON_DEMAND_CLI.md) extends the writer with an explicit optional
+external declaration. The current conformance run uses the successful
+Foundation artifact at commit `c0a1f4aea9db3a890079e2c3b3014c50870d33ad`.
+Its wheel and lock bytes match the original candidate below. Build
+materials, Git revision and projection pins changed.
+
+## First producer at D.4C
 
 [Cognition #43](https://github.com/OpenRGD/rgd-cognition/tree/e05e3dc6766ea2c68d8de6b951859485f1b13d84)
 uses a single CLI and 57 selected files. The locally reproduced Foundation

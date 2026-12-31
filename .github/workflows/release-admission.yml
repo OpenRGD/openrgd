@@ -22,7 +22,9 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Protect prior contracts and source
         run: |
-          git diff --exit-code 73c1380f4cbdff7ddca49cc6368bbe4fcb8fd276 HEAD -- spec standard src contracts/module-vocabulary contracts/module-publication contracts/publication-trust contracts/release-ledger contracts/build-provenance pyproject.toml ':(exclude)contracts/build-provenance/v0.2.0/**'
+          git diff --exit-code 73c1380f4cbdff7ddca49cc6368bbe4fcb8fd276 HEAD -- spec standard src contracts/module-vocabulary contracts/module-publication contracts/publication-trust/v0.1.0 contracts/release-ledger contracts/build-provenance/v0.1.0 pyproject.toml
+          # Preserve the complete trust family and previous build profiles as reviewed in #99.
+          git diff --exit-code 02bd19f56d0244f942b43afa643cba6525296631 HEAD -- contracts/publication-trust contracts/build-provenance/v0.1.0 contracts/build-provenance/v0.2.0 contracts/release-admission/v0.1.0/schemas contracts/release-admission/v0.1.0/catalog_contract.py
           git diff --check 73c1380f4cbdff7ddca49cc6368bbe4fcb8fd276 HEAD -- contracts/release-admission
           git diff --check "${{ github.event.pull_request.base.sha }}" HEAD
       - name: Install test-only dependencies

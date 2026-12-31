@@ -94,6 +94,12 @@ def statement(policy_raw, materials, invocation):
 
 def verify(*, policy_raw, policy_sha256, attestation_raw, **inputs):
     """Replay all inputs. There is deliberately no report-only verification path."""
+    return verify_with_materials(policy_raw=policy_raw, policy_sha256=policy_sha256,
+                                 attestation_raw=attestation_raw, **inputs)[2]
+
+
+def verify_with_materials(*, policy_raw, policy_sha256, attestation_raw, **inputs):
+    """Expose the exact replay used for verification to the reservation writer."""
     materials, evidence = review(**inputs)
     policy = policy_from_bytes(policy_raw, policy_sha256, materials)
     signed, payload = provenance.verify_envelope(attestation_raw, policy)
@@ -102,12 +108,14 @@ def verify(*, policy_raw, policy_sha256, attestation_raw, **inputs):
         need(payload == encode(statement(policy_raw, materials, invocation)), "PRODUCER_STATEMENT")
     except (TypeError, KeyError) as exc:
         raise ProvenanceError("PRODUCER_STATEMENT") from exc
-    return dict(schema_version="openrgd.producer-build-review.v0.3.0-candidate",
-                materials_sha256=digest(materials), evidence_sha256=digest(evidence),
-                builder_policy_sha256=policy_sha256, builder_id=policy["builder_id"],
-                builder_public_key_sha256=digest(bytes.fromhex(policy["builder_public_key"])),
-                attestation_sha256=digest(attestation_raw), statement_sha256=digest(payload),
-                builder_signature_verified=True, reference_bytes_matched=True,
-                build_execution_independently_verified=False, dependency_build_provenance_verified=False,
-                slsa_level_verified=False, publisher_verified=False, publication_committed=False,
-                installable=False, grants_authority=False)
+    report = dict(
+        schema_version="openrgd.producer-build-review.v0.3.0-candidate",
+        materials_sha256=digest(materials), evidence_sha256=digest(evidence),
+        builder_policy_sha256=policy_sha256, builder_id=policy["builder_id"],
+        builder_public_key_sha256=digest(bytes.fromhex(policy["builder_public_key"])),
+        attestation_sha256=digest(attestation_raw), statement_sha256=digest(payload),
+        builder_signature_verified=True, reference_bytes_matched=True,
+        build_execution_independently_verified=False, dependency_build_provenance_verified=False,
+        slsa_level_verified=False, publisher_verified=False, publication_committed=False,
+        installable=False, grants_authority=False)
+    return materials, evidence, report

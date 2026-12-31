@@ -27,13 +27,20 @@ def project_admission(*,manifest_raw,proposal_raw,review_raw,receipt_raw,authori
         need(review["disposition"]=="REVIEWED_CANDIDATE" and m["module_id"].startswith(review["publisher_namespace"]+"."),
              "REVIEW_TARGET_MISMATCH")
         projected = c["profile"] == "TUF_AND_PROJECTED_BUILD_V02_CANDIDATE"
-        need((projected or c["profile"]=="TUF_AND_BUILD_PROVENANCE_REVIEW_CANDIDATE")
+        standalone = c["profile"] == "TUF_AND_ON_DEMAND_CLI_V01_CANDIDATE"
+        need((projected or standalone or c["profile"]=="TUF_AND_BUILD_PROVENANCE_REVIEW_CANDIDATE")
              and c["builder_key_separation_verified"] is True,"PROVENANCE_CONTEXT_REQUIRED")
         need(c["request_sha256"]==receipt["request_sha256"] and
              c["review_target_sha256"]==digest(review_raw),"CONTEXT_BINDING_MISMATCH")
         for k in ("publication_committed","installable","grants_authority"):
             need(c[k] is False,"CONTEXT_AUTHORITY_MISMATCH")
-        if projected:
+        if standalone:
+            try:
+                from cli_distribution import bound_report
+                prov=bound_report(c,receipt,review,p,m)
+            except ImportError as exc:
+                raise AdmissionError("CLI_VERIFIER_REQUIRED") from exc
+        elif projected:
             # New writer evidence only. Keep the existing consumer record and
             # never reinterpret a whole-tree report as a projected build.
             try:
