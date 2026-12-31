@@ -10,7 +10,7 @@ import unittest
 import distribution_source as cli
 import cli_distribution as dist
 import producer_build as build
-from proposal import digest, encode_proposal as encode, parse
+from proposal import DOCS, digest, encode_proposal as encode, parse, validate
 from provenance import ProvenanceError
 import wheel_inspection
 
@@ -56,6 +56,15 @@ class DistributionTests(unittest.TestCase):
     def setUpClass(cls):
         cls.repo = Path(sys.argv[1])
         cls.wheel = rebuild(cls.repo, sys.argv[2])
+
+    def test_mapping_target_never_occupies_a_valid_proposal_path(self):
+        selector = DOCS[1]["$id"] + "#/$defs/ReleaseVersion"
+        version = "0.1.0-alpha.1"
+        validate(selector, version + ".cli", "VALID_PRERELEASE")
+        path = dist.mapping_target("org.example.cli", version)
+        self.assertEqual(path, "proposals/org.example.cli/cli-0.1.0-alpha.1.json")
+        with self.assertRaisesRegex(ValueError, "RESERVED_BASENAME"):
+            validate(selector, Path(path).stem, "RESERVED_BASENAME")
 
     def test_external_cli_on_actual_hosted_materials(self):
         raw = Path(__file__).with_name("cognition-43.materials.json").read_bytes()

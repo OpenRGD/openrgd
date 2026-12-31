@@ -98,6 +98,11 @@ def check_binding(expected_raw, supplied_raw, pin):
          "CLI_MAPPING_MISMATCH")
 
 
+def mapping_target(module_id, module_version):
+    """The basename can never be a version, including a dotted SemVer prerelease."""
+    return f"proposals/{module_id}/cli-{module_version}.json"
+
+
 def review_target(binding_raw, namespace):
     """Unsigned bytes for the existing independent Registry review role."""
     binding = parse(binding_raw)
@@ -156,7 +161,7 @@ def bound_report(context, receipt, review, release, manifest):
     binding = _binding(manifest, release, materials)
     suffix = f'{release["module_id"]}/{release["module_version"]}'
     need(context["profile"] == CONTEXT and tuf["namespace"] == review["publisher_namespace"]
-         and tuf["mapping_target"] == "proposals/" + suffix + ".cli.json"
+         and tuf["mapping_target"] == mapping_target(release["module_id"], release["module_version"])
          and tuf["build_target"] == "build-reviews/" + suffix + ".json"
          and tuf["mapping_sha256"] == digest(encode(binding)) == review["inspection_sha256"]
          and tuf["build_sha256"] == context["provenance_review_sha256"]

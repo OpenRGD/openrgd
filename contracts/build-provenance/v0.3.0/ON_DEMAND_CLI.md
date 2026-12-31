@@ -45,7 +45,8 @@ Replacement is offline and failure refuses activation.
    the proposal, source projection, exact build materials, script, target,
    manifest and EXT digest. A publisher must sign both proposal and mapping
    through the existing TUF delegation. The mapping is a separate target
-   under `proposals/<module>/<version>.cli.json`.
+   under `proposals/<module>/cli-<version>.json`. The prefix prevents the mapping
+   from occupying a valid prerelease proposal path.
 3. The Registry must call `verify_with_materials` with original inputs and an
    independently pinned builder policy. It must replay D.4B dependency proofs
    with the selected owner policy bound to that exact signed build review.
