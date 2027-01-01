@@ -14,6 +14,8 @@ This offline candidate generates the existing extension, CLI and publication des
 
 For the corresponding [projected build review](build-provenance/v0.2.0/README.md), use the existing Registry and Manager preview path.
 
+For Python services, [R04](source-projection/v0.3.0/README.md) compares supplied package bytes and selected EXT ports offline. Script discovery and service admission remain separate.
+
 The current `agent/v0.1.0` package is a **convergence candidate**. Its status is frozen in:
 
 ```text

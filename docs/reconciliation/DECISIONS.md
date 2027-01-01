@@ -508,3 +508,11 @@ Accept passive source and build comparison for offline review. Keep service
 admission, installation, operator authority, physical use and release on hold.
 The next shared work covers service evidence, Work completion and independent
 consumer checks. A source merge requires a separate maintainer decision.
+
+## CORE-EXT R04 · Shared Python service profile and consumer conformance
+
+**Proposed candidate · 30 December 2026.** [Review one Python distribution](../../contracts/source-projection/v0.3.0/README.md)
+and classify each script separately. Preserve the existing passive profile,
+release envelope and consumer versions. Keep any language SDK optional and
+outside Core's runtime. Require owner evidence before service admission,
+installation, activation or resource access. No SDK adoption or normative change.

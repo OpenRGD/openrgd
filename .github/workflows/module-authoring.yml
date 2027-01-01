@@ -52,6 +52,22 @@ jobs:
           ref: 81839a48a9943288db1c515ff9301867b09fda79
           path: .upstream/manager
           persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-cognition
+          ref: 2ecefcfae8f4c0b9e477d602ae434e1a9a90e94e
+          path: .upstream/cognition
+          sparse-checkout: pyproject.toml
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: OpenRGD/rgd-voice
+          ref: 26d0f504d5445ec168f68a581dfd664819e85995
+          path: .upstream/voice
+          sparse-checkout: pyproject.toml
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: ${{ matrix.python }}
@@ -73,8 +89,15 @@ jobs:
           PYTHONDONTWRITEBYTECODE: '1'
         run: |
           set -euo pipefail
+          package=()
+          if [[ "${{ matrix.python }}" == "3.12" ]]; then
+            test "$(git -C .upstream/periph rev-parse HEAD)" = "7741790b65da1ebbd3ee1127162ab98bc89e4300"
+            python -IB .upstream/periph/packaging/build_host_wheel.py --output "$RUNNER_TEMP/periph-wheel"
+            package=("$RUNNER_TEMP/periph-wheel/rgd_periph_host-0.1.0a1-py3-none-any.whl")
+          fi
           for mode in -IB -IBO; do
             python "$mode" contracts/source-projection/v0.2.0/conformance.py .upstream
+            python "$mode" contracts/source-projection/v0.3.0/conformance.py .upstream "${package[@]}"
             python "$mode" contracts/build-provenance/v0.2.0/conformance.py "$RUNNER_TEMP/tool-wheels"
           done
           git diff --exit-code HEAD -- contracts spec standard src
