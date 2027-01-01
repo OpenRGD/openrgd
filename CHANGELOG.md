@@ -13,7 +13,6 @@ All notable changes to the OpenRGD repository and Python toolchain are documente
 
 ### Added
 
-- [CORE-RGD-IMPORT-01B](docs/reconciliation/core-cons-01/import-review.md#01b--source-and-consumer-acceptance) records the existing-model comparison and the supported detached Console path. Producer round trips and incomplete kernel selections now have regression coverage. The reader, stored models and candidate maturity stay unchanged.
 - [CORE-CONS-02](docs/reconciliation/core-cons-02/README.md) reconciles the Core-C and module distribution drafts, records their exact inputs and identifies the next independent consumer checks.
 - [MOD-DIST-01B.1](contracts/build-provenance/v0.2.0/README.md) binds the passive source projection and wheel to signed build evidence. The existing read-only catalog format stays unchanged.
 - [MOD-DIST-01A](contracts/source-projection/v0.2.0/README.md) adds candidate offline module authoring, explicit port comparison and source projection replay. The Visual v0.1.0 profile and installation boundaries stay unchanged.
@@ -66,6 +65,7 @@ All notable changes to the OpenRGD repository and Python toolchain are documente
 ### Added for Foundation review
 
 - [Core R01 import review](contracts/foundation-consistency/nominal-view/v0.1.0/README.md) compares current and historical Foundation declarations in a detached nominal view. The optional Console Body check reads the projection offline. Existing archives and stored models remain unchanged.
+- [CORE-RGD-IMPORT-01B](docs/reconciliation/core-cons-01/import-review.md#01b--source-and-consumer-acceptance) records the existing-model comparison and the supported detached Console path. Producer round trips and incomplete kernel selections now have regression coverage. The reader, stored models and candidate maturity stay unchanged.
 
 ### Changed
 
