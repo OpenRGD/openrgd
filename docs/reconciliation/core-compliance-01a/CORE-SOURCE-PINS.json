@@ -1,0 +1,166 @@
+{
+  "meaning": "REVIEW_SOURCE_PINS_NOT_ACCEPTANCE",
+  "baseline_commit": "2647c38320b3085a932a0c1eab3d9b1b3aa46e24",
+  "baseline_tree": "285229f9b1e4bfc622b185239fdc0e51798629b4",
+  "reference_paths": [
+    {
+      "path": "README.md",
+      "git_blob_sha1": "c1c5709325ad837d35746618be4f90ca301d3a85"
+    },
+    {
+      "path": "contracts/agent/v0.1.0/contracts/00_TEMPORAL_CHRONON_PROFILE.md",
+      "git_blob_sha1": "867e42a8830266daa10468ea8eba19df87341688"
+    },
+    {
+      "path": "contracts/build-provenance/v0.2.0/README.md",
+      "git_blob_sha1": "25b6e7886e1bf1045f7bc476d64db7ed0401761b"
+    },
+    {
+      "path": "contracts/evolution/v0.2.0/EVIDENCE_PROVENANCE.md",
+      "git_blob_sha1": "b2a40e7bf7f12be4de4fbcd355982b4eb5174a0c"
+    },
+    {
+      "path": "contracts/evolution/v0.2.0/README.md",
+      "git_blob_sha1": "afb72b9914cb508ec377c0ddf6a07c3f321c3dd8"
+    },
+    {
+      "path": "contracts/identity/embodiment-association/v0.1.0/README.md",
+      "git_blob_sha1": "1949ca95db73a85778e764f747bbdcf00c0896e7"
+    },
+    {
+      "path": "contracts/identity/v0.1.0/README.md",
+      "git_blob_sha1": "19ed94695e0794924848e4b10d3da8027afd5d43"
+    },
+    {
+      "path": "contracts/identity/v0.1.0/STATUS.json",
+      "git_blob_sha1": "2888ff6846b211f222ec45dfb63bdb384ddc801f"
+    },
+    {
+      "path": "contracts/temporal-memory/v0.1.0/COMMIT_AND_QUERY.md",
+      "git_blob_sha1": "7627452fe81b9282a242b526abd9b0a7f42a1171"
+    },
+    {
+      "path": "contracts/temporal-memory/v0.1.0/PRIVACY_AND_THREATS.md",
+      "git_blob_sha1": "7bcbc20721bfb3a9d45de09eeafa26a70993b9cc"
+    },
+    {
+      "path": "contracts/temporal-memory/v0.1.0/README.md",
+      "git_blob_sha1": "9a35c76b4e2583b51034db18b2bc7dc541366bab"
+    },
+    {
+      "path": "contracts/temporal-memory/v0.1.0/STATUS.json",
+      "git_blob_sha1": "1addcda79c00767724ab42a9c4051c749a0d21c3"
+    },
+    {
+      "path": "docs/reconciliation/SPEC_CONTENT_HYGIENE.md",
+      "git_blob_sha1": "0f629645daf2da334920b4ba50662aa777a32b87"
+    },
+    {
+      "path": "docs/reconciliation/core-cons-01/foundation.md",
+      "git_blob_sha1": "66dc4ac090d967def593f952ee1dd30211b0f663"
+    },
+    {
+      "path": "spec/00_core/kernel.jsonc",
+      "git_blob_sha1": "ad96b3b650a13356feca482b16ce56634eb0d5c2"
+    },
+    {
+      "path": "spec/00_core/validation_protocols.jsonc",
+      "git_blob_sha1": "111c12d313822d33c8a7d6071b201f701c545f01"
+    },
+    {
+      "path": "spec/01_foundation/actuation_dynamics.jsonc",
+      "git_blob_sha1": "776c04f11e7fd754a7026192323982d20a92c404"
+    },
+    {
+      "path": "spec/01_foundation/actuation_topology.jsonc",
+      "git_blob_sha1": "037f5e9cfbad45864ec11af81d7cdf092d90116f"
+    },
+    {
+      "path": "spec/01_foundation/calibration.jsonc",
+      "git_blob_sha1": "d453f168e6f1e5e18ff11f4c6307390178f60f8c"
+    },
+    {
+      "path": "spec/01_foundation/compute_topology.jsonc",
+      "git_blob_sha1": "9301a05bbd0a1bfbdc7173899d1bc60001c827a0"
+    },
+    {
+      "path": "spec/01_foundation/description.jsonc",
+      "git_blob_sha1": "348776644dfcfc5eb44f96f5a270b9a273d71754"
+    },
+    {
+      "path": "spec/01_foundation/firmware_mapping.jsonc",
+      "git_blob_sha1": "8382376fb571b017f238f302c7da95957b575c96"
+    },
+    {
+      "path": "spec/01_foundation/hal_mapping.jsonc",
+      "git_blob_sha1": "929442ef1dc31dd5c4ee4e9ce6a71c211d481375"
+    },
+    {
+      "path": "spec/01_foundation/power_distribution.jsonc",
+      "git_blob_sha1": "021a42d078c0917b7b0b281c42af7bef55021c77"
+    },
+    {
+      "path": "spec/02_operation/active_defense.jsonc",
+      "git_blob_sha1": "b6951debb2691b8556a42c746deab0ba7d30e12f"
+    },
+    {
+      "path": "spec/02_operation/compliance.jsonc",
+      "git_blob_sha1": "d991a175ac08d4e4b1f4da0cadc90cbce90d7f35"
+    },
+    {
+      "path": "spec/02_operation/immunology.jsonc",
+      "git_blob_sha1": "3f0b0fb8344c251b724dcea9fcf3b9722784b107"
+    },
+    {
+      "path": "spec/02_operation/oversight_interface.jsonc",
+      "git_blob_sha1": "50b7beb9af843a4979f37b53aa547813a19161a2"
+    },
+    {
+      "path": "spec/02_operation/runtime_validation.jsonc",
+      "git_blob_sha1": "5a5bf345e87c96cce6dfd26a2d1e127141bc8f51"
+    },
+    {
+      "path": "spec/02_operation/safety_critical.jsonc",
+      "git_blob_sha1": "5a8a1b00940c519071372dcc32c57b133b727286"
+    },
+    {
+      "path": "spec/02_operation/social_identity.jsonc",
+      "git_blob_sha1": "c72daf3af94a57fa94c8208c7e8a434f256753b1"
+    },
+    {
+      "path": "spec/03_agency/extension_permissions_policy.jsonc",
+      "git_blob_sha1": "505bd343b126a28fee01e0ba415faba86acb8cd9"
+    },
+    {
+      "path": "spec/03_agency/installed_skill_packages.jsonc",
+      "git_blob_sha1": "0d82f8e3747bd9e725a7933c62a3ee81245a2d15"
+    },
+    {
+      "path": "spec/03_agency/sim_to_real_protocol.jsonc",
+      "git_blob_sha1": "ae72b45989a1ee4d4e6e3a6b16bb73632ef3cb1a"
+    },
+    {
+      "path": "spec/05_evolution/hardware_mutation.jsonc",
+      "git_blob_sha1": "cfc717e9e3d15d6f13e9afa3d9b9a9617af79836"
+    },
+    {
+      "path": "spec/05_evolution/plasticity.jsonc",
+      "git_blob_sha1": "2264bdbb65ac40692581a05e79862b52883ea5b2"
+    },
+    {
+      "path": "spec/manifest.jsonc",
+      "git_blob_sha1": "0f038dde7ae12c6ecaea2891b5afea86599a0624"
+    },
+    {
+      "path": "spec/rgd_schema.jsonc",
+      "git_blob_sha1": "20b4291497bbf44f10e99b50707a4d706db7c3c0"
+    }
+  ],
+  "consumer_reference": {
+    "repository": "OpenRGD/robotcompliance",
+    "commit": "b8bb7fba8950fbaf53e4a34c8a1ab4462dbb8bfe",
+    "specification": "0.8.0 experimental frozen",
+    "lab_binding_pr": 60,
+    "status": "SEPARATE_NOT_ADOPTED"
+  }
+}

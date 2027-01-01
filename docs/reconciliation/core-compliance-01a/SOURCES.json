@@ -1,0 +1,176 @@
+{
+  "version": "review-register-1",
+  "meaning": "NON_NORMATIVE_SOURCE_REVIEW_ONLY",
+  "review_date": "2027-01-01",
+  "sources": [
+    {
+      "id": "MD",
+      "region": "EU",
+      "title": "Directive 2006/42/EC",
+      "url": "https://eur-lex.europa.eu/eli/dir/2006/42/oj/eng",
+      "access": "legal_text",
+      "limits": "Historic/transition regime; national transposition and actual dates require review."
+    },
+    {
+      "id": "MR",
+      "region": "EU",
+      "title": "Regulation (EU) 2023/1230, consolidated 27 July 2026",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02023R1230-20260727",
+      "access": "legal_text",
+      "limits": "General application 20 January 2027, Art 54; transition Art 52; research exception Art 2(2)(m)."
+    },
+    {
+      "id": "OMNI-AI",
+      "region": "EU",
+      "title": "Regulation (EU) 2026/1744",
+      "url": "https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng",
+      "access": "legal_text",
+      "limits": "OJ 24 July 2026. Art 1(41), Art 3: machinery sector route; sector delegated acts to apply by 2 August 2028."
+    },
+    {
+      "id": "AIA",
+      "region": "EU",
+      "title": "Regulation (EU) 2024/1689, consolidated 27 July 2026",
+      "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+      "access": "legal_text",
+      "limits": "Art 2,6,113 and Annex I/III first; machinery is Section B. Not universal robot duties."
+    },
+    {
+      "id": "OMNI-DIG",
+      "region": "EU",
+      "title": "Regulation (EU) 2026/2810",
+      "url": "https://eur-lex.europa.eu/eli/reg/2026/2810/oj/eng",
+      "access": "legal_text",
+      "limits": "OJ 29 December 2026; Art 4 and 8, including DPP amendments from 13 July 2029. Published but not in force on 1 January 2027."
+    },
+    {
+      "id": "CRA",
+      "region": "EU",
+      "title": "Regulation (EU) 2024/2847",
+      "url": "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng",
+      "access": "legal_text",
+      "limits": "Art 2,13,14,71; Annex I,II,VII. General application 11 December 2027; Art 14 from 11 September 2026."
+    },
+    {
+      "id": "GDPR",
+      "region": "EU",
+      "title": "Regulation (EU) 2016/679",
+      "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng",
+      "access": "legal_text",
+      "limits": "Art 5,6,25,32; personal data scope."
+    },
+    {
+      "id": "ESPR",
+      "region": "EU",
+      "title": "Regulation (EU) 2024/1781",
+      "url": "https://eur-lex.europa.eu/eli/reg/2024/1781/oj/eng",
+      "access": "legal_text",
+      "limits": "Art 4,9–11: product-group delegated acts; no generic mandatory robot DPP."
+    },
+    {
+      "id": "ISO12100",
+      "region": "international",
+      "title": "ISO 12100:2010",
+      "url": "https://www.iso.org/standard/12100",
+      "access": "catalog_scope_only",
+      "limits": "Risk methodology; revision in development."
+    },
+    {
+      "id": "ISO10218-1",
+      "region": "international",
+      "title": "ISO 10218-1:2025",
+      "url": "https://www.iso.org/standard/73933.html",
+      "access": "catalog_scope_only",
+      "limits": "Industrial robot product, scope exclusions."
+    },
+    {
+      "id": "ISO10218-2",
+      "region": "international",
+      "title": "ISO 10218-2:2025",
+      "url": "https://www.iso.org/standard/73934.html",
+      "access": "catalog_scope_only",
+      "limits": "Industrial robot applications/cells."
+    },
+    {
+      "id": "ISO13482",
+      "region": "international",
+      "title": "ISO 13482:2014",
+      "url": "https://www.iso.org/standard/53820.html",
+      "access": "catalog_scope_only",
+      "limits": "Personal care robots."
+    },
+    {
+      "id": "ISO13482-NEXT",
+      "region": "international",
+      "title": "ISO 13482 edition 2",
+      "url": "https://www.iso.org/standard/83498.html",
+      "access": "draft_or_under_publication",
+      "limits": "Service robots; not published at checkpoint."
+    },
+    {
+      "id": "ISO13849",
+      "region": "international",
+      "title": "ISO 13849-1:2023",
+      "url": "https://www.iso.org/standard/73481.html",
+      "access": "catalog_scope_only",
+      "limits": "Safety-related control parts; no universal required PL."
+    },
+    {
+      "id": "IEC62061",
+      "region": "international",
+      "title": "IEC 62061:2021+AMD1:2024+AMD2:2026",
+      "url": "https://webstore.iec.ch/en/publication/112847",
+      "access": "catalog_scope_only",
+      "limits": "Functional safety of machinery safety-related control systems."
+    },
+    {
+      "id": "IEC60204",
+      "region": "international",
+      "title": "IEC 60204-1:2016+AMD1:2021",
+      "url": "https://webstore.iec.ch/en/publication/71256",
+      "access": "catalog_scope_only",
+      "limits": "Electrical equipment of machines."
+    },
+    {
+      "id": "IEC62443-4-1",
+      "region": "international",
+      "title": "IEC 62443-4-1:2018",
+      "url": "https://webstore.iec.ch/en/publication/33615",
+      "access": "catalog_scope_only",
+      "limits": "Secure development lifecycle for industrial control products."
+    },
+    {
+      "id": "IEC62443-3-3",
+      "region": "international",
+      "title": "IEC 62443-3-3:2013 including corrigendum",
+      "url": "https://webstore.iec.ch/en/publication/7033",
+      "access": "catalog_scope_only",
+      "limits": "System security requirements/levels."
+    },
+    {
+      "id": "ISO3691-4",
+      "region": "international",
+      "title": "ISO 3691-4:2023",
+      "url": "https://www.iso.org/standard/83545.html",
+      "access": "catalog_scope_only",
+      "limits": "Driverless industrial trucks; not all mobile robots."
+    },
+    {
+      "id": "ANSI-R15",
+      "region": "US",
+      "title": "ANSI/A3 R15.06-2025 (Parts 1+2) and R15.06-3-2025",
+      "url": "https://webstore.ansi.org/standards/ria/ansia3r15062025partspart",
+      "access": "catalog_scope_only",
+      "limits": "US industrial robot product, application and use."
+    },
+    {
+      "id": "OSHA",
+      "region": "US",
+      "title": "OSHA Robotics — Standards",
+      "url": "https://www.osha.gov/robotics/standards",
+      "access": "official_guidance",
+      "limits": "Distinguishes regulations from consensus standards."
+    }
+  ],
+  "notes": "Legal text read in public HTML; standards catalogue scopes only; no paywalled clause qualification or EU harmonisation determination. Exact dated legal snapshot must be rechecked at product assessment. Not a legal opinion or worldwide coverage."
+}
