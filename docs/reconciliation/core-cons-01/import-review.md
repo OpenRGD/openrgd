@@ -4,6 +4,8 @@
 
 [Nominal view and reproduction](../../../contracts/foundation-consistency/nominal-view/v0.1.0/README.md) · [Existing R01 composition profile](foundation.md) · [Original owner integration](foundation-integration.md) · [Consolidated priorities](../core-cons-02/README.md)
 
+**Current disposition** · [01B · Source and consumer acceptance](#01b--source-and-consumer-acceptance) supersedes the pending comparison below. The December record describes the evidence available at that time.
+
 | Decision | Disposition |
 |---|---|
 | Design | **GO** for one Core-owned interpretation of nominal declarations, with separate integrity, selection and physical applicability. |
@@ -90,3 +92,35 @@ The following default trees contained a README only at inspection. Their links p
 1. **Now** · Preserve the original ZIP and compare the detached view. Keep the reviewed archive digest private. An original with no V1 remains unsealed. Never hash it in place.
 2. **Console review** · [Reimport returns the existing object](https://github.com/OpenRGD/rgd-console/blob/9fddcfd5437645d09728981fbabc518bcce4c169/services/api/src/state.rs#L200-L217). Compare the stored full SHA, model ID, instance linkage and existing projection. Keep the projection separate and read-only. Expose status and loss before any operator decision. No duplicate robot. A future replacement needs explicit approval, recoverable old state and independent revalidation of each downstream reference.
 3. **Independent publication** · If a canonical derivative is wanted, prefer the recovered original URDF or USDA. Use a fresh output directory. Review each retained, omitted, transformed and conflicting field. Keep prior root or explicit absence, provenance and loss report. After review, a distinct revision is eligible for a separately computed V1, owner selection and consumer checks. Never carry forward HAL, CAL, permits or measured claims by label. A shared accepted interface or normative edit needs a separate decision.
+
+## 01B · Source and consumer acceptance
+
+**2027-01-01 · [Core #98](https://github.com/OpenRGD/openrgd/pull/98) and [Console #44](https://github.com/OpenRGD/rgd-console/pull/44)** · Candidate decision for [#94](https://github.com/OpenRGD/openrgd/issues/94). Keep the [machine status](../../../contracts/foundation-consistency/nominal-view/v0.1.0/STATUS.json) unchanged.
+
+| Scope | Disposition | Remaining condition |
+|---|---|---|
+| Existing registered model comparison | **PASS** | Preserve the current archive, registration, stored projection and instance. |
+| Isolated Console consumption | **GO** | Only the detached comparison and nominal preview described below. |
+| Integration of candidate sources | **CONDITIONAL GO** | Green checks at both final heads and maintainer acceptance. Review Core first, then Console. Preserve the reader pin through integration. |
+| Shared contract, general Forge package and migration | **CHANGE** | R01 still needs package and asset evidence and accountable owner review. Normative promotion requires the [governance process](../../../GOVERNANCE.md#7-contract-promotion). No in-place rehash or implicit conversion. |
+| Installed rollout, active profile, HAL, CAL, AsBuilt or actuation | **HOLD** | Separate owner decisions and applicable evidence. The browser check concerns an isolated build. |
+
+### Supported consumer path
+
+1. Use the existing [offline reader](https://github.com/OpenRGD/openrgd/blob/6eab1ded1f336e7e4b881f933f30db6143df0f4b/contracts/foundation-consistency/nominal-view/v0.1.0/foundation_review.py) at `6eab1ded1f336e7e4b881f933f30db6143df0f4b`. [The workflow correction](https://github.com/OpenRGD/openrgd/compare/6eab1ded1f336e7e4b881f933f30db6143df0f4b...b0f874150d943ca9d58ee3d59c5bc7c2f3557f99) kept all reader bytes. 01B retains the same reader and canonical hashing implementation. The [Console adapter](https://github.com/OpenRGD/rgd-console/blob/1d1a9c29cdf61c73f493df91e86a8212a4e1999e/scripts/review_registered_model.py) verifies the three file pins. The existing canonical dependency stays at `afe1a831b950a4e6560f0285a0103fc4eaa343b7`.
+2. Call `review(archive, expected_archive_sha256=digest, stored_model=model_export)` on private, stable local copies. Require the exact `openrgd.foundation.nominal-view.v0.1.0-candidate` result, `SOURCE_ONLY`, mandatory review, the full ZIP commitment and the stored comparison with matching counts. Stop on any mismatch. An archive match establishes input equality only.
+3. Console owns association with one unbound physical instance, the two original response byte hashes, an unsigned local `console.foundation-review.v0.1-candidate` report and its [Body checks](https://github.com/OpenRGD/rgd-console/blob/1d1a9c29cdf61c73f493df91e86a8212a4e1999e/apps/web/src/lib/foundation-review.ts). A fresh pair of GETs must match when opening the report. Never send the report to a service. Discard it on context change. The comparison is a snapshot, without proof of authorship or continuous validity.
+4. Only `INTERPRETED_NOMINAL` with a complete tree may reach the detached viewport. Keep a declared label separate from the registry name. Preserve missing values, typed positions and the exclusions above. `PARTIAL` can carry individual declarations inside Core for analysis. Console suppresses the entire view. `WITHHELD` exposes no geometry. Retain the diagnostic category without local field payloads. An unreadable or stale report cannot fall back to another report.
+
+### Evidence and loss
+
+The [first Fedora receipt](https://github.com/OpenRGD/openrgd/issues/94#issuecomment-8238714741) compared the model response. The subsequent operator receipt from RC #42 also covered the installed ZIP through the read-only volume and its workspace entry. Full archive match, one matching instance, unchanged inputs, stored 0 links and 0 joints. The detached review recovered 8 links, 7 joints, 7 XYZ, 7 RPY, 8 masses, 6 axes and 6 position intervals. Integrity remains `UNSEALED_OR_LEGACY`. The operator kept the report private. No installed preview or measured pose was inferred.
+
+| Independent path | Observed result |
+|---|---|
+| [Core producer and reopened archive checks](../../../tests/test_nominal_view_candidate.py) | The actual URDF and USDA importers each produced exactly the two required documents. Reopening preserves geometry, omissions, exclusions and the declared input commitment. Provenance falls from `CORE_IMPORT_CAPTURED` to `DECLARED_ONLY`. Neither archive acquires V1. Only URDF supplies this complete nominal tree. |
+| Existing split example with a matching stored digest | Omission of either required kernel selection or a missing selected file still yields `PARTIAL`, even with joint declarations present. |
+| [Rust exports through the pinned reader](https://github.com/OpenRGD/rgd-console/blob/1d1a9c29cdf61c73f493df91e86a8212a4e1999e/scripts/check_foundation_recovery.py) | Disagreeing redundant geometry and malformed vectors both block rendering. Console now retains `GEOMETRY_CONFLICT` and `INVALID_VECTOR` respectively. |
+| [Standalone and combined Console source review](https://github.com/OpenRGD/rgd-console/blob/1d1a9c29cdf61c73f493df91e86a8212a4e1999e/docs/CORE-RGD-IMPORT-01A.md) | The isolated API and browser rendered the historical case and a current arm. Missing frames, conflicting geometry, partial V1 and a changed V1 copy suppressed the preview. Changed response bytes and cross-instance reports were refused. No registry or archive writes during review. |
+
+The import producer exercise qualifies this two-document path only. It does not resolve asset rights, dependency closure, the historical producer revision, missing dynamics, measured calibration or the wider [Forge package review](foundation-integration.md). No new SDK, importer, release, HTTP contract or active selection is required for the detached path.

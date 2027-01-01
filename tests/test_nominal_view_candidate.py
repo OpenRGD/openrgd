@@ -11,7 +11,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "contracts/foundation-consistency/nominal-view/v0.1.0"))
-from foundation_review import review
+from foundation_review import KERNEL, review
 from nominal_view import DESCRIPTION, DYNAMICS, project
 
 
@@ -62,6 +62,32 @@ def test_read_only_exact_archive_and_coverage(tmp_path, split):
     assert "private-input" not in json.dumps(result)
     assert review(path, expected_archive_sha256=digest[:27])["view"] is None
     assert path.read_bytes() == original and list(tmp_path.iterdir()) == [path]
+
+
+@pytest.mark.parametrize("refs,expected", [
+    ([DESCRIPTION, DYNAMICS], "INTERPRETED_NOMINAL"),
+    ([DESCRIPTION], "PARTIAL"),
+    ([DYNAMICS], "PARTIAL"),
+    ([DESCRIPTION, DYNAMICS, "02_operation/missing.jsonc"], "PARTIAL"),
+])
+def test_stored_match_does_not_override_kernel_selection(tmp_path, split, refs, expected):
+    kernel = json.dumps({"module_loading_order_list": refs})
+    path = archive(tmp_path, split, ("profile/spec/" + KERNEL, kernel))
+    original = path.read_bytes()
+    digest = "sha256:" + hashlib.sha256(original).hexdigest()
+    stored = tmp_path / "model.json"
+    previous = json.dumps({"model_id": "rgd-" + digest[7:27], "source_sha256": digest,
+                           "source_format": "openrgd-source-profile-zip",
+                           "links": [], "joints": []}).encode()
+    stored.write_bytes(previous)
+    r = review(path, expected_archive_sha256=digest, stored_model=stored)
+    assert r["schema"] == "openrgd.foundation.nominal-view.v0.1.0-candidate"
+    assert r["authority"] == "SOURCE_ONLY" and r["review_required"] is True
+    assert r["source"]["stored_comparison"] == {"archive_match": True, "links": 0, "joints": 0}
+    assert r["source"]["producer"] == "UNVERIFIED" and r["source"]["integrity"] == "NO_MANIFEST"
+    assert r["status"] == expected and r["coverage"]["joints"] == 2
+    assert ("INCOMPLETE_KERNEL_SELECTION" in {d["code"] for d in r["diagnostics"]}) == (expected == "PARTIAL")
+    assert path.read_bytes() == original and stored.read_bytes() == previous
 
 
 def test_initial_importer_defaults_do_not_reconstruct_a_body(split):
@@ -125,6 +151,37 @@ def test_actual_core_producers_preserve_type_units_and_source(name, counts):
     else:
         assert result["status"] == "INTERPRETED_NOMINAL"
         assert by_type["FIXED"]["position"] is None
+
+
+@pytest.mark.parametrize("suffix", ["urdf", "usda"])
+def test_detached_producer_scope_and_archive_loss_boundary(tmp_path, suffix):
+    """Re-open the exact two producer files. An archive cannot inherit capture evidence."""
+    from openrgd.importers import get_importer_class
+
+    folder = "usd" if suffix == "usda" else suffix
+    source = ROOT / "tests" / "fixtures" / folder / ("openrgd_minimal_arm." + suffix)
+    direct = review(source, from_source=True)
+    docs = get_importer_class(source.suffix)(str(source)).parse()
+    assert set(docs) == {"spec/" + key for key in direct["source"]["required"]}
+    assert direct["source"]["optional"] == []
+    path = tmp_path / "producer.zip"
+    with zipfile.ZipFile(path, "x") as z:
+        for key, text in docs.items():
+            z.writestr(key, text)
+    original = path.read_bytes()
+    opened = review(path)
+    assert opened["source"]["producer"] == "DECLARED_ONLY"
+    assert opened["source"]["source_artifact_sha256"] == direct["source"]["source_artifact_sha256"]
+    assert opened["source"]["file_sha256"] == {
+        key.removeprefix("spec/"): "sha256:" + hashlib.sha256(text.encode()).hexdigest()
+        for key, text in docs.items()
+    }
+    assert opened["source"]["integrity"] == "NO_MANIFEST"
+    assert opened["authority"] == "SOURCE_ONLY" and opened["review_required"] is True
+    for key in ("view", "status", "layout", "coverage", "missing", "diagnostics", "excluded"):
+        assert opened[key] == direct[key]
+    assert {"calibration", "dynamics", "actuators", "source_paths"} <= set(opened["excluded"])
+    assert path.read_bytes() == original
 
 
 def test_no_mixed_or_dimensionally_invalid_current_joints():
