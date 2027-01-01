@@ -1,0 +1,16 @@
+{
+  "package": "openrgd-foundation-nominal-view",
+  "version": "0.1.0",
+  "maturity": "candidate",
+  "normative": false,
+  "accepted": false,
+  "stable_release_allowed": false,
+  "runtime_implemented": false,
+  "scope": "DETACHED_SOURCE_REVIEW_ONLY",
+  "baseline_core_commit": "2647c38320b3085a932a0c1eab3d9b1b3aa46e24",
+  "promotion_requires": [
+    "Console review of stored projection handling and preview",
+    "Forge evidence, loss review and independent consumer acceptance",
+    "explicit governance before any shared interface is accepted"
+  ]
+}

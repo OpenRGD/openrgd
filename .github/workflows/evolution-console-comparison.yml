@@ -151,7 +151,11 @@ jobs:
           # producer pins and verify that Core consumes the same source trees.
           test "$(git -C .evol-core-review rev-parse HEAD)" = 06fd57f37b7dd810734873608e694e105258e0e0
           test "$(git -C .evol-temporal-review rev-parse HEAD)" = e793d29ea51b95635ed052e55feb88a56853bf34
-          git diff --exit-code 06fd57f37b7dd810734873608e694e105258e0e0 HEAD -- contracts/source-assessment contracts/source-conformance contracts/foundation-consistency src spec standard pyproject.toml
+          git diff --exit-code 06fd57f37b7dd810734873608e694e105258e0e0 HEAD -- contracts/source-assessment contracts/source-conformance contracts/foundation-consistency/v0.1.0 src spec standard pyproject.toml
+          # Freeze the complete union of the original 01C tree and the detached
+          # nominal-view tree from 6eab1ded1f336e7e4b881f933f30db6143df0f4b.
+          # Any edits or further siblings also require explicit review.
+          test "$(git rev-parse HEAD:contracts/foundation-consistency)" = b4d9ac1756eab3d0b702ffe7c679ac55289693e1
           git diff --exit-code e793d29ea51b95635ed052e55feb88a56853bf34 HEAD -- contracts/temporal-memory
           git merge-base --is-ancestor f7788983d1f20320b5e1d2dea353e1acb75099b1 HEAD
           git merge-base --is-ancestor 06fd57f37b7dd810734873608e694e105258e0e0 HEAD
