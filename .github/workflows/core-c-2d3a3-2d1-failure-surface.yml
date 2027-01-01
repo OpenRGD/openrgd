@@ -532,9 +532,13 @@ jobs:
           prior=627d19faa3fa590a905f10be482a66cff9dfc843
           git merge-base --is-ancestor "$prior" HEAD
           test "$(git -C .upstream/periph rev-parse HEAD)" = a17c841a21755aa3c72fc8a4d3137937b52137c8
+          # Review active-profile independently at the exact #96 tree. Any
+          # change, addition or deletion beneath that path breaks this pin.
+          test "$(git rev-parse HEAD:contracts/identity/active-profile)" = 32d92b943cc2cdcdd30dd6af91e04732ba5b05bc
           git diff --exit-code "$prior" HEAD -- \
             contracts/identity tests_identity docs/reconciliation/authority-witness \
             docs/reconciliation/identity docs/reconciliation/witness-durability \
+            ':(exclude)contracts/identity/active-profile' \
             ':(exclude)contracts/identity/offline-continuity' \
             ':(exclude)tests_identity/offline_continuity' \
             ':(exclude)docs/reconciliation/identity/CORE_C_2D5.md'
