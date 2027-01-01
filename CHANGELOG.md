@@ -62,6 +62,11 @@ All notable changes to the OpenRGD repository and Python toolchain are documente
 - Merge-readiness record and documented server-side branch-protection gate.
 - CI-enforced governance validator and regression tests.
 
+### Added for Foundation review
+
+- [Core R01 import review](contracts/foundation-consistency/nominal-view/v0.1.0/README.md) compares current and historical Foundation declarations in a detached nominal view. The optional Console Body check reads the projection offline. Existing archives and stored models remain unchanged.
+- [CORE-RGD-IMPORT-01B](docs/reconciliation/core-cons-01/import-review.md#01b--source-and-consumer-acceptance) records the existing-model comparison and the supported detached Console path. Producer round trips and incomplete kernel selections now have regression coverage. The reader, stored models and candidate maturity stay unchanged.
+
 ### Changed
 
 - Minimum Python version aligned with actual syntax: Python 3.10+.

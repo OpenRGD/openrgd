@@ -21,9 +21,13 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Protect existing spec, contracts and toolchain
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           git diff --exit-code cb23d15f8f08462aaf020d101732b9915d391115 HEAD -- spec standard src contracts/agent contracts/source-assessment contracts/source-conformance pyproject.toml
-          git diff --check cb23d15f8f08462aaf020d101732b9915d391115 HEAD
+          # Check whitespace on this PR. Keep the original content freeze above.
+          git rev-parse --verify "$BASE_SHA^{commit}"
+          git diff --check "$BASE_SHA" HEAD
       - name: Install unchanged toolchain and test dependencies
         run: python -m pip install -e . jsonschema==4.23.0 pytest
       - name: Real reference and independent non-BHL fixture review

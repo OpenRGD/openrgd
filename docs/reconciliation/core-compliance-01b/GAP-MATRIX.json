@@ -1,0 +1,415 @@
+{
+  "meaning": "NON_NORMATIVE_REVIEW_ONLY",
+  "baseline_commit": "2537295a4e45c49cb8ba1a6d3b05f65ab861a5d5",
+  "baseline_tree": "06915cd93dd39a5f9e0b538b605f1755780211c2",
+  "prior_review_commit": "0e9374aa1bedd09fe174b294664cbd07c6f50c0f",
+  "prior_reference_paths_unchanged": 38,
+  "additional_core_reference_paths": [
+    {
+      "path": "contracts/foundation-consistency/nominal-view/v0.1.0/README.md",
+      "git_blob_sha1": "0ea520908bc96b68694a30b79a9de8681039d78b"
+    },
+    {
+      "path": "contracts/foundation-consistency/nominal-view/v0.1.0/STATUS.json",
+      "git_blob_sha1": "5acf1fd99e9691e82a01886c3c3e1838cced48e2"
+    },
+    {
+      "path": "docs/reconciliation/core-cons-01/import-review.md",
+      "git_blob_sha1": "b60eaffc6dab9164aa25bd3f4eb612c8d2d4e701"
+    },
+    {
+      "path": "contracts/source-assessment/v0.1.0/README.md",
+      "git_blob_sha1": "3c88e41289f798e13ace127ab727ff19304a5fa0"
+    },
+    {
+      "path": "contracts/source-conformance/v0.1.0/README.md",
+      "git_blob_sha1": "051d749ff5919d1a95435cf0f51fc2db9e4c8bb0"
+    },
+    {
+      "path": "governance/policy.json",
+      "git_blob_sha1": "c5ccf7b4121ffbd11d664f73d814e67b0cda5c9d"
+    }
+  ],
+  "private_case": "EXISTING_OPERATOR_SUPPLIED_LEGACY_ARM_PROFILE_REVIEWED_PRIVATELY",
+  "private_case_bytes": "NOT_PUBLISHED",
+  "rows": [
+    {
+      "id": "R01",
+      "priority": "P0",
+      "topic": "Intended use and task envelope",
+      "core_paths": [
+        "spec/01_foundation/description.jsonc",
+        "spec/03_agency/extension_permissions_policy.jsonc",
+        "spec/02_operation/compliance.jsonc"
+      ],
+      "documentary_state": "missing_declaration",
+      "finding": "description lacks a qualified product/application envelope; skill use cases are not product intent.",
+      "proposed_action": "INTENDED_USE_APPLICATION",
+      "regulatory_applicability": "NOT_ASSESSED",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R02",
+      "priority": "P0",
+      "topic": "Product and economic-operator identity",
+      "core_paths": [
+        "spec/01_foundation/description.jsonc",
+        "spec/02_operation/social_identity.jsonc",
+        "contracts/identity/v0.1.0/README.md",
+        "contracts/identity/embodiment-association/v0.1.0/README.md"
+      ],
+      "documentary_state": "reference_not_qualified",
+      "finding": "Generic persona and legal-role-like declarations cannot identify the physical or legal product.",
+      "proposed_action": "REUSE_CORE_C_RC",
+      "regulatory_applicability": "NOT_ASSESSED",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R03",
+      "priority": "P0",
+      "topic": "As-built and effective configuration",
+      "core_paths": [
+        "spec/01_foundation/description.jsonc",
+        "spec/01_foundation/calibration.jsonc",
+        "contracts/identity/embodiment-association/v0.1.0/README.md",
+        "contracts/evolution/v0.2.0/README.md",
+        "docs/reconciliation/core-cons-01/foundation.md"
+      ],
+      "documentary_state": "nominal_partial",
+      "finding": "Nominal import and uninitialized calibration are not a selected as-built/effective state.",
+      "proposed_action": "REUSE_FOUNDATION_EVOL_CAL",
+      "regulatory_applicability": "NOT_ASSESSED",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R04",
+      "priority": "P0",
+      "topic": "Application and cell boundary",
+      "core_paths": [
+        "spec/01_foundation/description.jsonc",
+        "spec/01_foundation/actuation_topology.jsonc",
+        "spec/01_foundation/hal_mapping.jsonc"
+      ],
+      "documentary_state": "missing_declaration",
+      "finding": "Model geometry is not installation, cell, task, payload or human-interaction boundary.",
+      "proposed_action": "INTENDED_USE_APPLICATION",
+      "regulatory_applicability": "NOT_ASSESSED",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R05",
+      "priority": "P0",
+      "topic": "Safety function definition",
+      "core_paths": [
+        "spec/02_operation/safety_critical.jsonc",
+        "spec/02_operation/active_defense.jsonc",
+        "spec/01_foundation/compute_topology.jsonc",
+        "spec/02_operation/runtime_validation.jsonc"
+      ],
+      "documentary_state": "illustrative_unqualified",
+      "finding": "Generic reflex and stop labels do not establish qualified per-function scope/dependencies.",
+      "proposed_action": "SAFETY_FUNCTIONS",
+      "regulatory_applicability": "NOT_ASSESSED",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R06",
+      "priority": "P0",
+      "topic": "Limit and unit semantics",
+      "core_paths": [
+        "spec/02_operation/safety_critical.jsonc",
+        "spec/02_operation/active_defense.jsonc",
+        "spec/01_foundation/description.jsonc",
+        "spec/01_foundation/actuation_dynamics.jsonc",
+        "spec/01_foundation/actuation_topology.jsonc"
+      ],
+      "documentary_state": "ambiguous_scope",
+      "finding": "Nominal joint ranges and generic Operation bounds have different unqualified applicability; no numerical reconciliation.",
+      "proposed_action": "CLASSIFY_AND_RESOLVE",
+      "regulatory_applicability": "NOT_ASSESSED",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R07",
+      "priority": "P0",
+      "topic": "Stop, reset and restart",
+      "core_paths": [
+        "spec/02_operation/safety_critical.jsonc",
+        "spec/02_operation/oversight_interface.jsonc",
+        "spec/02_operation/runtime_validation.jsonc"
+      ],
+      "documentary_state": "illustrative_unqualified",
+      "finding": "Inherited stop/reset behavior is not proof of actual circuit or restart implementation.",
+      "proposed_action": "SAFETY_FUNCTIONS",
+      "regulatory_applicability": "NOT_ASSESSED",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R08",
+      "priority": "P0",
+      "topic": "Human supervision and modes",
+      "core_paths": [
+        "spec/02_operation/oversight_interface.jsonc",
+        "spec/03_agency/extension_permissions_policy.jsonc",
+        "spec/02_operation/social_identity.jsonc",
+        "contracts/identity/v0.1.0/README.md"
+      ],
+      "documentary_state": "illustrative_unqualified",
+      "finding": "Generic modes and role matrix do not establish current permissions or actual intervention channels.",
+      "proposed_action": "REUSE_CORE_C_IAM",
+      "regulatory_applicability": "NOT_ASSESSED",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R09",
+      "priority": "P0",
+      "topic": "Safety-related software and data",
+      "core_paths": [
+        "spec/01_foundation/firmware_mapping.jsonc",
+        "spec/03_agency/installed_skill_packages.jsonc",
+        "contracts/build-provenance/v0.2.0/README.md",
+        "spec/02_operation/runtime_validation.jsonc"
+      ],
+      "documentary_state": "missing_dependency",
+      "finding": "Missing firmware/HAL/compute references in a disabled engine; no installed inventory inferred.",
+      "proposed_action": "REUSE_MANAGER_REGISTRY",
+      "regulatory_applicability": "NOT_ASSESSED",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R10",
+      "priority": "P0",
+      "topic": "SBOM and vulnerability lifecycle",
+      "core_paths": [
+        "spec/01_foundation/firmware_mapping.jsonc",
+        "contracts/build-provenance/v0.2.0/README.md",
+        "spec/02_operation/immunology.jsonc"
+      ],
+      "documentary_state": "missing_declaration",
+      "finding": "Generic digital immunity is not an SBOM, release provenance or support commitment.",
+      "proposed_action": "REUSE_MANAGER_REGISTRY_RC",
+      "regulatory_applicability": "NOT_ASSESSED",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R11",
+      "priority": "P1",
+      "topic": "Electrical, thermal and environmental ratings",
+      "core_paths": [
+        "spec/01_foundation/power_distribution.jsonc",
+        "spec/01_foundation/compute_topology.jsonc",
+        "spec/02_operation/active_defense.jsonc",
+        "spec/02_operation/safety_critical.jsonc"
+      ],
+      "documentary_state": "missing_dependency",
+      "finding": "No qualified supply/protection/environment data from generic physical limits.",
+      "proposed_action": "REUSE_FOUNDATION_CAL",
+      "regulatory_applicability": "NOT_ASSESSED",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R12",
+      "priority": "P1",
+      "topic": "Mechanical loads and integration limits",
+      "core_paths": [
+        "spec/01_foundation/description.jsonc",
+        "spec/01_foundation/actuation_dynamics.jsonc",
+        "spec/01_foundation/actuation_topology.jsonc",
+        "spec/02_operation/safety_critical.jsonc"
+      ],
+      "documentary_state": "nominal_partial",
+      "finding": "Nominal geometry is not calibrated actuator capability, payload/contact envelope or safe motion.",
+      "proposed_action": "INTENDED_USE_APPLICATION",
+      "regulatory_applicability": "NOT_ASSESSED",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R13",
+      "priority": "P0",
+      "topic": "AI components and learning boundaries",
+      "core_paths": [
+        "spec/03_agency/installed_skill_packages.jsonc",
+        "spec/03_agency/extension_permissions_policy.jsonc",
+        "spec/05_evolution/plasticity.jsonc",
+        "spec/03_agency/sim_to_real_protocol.jsonc"
+      ],
+      "documentary_state": "illustrative_unqualified",
+      "finding": "Existing skill, installed-package and plasticity concepts need exact owner-bound applicability; no additional AI registry.",
+      "proposed_action": "REUSE_AGENCY_MANAGER_REGISTRY",
+      "regulatory_applicability": "NOT_ASSESSED",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R14",
+      "priority": "P0",
+      "topic": "Modification and reassessment",
+      "core_paths": [
+        "spec/05_evolution/hardware_mutation.jsonc",
+        "contracts/evolution/v0.2.0/README.md",
+        "spec/01_foundation/calibration.jsonc",
+        "spec/01_foundation/firmware_mapping.jsonc"
+      ],
+      "documentary_state": "illustrative_unqualified",
+      "finding": "Generic hardware replacement rule is not a legal identity/modification decision.",
+      "proposed_action": "REUSE_EVOL_RC",
+      "regulatory_applicability": "NOT_ASSESSED",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R15",
+      "priority": "P0",
+      "topic": "Observation requirements versus observed facts",
+      "core_paths": [
+        "spec/02_operation/compliance.jsonc",
+        "spec/02_operation/runtime_validation.jsonc",
+        "contracts/agent/v0.1.0/contracts/00_TEMPORAL_CHRONON_PROFILE.md",
+        "contracts/temporal-memory/v0.1.0/README.md"
+      ],
+      "documentary_state": "illustrative_unqualified",
+      "finding": "Event names and sampling examples do not establish coverage of an actual subject/function.",
+      "proposed_action": "REUSE_HISTORY_POLICY",
+      "regulatory_applicability": "NOT_ASSESSED",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R16",
+      "priority": "P0",
+      "topic": "Retention, availability and lawful access",
+      "core_paths": [
+        "spec/02_operation/compliance.jsonc",
+        "contracts/temporal-memory/v0.1.0/PRIVACY_AND_THREATS.md",
+        "contracts/temporal-memory/v0.1.0/README.md"
+      ],
+      "documentary_state": "illustrative_unqualified",
+      "finding": "Generic retention, storage and roles are not an applicable policy or permission.",
+      "proposed_action": "REUSE_RC_VAULT_HISTORY_IAM",
+      "regulatory_applicability": "NOT_ASSESSED",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R17",
+      "priority": "P1",
+      "topic": "Technical document references",
+      "core_paths": [
+        "spec/01_foundation/description.jsonc",
+        "spec/02_operation/compliance.jsonc",
+        "spec/manifest.jsonc",
+        "docs/reconciliation/core-cons-01/foundation.md"
+      ],
+      "documentary_state": "missing_declaration",
+      "finding": "Reference-bundle manifest is not a product-specific documentary package. Reuse typed versioned references; do not embed dossier.",
+      "proposed_action": "REUSE_TYPED_DOCUMENT_REFS",
+      "regulatory_applicability": "NOT_ASSESSED",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R18",
+      "priority": "P0",
+      "topic": "Standards and marking applicability",
+      "core_paths": [
+        "spec/02_operation/compliance.jsonc",
+        "spec/02_operation/social_identity.jsonc",
+        "spec/rgd_schema.jsonc"
+      ],
+      "documentary_state": "external_assessment_required",
+      "finding": "Inherited standards/marking/PL labels do not establish applicability, declarations or evidence.",
+      "proposed_action": "RC_ONLY",
+      "regulatory_applicability": "NOT_ASSESSED",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R19",
+      "priority": "P1",
+      "topic": "Validation method and calibration applicability",
+      "core_paths": [
+        "spec/00_core/validation_protocols.jsonc",
+        "spec/02_operation/runtime_validation.jsonc",
+        "spec/01_foundation/calibration.jsonc",
+        "docs/reconciliation/core-cons-01/foundation.md"
+      ],
+      "documentary_state": "illustrative_unqualified",
+      "finding": "Generic validation suite references missing hardware; actual test scope and calibrated configuration require separate evidence.",
+      "proposed_action": "REUSE_CAL_AND_RC",
+      "regulatory_applicability": "NOT_ASSESSED",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R20",
+      "priority": "P1",
+      "topic": "Maintenance and instructions",
+      "core_paths": [
+        "spec/05_evolution/hardware_mutation.jsonc",
+        "spec/01_foundation/firmware_mapping.jsonc",
+        "spec/01_foundation/calibration.jsonc",
+        "contracts/evolution/v0.2.0/README.md"
+      ],
+      "documentary_state": "missing_declaration",
+      "finding": "Generic replacement policy is not actual service instructions or maintenance evidence.",
+      "proposed_action": "REUSE_EVOL_RC",
+      "regulatory_applicability": "NOT_ASSESSED",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R21",
+      "priority": "P1",
+      "topic": "Privacy and data boundary",
+      "core_paths": [
+        "spec/02_operation/compliance.jsonc",
+        "spec/02_operation/social_identity.jsonc",
+        "contracts/temporal-memory/v0.1.0/PRIVACY_AND_THREATS.md"
+      ],
+      "documentary_state": "illustrative_unqualified",
+      "finding": "Generic biometric policy does not establish actual collection, lawful access or retention.",
+      "proposed_action": "REUSE_VAULT_HISTORY_RC",
+      "regulatory_applicability": "NOT_ASSESSED",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R22",
+      "priority": "P2",
+      "topic": "Digital Product Passport interoperability",
+      "core_paths": [
+        "spec/02_operation/compliance.jsonc",
+        "spec/02_operation/social_identity.jsonc",
+        "spec/manifest.jsonc"
+      ],
+      "documentary_state": "external_assessment_required",
+      "finding": "Private documentary projection is not a public legally mandated DPP.",
+      "proposed_action": "RC_ONLY",
+      "regulatory_applicability": "NOT_ASSESSED",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R23",
+      "priority": "P1",
+      "topic": "International application profile",
+      "core_paths": [
+        "spec/01_foundation/description.jsonc",
+        "spec/02_operation/compliance.jsonc",
+        "spec/02_operation/safety_critical.jsonc"
+      ],
+      "documentary_state": "external_assessment_required",
+      "finding": "Reference labels do not establish applicable product/market/jurisdiction.",
+      "proposed_action": "RC_ONLY",
+      "regulatory_applicability": "NOT_ASSESSED",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R24",
+      "priority": "P0",
+      "topic": "Simulation and physical separation",
+      "core_paths": [
+        "spec/03_agency/sim_to_real_protocol.jsonc",
+        "spec/01_foundation/description.jsonc",
+        "spec/01_foundation/calibration.jsonc",
+        "docs/reconciliation/core-cons-01/foundation.md",
+        "contracts/temporal-memory/v0.1.0/README.md"
+      ],
+      "documentary_state": "nominal_partial",
+      "finding": "Generic SimToReal policy is not an original experiment or qualified physical equivalence.",
+      "proposed_action": "REUSE_B1_CAL_EVOL_RC",
+      "regulatory_applicability": "NOT_ASSESSED",
+      "status": "REVIEW_PROPOSAL"
+    }
+  ]
+}
