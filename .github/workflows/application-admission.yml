@@ -7,7 +7,7 @@ permissions:
 jobs:
   application:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -23,3 +23,16 @@ jobs:
           for mode in -B -BO; do
             python "$mode" contracts/build-provenance/v0.3.0/applications/conformance.py
           done
+      - name: Review exact upstream source correspondence (no dependency execution)
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$APP_PATH"
+          review=contracts/build-provenance/v0.3.0/applications
+          PIN="sha256:edec3b7661bf58c9b7e509bd193cda4289ac816cf68430e7f89777bbda8c19d9"
+          python -B "$review/prepare_source_trust.py" "$review/profile-9-source-selection.json" "$PIN" "$RUNNER_TEMP/application-sources"
+          python -B "$review/conformance_source_trust.py" "$RUNNER_TEMP/application-sources" "$PIN" "$RUNNER_TEMP/application-source-review"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: application-source-correspondence
+          path: ${{ runner.temp }}/application-source-review/
+          retention-days: 7
