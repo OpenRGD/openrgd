@@ -1,0 +1,30 @@
+name: Build the selected application evidence
+description: Test-only reconstruction in a disposable Linux job
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+      with:
+        python-version: '3.10.22'
+    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      with:
+        repository: OpenRGD/rgd-profile
+        ref: 9083d810d39b1e636cd49f9fdbf434e49a1d7f34
+        fetch-depth: 3
+        path: .inputs/profile
+        persist-credentials: false
+    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      with:
+        repository: OpenRGD/openrgd
+        ref: 2647c38320b3085a932a0c1eab3d9b1b3aa46e24
+        path: .inputs/toolchain
+        persist-credentials: false
+    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      with:
+        repository: OpenRGD/openrgd
+        ref: 32fd3c2ac5d7766c9871ba10ed938806a41717f1
+        path: .inputs/projection
+        persist-credentials: false
+    - name: Fetch pinned binary inputs and rebuild both exact Git projections offline
+      shell: bash
+      run: bash "$GITHUB_ACTION_PATH/prepare.sh"

@@ -1,0 +1,32 @@
+{
+  "application": {
+    "filename": "rgd_profile-0.1.0-py3-none-any.whl",
+    "source": {
+      "git_commit": "a0d7e16ef6dacde783cbe9d0f749f7b8d15c66a6",
+      "repository_uri": "https://github.com/OpenRGD/rgd-profile"
+    }
+  },
+  "companion": {
+    "filename": "rgd-0.1.1-py3-none-any.whl",
+    "source": {
+      "git_commit": "2647c38320b3085a932a0c1eab3d9b1b3aa46e24",
+      "repository_uri": "https://github.com/OpenRGD/openrgd"
+    }
+  },
+  "grants_authority": false,
+  "held_documents": {
+    "typer-0.26.3-py3-none-any.whl": {
+      "typer/.agents/skills/typer/SKILL.md": "sha256:2f7cd93fe863f8785de9f9eaf7105f378385d154c99e7beea2966ce3d8ea58da"
+    }
+  },
+  "large_pure": [
+    "pygments-2.20.0-py3-none-any.whl"
+  ],
+  "lock_sha256": "sha256:e13d57cb6894fd04a9b0738ddbdaba9c50633cda1492964d5b4da4f14b093dfb",
+  "python": "3.10.22",
+  "schema_version": "openrgd.application-selection.v0.1-candidate",
+  "tool_sha256": {
+    "setuptools-80.9.0-py3-none-any.whl": "sha256:062d34222ad13e0cc312a4c02d73f059e86a4acbfbdea8f8f76b28c99f306922",
+    "wheel-0.45.1-py3-none-any.whl": "sha256:708e7481cc80179af0e556bbf0cc00b8444c7321e2700b8d8580231d13017248"
+  }
+}

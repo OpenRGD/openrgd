@@ -22,7 +22,7 @@ TOOLS = {"setuptools": "80.9.0", "wheel": "0.45.1"}
 IDENTIFIER = r"[A-Za-z_][A-Za-z_0-9]*"
 
 
-def _selection(repo, source, *, application=False):
+def _git_inputs(repo, source):
     validate(PUB + "#/$defs/SourceClaim", source, "CLI_SOURCE")
     commit = source["git_commit"]
     need(repo.is_dir() and not repo.is_symlink() and HEX40.fullmatch(commit), "CLI_STORE")
@@ -55,6 +55,11 @@ def _selection(repo, source, *, application=False):
         files[path] = data
         return data
 
+    return tree[5:], entries, selection, files, select
+
+
+def _selection(repo, source, *, application=False):
+    tree, entries, selection, files, select = _git_inputs(repo, source)
     table = project_table(select("pyproject.toml"))
     need(set(table) == {"build-system", "project", "tool"} and
          table["build-system"] == {"requires": ["setuptools==80.9.0"],
@@ -140,7 +145,7 @@ def _selection(repo, source, *, application=False):
          sum(isinstance(n, ast.FunctionDef) and n.name == symbol
              for n in ast.parse(files[path].decode("utf-8")).body) == 1, "CLI_ENTRY_POINT")
     return dict(recipe=APPLICATION_REVIEW_RECIPE if application else RECIPE,
-                source=source, git_tree=tree[5:], inputs=sorted(
+                source=source, git_tree=tree, inputs=sorted(
         selection, key=lambda row: row["path"]), script=script, target=target), files, project, root
 
 
