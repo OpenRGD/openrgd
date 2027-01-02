@@ -61,7 +61,14 @@ def policy_from_bytes(raw, pin, materials):
 
 
 def statement(policy_raw, materials, invocation):
-    """Exact unsigned claim for a separately managed builder. No signing key here."""
+    """Exact legacy unsigned claim for a separately managed builder."""
+    return _statement(policy_raw, materials, invocation, recipe=source_cli.RECIPE,
+                      build_type=BUILD_TYPE, materials_uri=MATERIALS)
+
+
+def _statement(policy_raw, materials, invocation, *, recipe, build_type, materials_uri):
+    # Shared envelope construction; recipe/build type chosen by a trusted
+    # verifier entry point, never by submitted materials.
     policy = policy_from_bytes(policy_raw, digest(policy_raw), materials)
     doc = parse(materials)
     need(type(invocation) is str and provenance.INVOCATION.fullmatch(invocation), "PRODUCER_INVOCATION")
@@ -78,12 +85,12 @@ def statement(policy_raw, materials, invocation):
         "predicateType": provenance.PREDICATE_TYPE,
         "predicate": {
             "buildDefinition": {
-                "buildType": BUILD_TYPE,
+                "buildType": build_type,
                 "externalParameters": {**doc["source"], "git_tree": doc["git_tree"],
-                                       "recipe": source_cli.RECIPE, "target": doc["target"],
+                                       "recipe": recipe, "target": doc["target"],
                                        "policySha256": digest(policy_raw)},
                 "internalParameters": {},
-                "resolvedDependencies": [{"uri": MATERIALS,
+                "resolvedDependencies": [{"uri": materials_uri,
                                           "digest": {"sha256": digest(materials)[7:]}}],
             },
             "runDetails": {"builder": {"id": policy["builder_id"]},

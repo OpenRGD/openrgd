@@ -47,6 +47,20 @@ jobs:
           ref: a0d7e16ef6dacde783cbe9d0f749f7b8d15c66a6
           path: .upstream/profile
           persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: matrix.python == '3.10'
+        with:
+          repository: OpenRGD/rgd-profile
+          ref: d5c8221b7222addd93be079be121b009360df3bf
+          path: .upstream/profile-mit
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: matrix.python == '3.10'
+        with:
+          repository: OpenRGD/openrgd
+          ref: 2647c38320b3085a932a0c1eab3d9b1b3aa46e24
+          path: .upstream/profile-core
+          persist-credentials: false
       - name: Install test-only pinned direct dependencies
         run: python -m pip install jsonschema==4.23.0 packaging==25.0 build==1.3.0 setuptools==80.9.0 wheel==0.45.1 'securesystemslib[crypto]==1.6.0' 'tomli==2.2.1; python_version < "3.11"'
       - name: Real Git build and DSSE verification, plus prior trust and ledger tests
@@ -80,3 +94,51 @@ jobs:
             test "$(git -C .upstream/profile rev-parse HEAD)" = a0d7e16ef6dacde783cbe9d0f749f7b8d15c66a6
             python -B contracts/build-provenance/v0.3.0/conformance_application.py .upstream/profile
           fi
+
+      - name: Review actual MIT producer closure and shared builder statement
+        if: matrix.python == '3.10'
+        run: |
+          set -euo pipefail
+          test "$(git -C .upstream/profile-mit rev-parse HEAD)" = d5c8221b7222addd93be079be121b009360df3bf
+          test "$(git -C .upstream/profile-core rev-parse HEAD)" = 2647c38320b3085a932a0c1eab3d9b1b3aa46e24
+          REVIEW="$PWD/contracts/build-provenance/v0.3.0"
+          DEPS="$RUNNER_TEMP/application-deps"
+          TOOLS="$RUNNER_TEMP/application-tools"
+          mkdir -p "$DEPS" "$TOOLS"
+          python -m pip download --only-binary=:all: --no-deps --require-hashes -r "$REVIEW/application-profile-dependencies.lock" -d "$DEPS"
+          python -m pip download --only-binary=:all: --no-deps setuptools==80.9.0 wheel==0.45.1 -d "$TOOLS"
+          SOURCE_DATE_EPOCH=946684800 PYTHONHASHSEED=0 python -m pip wheel --no-build-isolation --no-index --no-deps .upstream/profile-core -w "$DEPS"
+          export PYTHONPATH="$PWD/.upstream/r04/contracts/source-projection/v0.3.0"
+          for name in module-publication publication-trust release-ledger build-provenance source-projection; do
+            export PYTHONPATH="$PYTHONPATH:$PWD/contracts/$name/v0.1.0"
+          done
+          for name in build-provenance source-projection publication-trust; do
+            export PYTHONPATH="$PYTHONPATH:$PWD/contracts/$name/v0.2.0"
+          done
+          export PYTHONPATH="$PYTHONPATH:$PWD/contracts/publication-trust/v0.3.0"
+          python -B "$REVIEW/conformance_application_trust.py" .upstream/profile-mit "$DEPS" "$TOOLS" "$RUNNER_TEMP/application-materials"
+      - name: Verify the exact independently pinned public publisher evidence
+        if: matrix.python == '3.12'
+        run: |
+          set -euo pipefail
+          REVIEW="$PWD/contracts/build-provenance/v0.3.0"
+          TRUST="$PWD/contracts/publication-trust"
+          python -m pip install --only-binary=:all: --no-deps --require-hashes -r "$TRUST/v0.3.0/review-tools.cp312.lock"
+          DEPS="$RUNNER_TEMP/application-origin"
+          mkdir -p "$DEPS"
+          grep '^annotated-doc==' "$REVIEW/application-profile-dependencies.lock" > "$DEPS/annotated-doc.lock"
+          python -m pip download --only-binary=:all: --no-deps --require-hashes -r "$DEPS/annotated-doc.lock" -d "$DEPS"
+          export PYTHONPATH="$PWD/contracts/module-publication/v0.1.0:$TRUST/v0.1.0:$TRUST/v0.2.0:$TRUST/v0.3.0"
+          python -B "$REVIEW/review_annotated_doc_origin.py" "$DEPS"
+      - uses: actions/upload-artifact@v4
+        if: matrix.python == '3.10'
+        with:
+          name: application-materials-candidate
+          path: ${{ runner.temp }}/application-materials/
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: matrix.python == '3.12'
+        with:
+          name: application-origin-review
+          path: ${{ runner.temp }}/application-origin/
+          retention-days: 7
