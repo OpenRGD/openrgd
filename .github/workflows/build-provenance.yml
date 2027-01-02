@@ -69,10 +69,6 @@ jobs:
           for name in module-publication publication-trust release-ledger build-provenance source-projection; do
             export PYTHONPATH="$PYTHONPATH:$PWD/contracts/$name/v0.1.0"
           done
-          if [ "$(python -c 'import sys; print(sys.version_info.minor)')" = 10 ]; then
-            test "$(git -C .upstream/profile rev-parse HEAD)" = a0d7e16ef6dacde783cbe9d0f749f7b8d15c66a6
-            python -B contracts/build-provenance/v0.3.0/conformance_application.py .upstream/profile
-          fi
           for name in build-provenance source-projection publication-trust; do
             export PYTHONPATH="$PYTHONPATH:$PWD/contracts/$name/v0.2.0"
           done
@@ -80,3 +76,7 @@ jobs:
           for mode in -B -BO; do
             python "$mode" contracts/build-provenance/v0.3.0/conformance.py .upstream/cognition "$RUNNER_TEMP/ref$mode"
           done
+          if [ "$(python -c 'import sys; print(sys.version_info.minor)')" = 10 ]; then
+            test "$(git -C .upstream/profile rev-parse HEAD)" = a0d7e16ef6dacde783cbe9d0f749f7b8d15c66a6
+            python -B contracts/build-provenance/v0.3.0/conformance_application.py .upstream/profile
+          fi

@@ -30,3 +30,16 @@ publisher decisions are independently reviewed. A future admitted recipe
 must be jointly versioned through the existing provenance/Registry/Manager
 chain. This candidate does not widen deterministic CLI execution to browser,
 network, writes, subprocesses or an interactive lifecycle.
+
+## Candidate closure inventory
+
+The actual Profile editor's Core dependency resolves Pygments 2.20.0, whose
+pure wheel exceeds the existing 1 MiB D.4A artifact ceiling. Keep the current
+admission verifier unchanged. application_closure.candidate_application_lock
+uses the existing identity function for ordinary wheels, a separate bounded
+pure-wheel filename/size review for larger inputs (4 MiB each, 16 MiB total,
+32 wheels), and the same exact pin syntax. It records the oversized filenames
+explicitly. It is an inventory for an offline candidate install, not a
+successful D.4A target review or a publisher proof. Reject larger native
+artifacts and unapproved size expansion. A jointly reviewed future
+admission profile is still required.
