@@ -98,6 +98,18 @@
       "commit": "ade0cbdc41406b93256ed5771d5feef5e6eeae4e",
       "path": "docs/handoffs/RI-TO-CORE-HISTORY.md",
       "git_blob_sha1": "ceeabf8ceb9a854d8f2b883e16299929ac3d30f5"
+    },
+    {
+      "repository": "RobotChronograf/chronograf-spec",
+      "commit": "238f57b881489845e666ffdb4121862a02362b7e",
+      "path": "docs/reconciliation/CHR-CONS-02B/O06.md",
+      "git_blob_sha1": "5b0a1e59c42569a88bfd1197def41f82e0390e7e"
+    },
+    {
+      "repository": "RobotChronograf/chronograf-python",
+      "commit": "e9523e0e21d1d454671e45f021645bc7c9bf89cd",
+      "path": "src/robotchronograf/api.py",
+      "git_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
     }
   ],
   "history_request_payload_kinds": [
@@ -286,7 +298,8 @@
       "id": "G02",
       "scope": "Temporal interoperability",
       "state": "OWNER_RECONCILIATION_REQUIRED",
-      "requirement": "Resolve legacy Physics anchor timestamp/entity comment versus opaque namespace/handle/TimeAtom-hash profile. No binary reinterpretation, new channel allocation or Chronograf proof inferred."
+      "requirement": "Resolve legacy Physics anchor timestamp/entity comment versus opaque namespace/handle/TimeAtom-hash profile. No binary reinterpretation, new channel allocation or Chronograf proof inferred.",
+      "owner_return": "CHR-CONS-02B/O06 design acceptance only; qualified physical time and prior issuance HOLD. Preserve interval uncertainty, incomparable domains and actual capture vs receipt/use/commit/knowledge."
     },
     {
       "id": "G03",
