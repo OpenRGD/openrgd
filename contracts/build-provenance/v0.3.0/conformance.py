@@ -9,6 +9,7 @@ import unittest
 
 import distribution_source as cli
 import cli_distribution as dist
+import cli_runtime_profile as runtime
 import producer_build as build
 from proposal import DOCS, digest, encode_proposal as encode, parse, validate
 from provenance import ProvenanceError
@@ -84,6 +85,53 @@ class DistributionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "UNSUPPORTED_ARTIFACT_PROFILE"):
             wheel_inspection.inspect_wheel(manifest, descriptors, {"wheel": self.wheel},
                                            encode(SOURCE), proposal, WHEEL)
+
+    def test_runtime_profile_publication_round_trip(self):
+        import target_evidence
+
+        materials = Path(__file__).with_name("cognition-43.materials.json").read_bytes()
+        proposal, binding = dist.prepare(*example(), self.wheel, materials)
+        sample = Path(__file__).with_name("cli-runtime.example.json").read_bytes()
+        ref = parse(sample)
+        pin = "sha256:728e6bcbb5f4490ba2d9baccf612afa09067b453ca75ff0e505f6ca4fef01d19"
+        self.assertEqual(digest(sample), pin)
+        self.assertEqual(runtime.declare(**ref["release"], artifact_sha256=SHA, commands=ref["commands"]), sample)
+        self.assertEqual(runtime.inspect(sample)["commands"]["demo"]["argv"], ["demo", "--events", "4"])
+        admission = dict(**ref["release"], artifact=dict(sha256=digest(self.wheel)),
+                         inspection_sha256=digest(binding), proposal_sha256=digest(proposal))
+        owner, python, proof = digest(b"owner"), "3.10.22", digest(b"evidence")
+        inputs = (admission, owner, python, proof)
+        inner = target_evidence.release_policy(owner, digest(encode(admission)), {python: proof})
+        policy = runtime.release_policy(*inputs, profile_raw=sample, profile_sha256=pin)
+
+        def approval(raw):
+            return dict(**ref["release"], release_policy_sha256=digest(raw), admission_sha256=digest(encode(admission)))
+
+        self.assertEqual(runtime.resolve(policy, approval(policy), *inputs), (inner, sample))
+        self.assertEqual(runtime.resolve(inner, approval(inner), *inputs), (inner, None))
+        for raw, decision in ((inner, policy), (policy, inner), (policy + b" ", policy)):
+            with self.assertRaisesRegex(ValueError, "CLI_PUBLICATION_BINDING"):
+                runtime.resolve(raw, approval(decision), *inputs)
+        for args in ((dict(admission, inspection_sha256=owner), owner, python, proof),
+                     (admission, proof, python, proof), (admission, owner, "3.12.16", proof),
+                     (admission, owner, python, owner)):
+            with self.assertRaises(ValueError):
+                runtime.resolve(policy, approval(policy), *args)
+        # Recommitting malformed bytes does not make them admissible.
+        for change in (dict(profile_sha256=owner), dict(inspection_sha256=owner), dict(installable=True),
+                       dict(grants_authority=True), dict(extra={}), dict(target_policy={}), dict(profile={}),
+                       dict(schema_version="future")):
+            raw = encode(dict(parse(policy), **change))
+            with self.assertRaises(ValueError):
+                runtime.resolve(raw, approval(raw), *inputs)
+        for raw in (sample + b" ", encode(dict(ref, grants_authority=True)), encode(dict(ref, artifact_sha256=owner)),
+                    encode(dict(ref, release=dict(ref["release"], module_version="1.0.0"))),
+                    encode(dict(ref, commands={"demo": dict(options={}, limits=dict(cpu_seconds=4))})),
+                    sample.replace(b'"demo":', b'"demo":{},"demo":'), b" " * 8193):
+            with self.assertRaises(ValueError):
+                runtime.release_policy(*inputs, profile_raw=raw, profile_sha256=digest(raw))
+        with self.assertRaises(ValueError):
+            runtime.release_policy(*inputs, profile_raw=sample, profile_sha256=owner)
 
     def test_cli_requires_explicit_independent_choices(self):
         raw = Path(__file__).with_name("cognition-43.materials.json").read_bytes()

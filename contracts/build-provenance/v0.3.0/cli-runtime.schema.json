@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:openrgd:local-cli-runtime-profile:v0.1-candidate",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "openrgd.local-cli-runtime-profile.v0.1-candidate"
+    },
+    "release": {
+      "$ref": "urn:openrgd:module-vocabulary:v0.1-candidate#/$defs/ModuleReleaseKey"
+    },
+    "artifact_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "sandbox": {
+      "const": "openrgd.cli-readonly-linux.v0.1-candidate"
+    },
+    "commands": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 16,
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?![\\s\\S])",
+        "maxLength": 32
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "options": {
+            "type": "object",
+            "maxProperties": 4,
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?![\\s\\S])",
+              "maxLength": 32
+            },
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?![\\s\\S])",
+                  "maxLength": 32
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 999999
+                }
+              ]
+            }
+          },
+          "limits": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "wall_seconds": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 8
+              },
+              "cpu_seconds": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3
+              },
+              "address_space_mib": {
+                "type": "integer",
+                "minimum": 64,
+                "maximum": 384
+              },
+              "output_bytes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 16384
+              }
+            }
+          }
+        },
+        "required": [
+          "options",
+          "limits"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "grants_authority": {
+      "const": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "release",
+    "artifact_sha256",
+    "sandbox",
+    "commands",
+    "grants_authority"
+  ],
+  "additionalProperties": false
+}
