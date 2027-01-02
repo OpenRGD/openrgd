@@ -124,3 +124,81 @@ The [first Fedora receipt](https://github.com/OpenRGD/openrgd/issues/94#issuecom
 | [Standalone and combined Console source review](https://github.com/OpenRGD/rgd-console/blob/1d1a9c29cdf61c73f493df91e86a8212a4e1999e/docs/CORE-RGD-IMPORT-01A.md) | The isolated API and browser rendered the historical case and a current arm. Missing frames, conflicting geometry, partial V1 and a changed V1 copy suppressed the preview. Changed response bytes and cross-instance reports were refused. No registry or archive writes during review. |
 
 The import producer exercise qualifies this two-document path only. It does not resolve asset rights, dependency closure, the historical producer revision, missing dynamics, measured calibration or the wider [Forge package review](foundation-integration.md). No new SDK, importer, release, HTTP contract or active selection is required for the detached path.
+
+## 01E · Persistent nominal recovery and canonical import acceptance
+
+**2 January 2027 · Candidate owner return for [#94](https://github.com/OpenRGD/openrgd/issues/94).**
+[Core #98](https://github.com/OpenRGD/openrgd/commit/2537295a4e45c49cb8ba1a6d3b05f65ab861a5d5)
+and [Console #44](https://github.com/OpenRGD/rgd-console/commit/4c8b8b1e2332bb15afce02882ed95a29f7bd30c9)
+are integrated. The operator reported PASS_NATIVE_BODY for 01D with a verified backup and rollback available.
+Only the frontend changed. The original workspace still projects zero links and joints.
+It remains the record of that import. A repeat import would return it unchanged.
+
+### Scope and evidence
+
+The [offline recovery check](../../../contracts/foundation-consistency/nominal-view/v0.1.0/recovery_check.py)
+calls the same #98 reader on a bounded snapshot and checks the full archive commitment against the given
+model response. It produces private review evidence. It has no publication, registry or provisioning action.
+
+| Source | Evidence required | Result and limit |
+|---|---|---|
+| Historical split ZIP | Matching stored archive, unambiguous declarations, complete nominal tree | GO for isolated detached recovery. Preserve the prior counts, source label, missing values, exclusions, integrity state and optional prior root. No claim about the original importer. |
+| Current URDF import | Independently supplied original. Run the registered importer again. Require the exact two output documents including metadata and byte commitments, matching artifact and same projected evidence. | GO for the tested partial Foundation import and complete nominal view. Missing original leaves the declaration unverified. |
+| Current USDA import | Same exact replay test | Producer match alone is insufficient. The current minimal USDA example lacks directed links and complete frames. HOLD Body. |
+| Mixed layout, stale digest, malformed V1, conflict, missing selected module or partial geometry | Reject mismatched inputs and suppress incomplete geometry | No recovered view or fragment digest. No reuse of an earlier success. |
+| Enriched or externally packaged input | Separate source assessment, selected conformance policy, author evidence and owner review | No exact two-output import designation. No automatic transfer of HAL, profiles, V1, CAL or AsBuilt. |
+
+The round trip exercises **only** the existing description fields. Re-encode ordered link IDs and optional mass,
+joint IDs and types, parent/child references, origin XYZ in metres, RPY in radians, mobile axes and applicable
+position bounds. Reparse and require the complete nominal tree with identical values and missing evidence.
+Keep the display label separate. Fixed and continuous joints have no position interval. Omitted values remain
+absent, including individual interval endpoints. The fragment byte digest identifies this check's temporary
+representation. It cannot replace either the archive SHA-256 or the Core V1 root. No source revision is issued.
+Outside the subset retain the original bytes. This check excludes coupling/mimic behaviour, inertia tensors,
+dynamics, effort, velocity, sensors, assets, policies and other domains. It cannot authorize a simulation or a
+physical operation.
+
+The supplied historical case has 8 links, 7 joints, 7 complete frame pairs, 8 masses and 6 axes and intervals.
+Redundant geometry agrees on shared fields. The original producer remains unverified. The ZIP has no verified
+V1 seal. These counts describe the case only. The nominal reader, Core content pins, governance,
+accepted interfaces and toolchain stay unchanged.
+
+### Reproduce privately
+
+Use a trusted checkout and stable original inputs. Protect stdout as private evidence. The single model
+response must retain its exact bytes. Use the original artifact name and bytes for a current producer replay.
+Omit the last option for the historical comparison.
+
+```sh
+PYTHONPATH=src python contracts/foundation-consistency/nominal-view/v0.1.0/recovery_check.py \
+  --archive "$PRIVATE/archive.zip" --stored-model "$PRIVATE/model.json" \
+  --original "$PRIVATE/source.urdf"
+```
+
+Exit 0 means the nominal readback matched. Inspect producer_replay separately. Exit 2 withholds the view.
+Exit 1 rejects the requested check. A successful replay applies only to the exact two producer files in the
+spec directory. It does not prove who originally ran the importer. [Tests](../../../tests/test_import_recovery.py)
+exercise the previous split case, both real producer fixtures, partial limits, changes to each emitted file,
+an enriched package and a changed original input.
+
+### Console boundary and owner decisions
+
+- **GO for design and isolated implementation.** Keep the existing manual #44 comparison in memory. An
+  optional, separately provisioned host attachment may reuse the same constrained representation. Generate
+  it offline from the original and the two exact API responses. Check existing declarations against the view.
+  Use an independent host selection of the exact output bytes and a private read-only mount. No browser
+  upload, writable service endpoint, browser persistence, model rewrite or import of a derived ZIP.
+- **Console owns association and replay.** One matching unbound instance, exact stored model and robot
+  responses, unchanged archive bytes, registry agreement and current host selection are prerequisites at
+  every reopening. Reject duplicates, drift, malformed or partial results. The Body consumer owns the final
+  tree, unit and display checks. The host must limit the audience of the selected attachment. The report
+  remains unsigned. Removal of the selection restores the manual path without rolling back registry data.
+- **CHANGE before source promotion.** Review the two exact candidate heads and CI, the restart/rollback
+  evidence and the additional read surface. **HOLD installed adoption** pending an explicit operator decision
+  covering API and frontend. 01D only authorized the previous frontend change.
+- **HOLD wider #94 closure.** Separate package provenance and loss review from nominal compatibility.
+  [#101](https://github.com/OpenRGD/openrgd/pull/101) identified inherited Operation material and an
+  unresolved dependency. Kernel membership is insufficient for transitive closure. Reuse source-assessment
+  and source-conformance against an independently selected inventory before any enrichment. R01 Forge
+  package, asset and downstream owner decisions remain open. No active revision, live authority or physical
+  evidence follows from this work. No normative promotion or release is requested.
