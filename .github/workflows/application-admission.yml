@@ -1,0 +1,25 @@
+name: MOD-DIST-01D.4K application materials
+on:
+  pull_request:
+    paths: ['contracts/build-provenance/v0.3.0/**', '.github/workflows/application-admission.yml']
+permissions:
+  contents: read
+jobs:
+  application:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: ./contracts/build-provenance/v0.3.0/applications
+      - name: Check the real single-root candidate offline in normal and optimized Python
+        env:
+          PIP_NO_INDEX: '1'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$APP_PATH"
+          for mode in -B -BO; do
+            python "$mode" contracts/build-provenance/v0.3.0/applications/conformance.py
+          done
