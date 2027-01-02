@@ -8,6 +8,8 @@ on:
       - 'contracts/source-assessment/**'
       - 'contracts/source-conformance/**'
       - 'contracts/foundation-consistency/**'
+      - 'tools/check_nominal_import.py'
+      - 'tests/test_import_recovery.py'
       - 'contracts/identity/**'
       - 'contracts/kernel/**'
       - 'contracts/temporal-memory/**'

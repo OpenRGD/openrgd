@@ -1,5 +1,6 @@
 """01E. Reuse existing legacy and real registered importer coverage."""
 import json
+import sys
 import tempfile
 import zipfile
 
@@ -8,7 +9,9 @@ import pytest
 from test_nominal_view_candidate import ROOT, archive, split
 from nominal_view import DESCRIPTION, DYNAMICS, Withhold
 from openrgd.importers import get_importer_class
-from recovery_check import assess, description_fragment, encode, source
+
+sys.path.insert(0, str(ROOT / "tools"))
+from check_nominal_import import assess, description_fragment, encode, source
 
 
 def stored(raw, **changes):

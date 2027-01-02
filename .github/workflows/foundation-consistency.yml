@@ -1,7 +1,11 @@
 name: CORE-CAL-01C Foundation consistency candidate
 on:
   pull_request:
-    paths: ['contracts/foundation-consistency/**', '.github/workflows/foundation-consistency.yml']
+    paths:
+      - 'contracts/foundation-consistency/**'
+      - 'tools/check_nominal_import.py'
+      - 'tests/test_import_recovery.py'
+      - '.github/workflows/foundation-consistency.yml'
 permissions:
   contents: read
 jobs:

@@ -136,7 +136,7 @@ It remains the record of that import. A repeat import would return it unchanged.
 
 ### Scope and evidence
 
-The [offline recovery check](../../../contracts/foundation-consistency/nominal-view/v0.1.0/recovery_check.py)
+The [offline recovery check](../../../tools/check_nominal_import.py)
 calls the same #98 reader on a bounded snapshot and checks the full archive commitment against the given
 model response. It produces private review evidence. It has no publication, registry or provisioning action.
 
@@ -170,7 +170,7 @@ response must retain its exact bytes. Use the original artifact name and bytes f
 Omit the last option for the historical comparison.
 
 ```sh
-PYTHONPATH=src python contracts/foundation-consistency/nominal-view/v0.1.0/recovery_check.py \
+PYTHONPATH=src python tools/check_nominal_import.py \
   --archive "$PRIVATE/archive.zip" --stored-model "$PRIVATE/model.json" \
   --original "$PRIVATE/source.urdf"
 ```
