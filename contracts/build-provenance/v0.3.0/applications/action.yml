@@ -9,8 +9,7 @@ runs:
     - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       with:
         repository: OpenRGD/rgd-profile
-        ref: 9083d810d39b1e636cd49f9fdbf434e49a1d7f34
-        fetch-depth: 3
+        ref: d5c8221b7222addd93be079be121b009360df3bf
         path: .inputs/profile
         persist-credentials: false
     - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -24,6 +23,12 @@ runs:
         repository: OpenRGD/openrgd
         ref: 32fd3c2ac5d7766c9871ba10ed938806a41717f1
         path: .inputs/projection
+        persist-credentials: false
+    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      with:
+        repository: OpenRGD/openrgd
+        ref: 900a93cf75ae6c9564094a0c9973c09d5370370c
+        path: .inputs/application-trust
         persist-credentials: false
     - name: Fetch pinned binary inputs and rebuild both exact Git projections offline
       shell: bash

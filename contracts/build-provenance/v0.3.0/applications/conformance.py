@@ -1,4 +1,4 @@
-"""Conformance over the real, independently reconstructed two-root editor."""
+"""Conformance over the real, independently reconstructed single-root editor."""
 import os
 from pathlib import Path
 import runpy
@@ -22,7 +22,7 @@ def read(name):
 class Acceptance(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.inputs = dict(selection_raw=(HERE / "profile-7.json").read_bytes(), selection_sha256=SELECTION,
+        cls.inputs = dict(selection_raw=(HERE / "profile-9.json").read_bytes(), selection_sha256=SELECTION,
                           lock=(WORK / "requirements.lock").read_bytes(), wheels=read("wheelhouse"))
         cls.owner = admission.selection(cls.inputs["selection_raw"], SELECTION)
         cls.report = dict(materials=(WORK / "materials.json").read_bytes(), materials_sha256=MATERIALS)
@@ -30,15 +30,28 @@ class Acceptance(unittest.TestCase):
 
     def test_selected_payload_and_limits(self):
         graph = self.doc["dependencies"]
-        self.assertEqual(graph["roots"], ["rgd-profile", "rgd"])
+        self.assertEqual(graph["roots"], ["rgd-profile"])
         self.assertEqual((len(graph["packages"]), graph["member_count"], graph["expanded_bytes"]),
-                         (10, 732, 7292602))
+                         (10, 733, 7293997))
         self.assertEqual(len(self.doc["application"]["resources"]), 3)
         self.assertEqual(self.doc["companion"]["source_count"], 104)
         self.assertEqual(self.doc["companion"]["source_inventory_sha256"],
                          "sha256:1ff98219182399bf23931965c19cb698ec3a79b0680e2481e109bf1a162d9fab")
-        self.assertEqual(self.doc["release_blockers"], ["APPLICATION_LICENSE_UNDECLARED", "HELD_DEPENDENCY_DOCUMENT"])
+        self.assertEqual(self.doc["release_blockers"], ["HELD_DEPENDENCY_DOCUMENT"])
         self.assertIs(graph["package_provenance_verified"], False)
+
+    def test_licensed_successor_does_not_authorize_earlier_same_version(self):
+        self.assertEqual(self.doc["producer_materials_sha256"],
+                         "sha256:31d38131592d5bbce6d02384c3ab1d4fcacf478b8915d5ee0fb28d533c149aed")
+        self.assertEqual(self.doc["dependencies"]["declared_closure_sha256"],
+                         "sha256:55e33a1868bbe46a6c83977fcdafd9c608a607d61765d0329773ee0a9d6565a9")
+        self.assertEqual(self.doc["application"]["license_sha256"], self.owner["license_sha256"])
+        with self.assertRaisesRegex(ValueError, "APPLICATION_SELECTION_PIN"):
+            admission.selection((HERE / "profile-7.json").read_bytes(), SELECTION)
+        with self.assertRaisesRegex(ValueError, "APPLICATION_LOCK_PIN"):
+            assess(self.owner, (HERE / "profile-7.lock").read_bytes(), self.inputs["wheels"])
+        with self.assertRaisesRegex(ValueError, "TARGET_LICENSE"):
+            assess(dict(self.owner, license_sha256=digest(b"other")), self.inputs["lock"], self.inputs["wheels"])
 
     def test_reference_disagreement(self):
         with self.assertRaisesRegex(ValueError, "APPLICATION_REFERENCE"):
@@ -55,10 +68,10 @@ class Acceptance(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "COMPANION_PAYLOAD"):
             admission._companion(CORE, companion["source"], changed)
 
-    def test_target_edges_and_both_roots(self):
-        with self.assertRaisesRegex(ValueError, "APPLICATION_SURPLUS"):
+    def test_target_edges_and_declared_core(self):
+        with self.assertRaisesRegex(ValueError, "APPLICATION_DEPENDENCY_SURPLUS"):
             assess(dict(self.owner, python="3.12.16"), self.inputs["lock"], self.inputs["wheels"])
-        for prefix, error in (("mdurl-", "APPLICATION_MISSING"), ("rgd-", "APPLICATION_ROOTS")):
+        for prefix, error in (("mdurl-", "APPLICATION_DEPENDENCY_MISSING"), ("rgd-", "APPLICATION_SOURCES")):
             wheels = {k: v for k, v in self.inputs["wheels"].items() if not k.startswith(prefix)}
             lock, _ = candidate_application_lock(wheels)
             with self.subTest(prefix=prefix), self.assertRaisesRegex(ValueError, error):

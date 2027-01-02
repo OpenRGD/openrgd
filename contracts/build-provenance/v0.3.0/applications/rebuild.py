@@ -11,8 +11,8 @@ from proposal import digest
 from provenance import need
 
 HERE = Path(__file__).parent
-SELECTION = "sha256:fd087ff8f80a702ec84f259ebc8846a37b368f8cfea1040daf205c8410d2761f"
-MATERIALS = "sha256:88deadd17d1d6ccdc317f9187773d321f0faf8c66e4bf2db48433978112918b1"
+SELECTION = "sha256:5fae1ea624a722dfdf47f369ba96a090fdc670e6b2610d843ee4f115b924efb0"
+MATERIALS = "sha256:1a8c279230a09ae1bcddc038bc7adec41a17ee6ab3a4b3e2671cf6d5157be2e7"
 
 
 def rebuild(project, label, repo, owner, work, exe):
@@ -32,9 +32,9 @@ def rebuild(project, label, repo, owner, work, exe):
 
 
 def main(app, core, work, exe):
-    raw = (HERE / "profile-7.json").read_bytes()
+    raw = (HERE / "profile-9.json").read_bytes()
     owner = admission.selection(raw, SELECTION)
-    lock = (HERE / "profile-7.lock").read_bytes()
+    lock = (HERE / "profile-9.lock").read_bytes()
     tools = {f.name: f.read_bytes() for f in (work / "tools").iterdir()}
     need({k: digest(v) for k, v in tools.items()} == owner["tool_sha256"], "BUILD_TOOLS")
     need(subprocess.check_output([exe, "-IB", "-c", "import platform;print(platform.python_version())"],

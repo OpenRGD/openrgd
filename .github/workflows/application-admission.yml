@@ -13,7 +13,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./contracts/build-provenance/v0.3.0/applications
-      - name: Check the real two-root candidate offline in normal and optimized Python
+      - name: Check the real single-root candidate offline in normal and optimized Python
         env:
           PIP_NO_INDEX: '1'
           PYTHONDONTWRITEBYTECODE: '1'
