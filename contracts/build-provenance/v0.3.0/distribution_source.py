@@ -216,4 +216,3 @@ def inspect_application(repo, source, filename, wheel):
             "license_state": "DECLARED" if license_sha else "UNDECLARED",
             "source_bytes_matched": True, "publication_committed": False,
             "installable": False, "grants_authority": False}
-
