@@ -1,0 +1,78 @@
+{
+  "schema_version": "openrgd.application-source-selection.v0.1-candidate",
+  "materials_sha256": "sha256:1a8c279230a09ae1bcddc038bc7adec41a17ee6ab3a4b3e2671cf6d5157be2e7",
+  "lock_sha256": "sha256:b96e1148c826167e55c770fba594f25668a10b13c6c634e49ed65933e0b4c0d9",
+  "sources": [
+    {
+      "filename": "markdown_it_py-4.2.0-py3-none-any.whl",
+      "wheel_sha256": "sha256:9f7ebbcd14fe59494226453aed97c1070d83f8d24b6fc3a3bcf9a38092641c4a",
+      "repository": "executablebooks/markdown-it-py",
+      "repository_id": "249956697",
+      "tag": "v4.2.0",
+      "commit": "36c5f547144df2d01970a5792d68c71a3380b227",
+      "package": "markdown_it",
+      "source_path": "markdown_it"
+    },
+    {
+      "filename": "mdurl-0.1.2-py3-none-any.whl",
+      "wheel_sha256": "sha256:84008a41e51615a49fc9966191ff91509e3c40b939176e643fd50a5c2196b8f8",
+      "repository": "executablebooks/mdurl",
+      "repository_id": "387293763",
+      "tag": "0.1.2",
+      "commit": "596bf1c8752de45fa576a52c315d6d8cc5bb1a4e",
+      "package": "mdurl",
+      "source_path": "src/mdurl"
+    },
+    {
+      "filename": "pygments-2.20.0-py3-none-any.whl",
+      "wheel_sha256": "sha256:81a9e26dd42fd28a23a2d169d86d7ac03b46e2f8b59ed4698fb4785f946d0176",
+      "repository": "pygments/pygments",
+      "repository_id": "205564111",
+      "tag": "2.20.0",
+      "commit": "708197d82827ba2d5ca78bcbb653c7102ce86dcd",
+      "package": "pygments",
+      "source_path": "pygments"
+    },
+    {
+      "filename": "rich-15.0.0-py3-none-any.whl",
+      "wheel_sha256": "sha256:33bd4ef74232fb73fe9279a257718407f169c09b78a87ad3d296f548e27de0bb",
+      "repository": "Textualize/rich",
+      "repository_id": "220809393",
+      "tag": "v15.0.0",
+      "commit": "6ac483cbea39cab124dfd3483bba70ffafb71050",
+      "package": "rich",
+      "source_path": "rich"
+    },
+    {
+      "filename": "shellingham-1.5.4-py2.py3-none-any.whl",
+      "wheel_sha256": "sha256:7ecfff8f2fd72616f7481040475a65b2bf8af90a56c89140852d1120324e8686",
+      "repository": "sarugaku/shellingham",
+      "repository_id": "137405103",
+      "tag": "1.5.4",
+      "commit": "cba059e7f29f731c2fdf9c8c3ea7921182b7d6c3",
+      "package": "shellingham",
+      "source_path": "src/shellingham"
+    },
+    {
+      "filename": "tomli-2.2.1-py3-none-any.whl",
+      "wheel_sha256": "sha256:cb55c73c5f4408779d0cf3eef9f762b9c9f147a77de7b258bef0a5628adc85cc",
+      "repository": "hukkin/tomli",
+      "repository_id": "370616797",
+      "tag": "2.2.1",
+      "commit": "73c3d102eb81fe0d2b87f905df4f740f8878d8da",
+      "package": "tomli",
+      "source_path": "src/tomli"
+    },
+    {
+      "filename": "typer-0.26.3-py3-none-any.whl",
+      "wheel_sha256": "sha256:e70549ec5a403ca8a0bf0802ddd9f3c6ff7a14ccbb859b01b697baa943636f33",
+      "repository": "fastapi/typer",
+      "repository_id": "229937405",
+      "tag": "0.26.3",
+      "commit": "08225abbe21e946557aeaf576e6d7a5be4292b5b",
+      "package": "typer",
+      "source_path": "typer"
+    }
+  ],
+  "grants_authority": false
+}
