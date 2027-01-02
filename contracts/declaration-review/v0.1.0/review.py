@@ -17,7 +17,7 @@ sys.path.insert(0, str(CONTRACTS / "source-conformance/v0.1.0"))
 from source_conformance import (source, parse_profile, assess_conformance, passes_scoped_checks,
                                 ConformanceError, encoded)
 sys.path.insert(0, str(CONTRACTS / "foundation-consistency/nominal-view/v0.1.0"))
-from foundation_review import capture_zip, MAX_ARCHIVE, Withhold
+from foundation_review import capture_zip, selection, MAX_ARCHIVE, Withhold
 
 SCHEMA = json.loads((HERE / "declaration-profile.schema.json").read_bytes())
 Draft202012Validator.check_schema(SCHEMA)
@@ -98,6 +98,12 @@ def review_archive(archive, conformance_raw, review_raw, *, expected_review_sha2
         spec = capture_zip(raw, Path(tmp))
         prior = assess_conformance(spec, conformance_raw)
         a = prior["source_assessment"]
+        # Reuse the nominal reader's explicit loading-order inspection. This
+        # only checks declared selection/presence, not transitive closure.
+        try:
+            kernel_selection = selection(spec, {})
+        except (Withhold, source.AssessmentError, OSError):
+            kernel_selection = {"kernel":"WITHHELD"}
         files, docs, rows = {}, {}, []
         annotations = {x["path"]: x for x in p["declarations"]}
         for f in sorted(spec.rglob("*")):
@@ -166,6 +172,10 @@ def review_archive(archive, conformance_raw, review_raw, *, expected_review_sha2
         if intended is not None:
             for i, r in enumerate(intended.get("references", [])):
                 resolve(r, "intended_use/references/"+str(i))
+        intended_missing = [] if intended is None else [
+            k for k in ("tasks","excluded_uses","operating_modes","application_boundary",
+                        "environment","human_interaction") if not intended.get(k)]
+        intended_unresolved = any(r["state"]!="LOCAL_DECLARATION_REFERENCE_MATCH" for r in reference_results)
         functions = []
         for f in p.get("safety_functions", []):
             start = len(reference_results)
@@ -178,7 +188,7 @@ def review_archive(archive, conformance_raw, review_raw, *, expected_review_sha2
             unresolved = sum(r["state"]!="LOCAL_DECLARATION_REFERENCE_MATCH" for r in reference_results[start:])
             functions.append({"id":f["id"],"unspecified_fields":missing,
                               "unresolved_references":unresolved,
-                              "declaration_state":"PARTIAL_OR_UNRESOLVED" if missing or unresolved else "DECLARED_ONLY",
+                              "declaration_state":"PARTIAL_OR_UNRESOLVED" if unresolved or any(k in missing for k in ("subjects","trigger","safe_state","dependencies","response_constraints","restart_conditions")) else "DECLARED_ONLY",
                               "implementation_qualification":"NOT_ESTABLISHED"})
         # The unchanged prior report owns inventory/reference evaluation. No
         # inferred closure from a declaration, template match or a missing index.
@@ -187,9 +197,11 @@ def review_archive(archive, conformance_raw, review_raw, *, expected_review_sha2
                 "archive_sha256":source.sha(raw),"review_sha256":expected_review_sha256,
                 "conformance_profile_sha256":source.sha(conformance_raw),
                 "source_conformance":prior,"source_scoped_checks_pass":passes_scoped_checks(prior),
+                "declared_kernel_selection":kernel_selection,
                 "inventory_basis":"CORE_CAPTURED_ARCHIVE_RAW_BYTES_ONLY",
                 "declarations":rows,
-                "intended_use_state":"NOT_DECLARED" if intended is None else "DECLARED_ONLY",
+                "intended_use_state":"NOT_DECLARED" if intended is None else ("PARTIAL_OR_UNRESOLVED" if intended_missing or intended_unresolved else "DECLARED_ONLY"),
+                "intended_use_unspecified_fields":intended_missing,
                 "functions":functions,"reference_results":reference_results,
                 "review_required":True,"profile_governance_accepted":False,
                 "physical_calibration_certified":False,"legal_conformity_assessed":False,
