@@ -1,0 +1,16 @@
+{
+  "package": "openrgd-declaration-review",
+  "version": "0.1.0",
+  "maturity": "candidate",
+  "normative": false,
+  "accepted": false,
+  "stable_release_allowed": false,
+  "runtime_implemented": false,
+  "scope": "DETACHED_DOCUMENTARY_REVIEW_ONLY",
+  "baseline_core_commit": "2537295a4e45c49cb8ba1a6d3b05f65ab861a5d5",
+  "promotion_requires": [
+    "Actual lab and source-owner review of applicability and dependency gaps",
+    "Minimal schema and reference compatibility review",
+    "Explicit governance decision before canonical field adoption"
+  ]
+}
