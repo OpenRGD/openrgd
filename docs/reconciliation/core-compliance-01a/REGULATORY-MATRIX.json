@@ -1,0 +1,678 @@
+{
+  "version": "review-matrix-1",
+  "meaning": "NON_NORMATIVE_DESIGN_REVIEW_ONLY",
+  "baseline_commit": "2647c38320b3085a932a0c1eab3d9b1b3aa46e24",
+  "review_date": "2027-01-01",
+  "rows": [
+    {
+      "id": "R01",
+      "priority": "P0",
+      "topic": "Intended use and task envelope",
+      "source_refs": [
+        {
+          "id": "MR",
+          "locator": "Annex III general principles, 1.1.2, 1.2.1; Annex IV A(a)"
+        }
+      ],
+      "core_paths": [
+        "spec/01_foundation/description.jsonc",
+        "spec/03_agency/extension_permissions_policy.jsonc",
+        "spec/02_operation/compliance.jsonc"
+      ],
+      "decision": "extend_existing",
+      "rgd": "Intended tasks, exclusions, movement/environment limits and modes, tied to configuration.",
+      "history": "Actual task/mode and departures.",
+      "robotcompliance": "Foreseeable misuse and hazard assessment.",
+      "acceptance": "No intended use inferred from a skill name; unknown purpose representable.",
+      "applicability": "NOT_ASSESSED_FOR_ANY_PRODUCT",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R02",
+      "priority": "P0",
+      "topic": "Product and economic-operator identity",
+      "source_refs": [
+        {
+          "id": "MR",
+          "locator": "Art 10,11,19; Annex III 1.7.3; Annex V"
+        }
+      ],
+      "core_paths": [
+        "spec/01_foundation/description.jsonc",
+        "spec/02_operation/social_identity.jsonc",
+        "contracts/identity/v0.1.0/README.md",
+        "contracts/identity/embodiment-association/v0.1.0/README.md"
+      ],
+      "decision": "reuse_reference",
+      "rgd": "Product designation; exact model/batch/unit and responsible role references, separate physical and Life identities.",
+      "history": "Owner-qualified enrollment/change facts.",
+      "robotcompliance": "Legal role, market/service date and declaration.",
+      "acceptance": "No legal person or serial inferred from persona, DID or Console ID.",
+      "applicability": "NOT_ASSESSED_FOR_ANY_PRODUCT",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R03",
+      "priority": "P0",
+      "topic": "As-built and effective configuration",
+      "source_refs": [
+        {
+          "id": "MR",
+          "locator": "Annex IV A(c)–(d), Annex III 1.2.1"
+        }
+      ],
+      "core_paths": [
+        "spec/01_foundation/description.jsonc",
+        "spec/01_foundation/calibration.jsonc",
+        "contracts/identity/embodiment-association/v0.1.0/README.md",
+        "contracts/evolution/v0.2.0/README.md",
+        "docs/reconciliation/core-cons-01/foundation.md"
+      ],
+      "decision": "reuse_reference",
+      "rgd": "Nominal root, as-built revision, CAL profile, effective configuration and separate archive/software digest domains.",
+      "history": "Before/after intervention and configuration events.",
+      "robotcompliance": "Applicability and stale assessments.",
+      "acceptance": "CAL update does not rewrite nominal or historical as-built.",
+      "applicability": "NOT_ASSESSED_FOR_ANY_PRODUCT",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R04",
+      "priority": "P0",
+      "topic": "Application and cell boundary",
+      "source_refs": [
+        {
+          "id": "ISO10218-2",
+          "locator": "catalog scope"
+        },
+        {
+          "id": "MR",
+          "locator": "Annex III general principles, 1.3.1"
+        }
+      ],
+      "core_paths": [
+        "spec/01_foundation/description.jsonc",
+        "spec/01_foundation/actuation_topology.jsonc",
+        "spec/01_foundation/hal_mapping.jsonc"
+      ],
+      "decision": "extend_existing",
+      "rgd": "Typed boundaries: robot, attachment, payload, installation, cell; frames and exact external dependencies.",
+      "history": "Actual mounted attachment/environment.",
+      "robotcompliance": "Integration-specific assessment.",
+      "acceptance": "Robot-only record cannot imply cell compliance.",
+      "applicability": "NOT_ASSESSED_FOR_ANY_PRODUCT",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R05",
+      "priority": "P0",
+      "topic": "Safety function definition",
+      "source_refs": [
+        {
+          "id": "ISO13849",
+          "locator": "catalog scope"
+        },
+        {
+          "id": "IEC62061",
+          "locator": "catalog scope"
+        },
+        {
+          "id": "MR",
+          "locator": "Annex III 1.2.1"
+        }
+      ],
+      "core_paths": [
+        "spec/02_operation/safety_critical.jsonc",
+        "spec/02_operation/active_defense.jsonc",
+        "spec/01_foundation/compute_topology.jsonc",
+        "spec/02_operation/runtime_validation.jsonc"
+      ],
+      "decision": "extend_existing",
+      "rgd": "Per-function ID, subject, activation, safe state, response/restart, dependencies and assessed required-level ref.",
+      "history": "Invocation, measured response, failure.",
+      "robotcompliance": "Required/achieved PL or SIL and validation evidence.",
+      "acceptance": "No universal PL_D or SIL; declarative limits never grant motion.",
+      "applicability": "NOT_ASSESSED_FOR_ANY_PRODUCT",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R06",
+      "priority": "P0",
+      "topic": "Limit and unit semantics",
+      "source_refs": [
+        {
+          "id": "MR",
+          "locator": "Annex III 1.2.1,1.3"
+        },
+        {
+          "id": "ISO12100",
+          "locator": "catalog scope"
+        }
+      ],
+      "core_paths": [
+        "spec/02_operation/safety_critical.jsonc",
+        "spec/02_operation/active_defense.jsonc",
+        "spec/01_foundation/description.jsonc",
+        "spec/01_foundation/actuation_dynamics.jsonc",
+        "spec/01_foundation/actuation_topology.jsonc"
+      ],
+      "decision": "refine",
+      "rgd": "Owner per quantity; design/rated/commanded/configured/measured/safety bounds, unit, frame, component and mode.",
+      "history": "Actual values and crossings.",
+      "robotcompliance": "Conflicts, test evidence.",
+      "acceptance": "Do not auto-select min/max or inherit unsupported seed limits.",
+      "applicability": "NOT_ASSESSED_FOR_ANY_PRODUCT",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R07",
+      "priority": "P0",
+      "topic": "Stop, reset and restart",
+      "source_refs": [
+        {
+          "id": "MR",
+          "locator": "Annex III 1.2.3–1.2.6"
+        }
+      ],
+      "core_paths": [
+        "spec/02_operation/safety_critical.jsonc",
+        "spec/02_operation/oversight_interface.jsonc",
+        "spec/02_operation/runtime_validation.jsonc"
+      ],
+      "decision": "refine",
+      "rgd": "Explicit function behavior, reset/restart distinction and energy isolation refs.",
+      "history": "Requests, outcome and transitions.",
+      "robotcompliance": "Verify stop functions.",
+      "acceptance": "No stop category inferred from GPIO or label.",
+      "applicability": "NOT_ASSESSED_FOR_ANY_PRODUCT",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R08",
+      "priority": "P0",
+      "topic": "Human supervision and modes",
+      "source_refs": [
+        {
+          "id": "MR",
+          "locator": "Annex III 1.1.6,1.2.5"
+        },
+        {
+          "id": "AIA",
+          "locator": "Art 14 and Art 2 scope"
+        }
+      ],
+      "core_paths": [
+        "spec/02_operation/oversight_interface.jsonc",
+        "spec/03_agency/extension_permissions_policy.jsonc",
+        "spec/02_operation/social_identity.jsonc",
+        "contracts/identity/v0.1.0/README.md"
+      ],
+      "decision": "refine",
+      "rgd": "Operator classes, interface, mode restrictions and authority-policy references.",
+      "history": "Actual intervention/mode/outcome.",
+      "robotcompliance": "Adequacy and training/instructions.",
+      "acceptance": "Role declaration does not grant current permission.",
+      "applicability": "NOT_ASSESSED_FOR_ANY_PRODUCT",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R09",
+      "priority": "P0",
+      "topic": "Safety-related software and data",
+      "source_refs": [
+        {
+          "id": "MR",
+          "locator": "Annex III 1.1.9"
+        }
+      ],
+      "core_paths": [
+        "spec/01_foundation/firmware_mapping.jsonc",
+        "spec/03_agency/installed_skill_packages.jsonc",
+        "contracts/build-provenance/v0.2.0/README.md",
+        "spec/02_operation/runtime_validation.jsonc"
+      ],
+      "decision": "reuse_reference",
+      "rgd": "Exact intended software/data, safety relevance and function dependency; Manager/Registry expose actual installed snapshot.",
+      "history": "Install/update/intervention and observed version.",
+      "robotcompliance": "Accessible identification and integrity evidence.",
+      "acceptance": "Declared/installed/qualified versions distinct.",
+      "applicability": "NOT_ASSESSED_FOR_ANY_PRODUCT",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R10",
+      "priority": "P0",
+      "topic": "SBOM and vulnerability lifecycle",
+      "source_refs": [
+        {
+          "id": "CRA",
+          "locator": "Art 13, Annex I Part II, Annex VII"
+        },
+        {
+          "id": "IEC62443-4-1",
+          "locator": "catalog scope"
+        }
+      ],
+      "core_paths": [
+        "spec/01_foundation/firmware_mapping.jsonc",
+        "contracts/build-provenance/v0.2.0/README.md",
+        "spec/02_operation/immunology.jsonc"
+      ],
+      "decision": "reuse_reference",
+      "rgd": "Reference standard SBOM, support policy and secure update mechanism.",
+      "history": "Update/intervention/incident facts.",
+      "robotcompliance": "Cyber assessment and disclosure/support workflow.",
+      "acceptance": "No hardcoded support period or self-approved SBOM.",
+      "applicability": "NOT_ASSESSED_FOR_ANY_PRODUCT",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R11",
+      "priority": "P1",
+      "topic": "Electrical, thermal and environmental ratings",
+      "source_refs": [
+        {
+          "id": "MR",
+          "locator": "Annex III 1.5"
+        },
+        {
+          "id": "IEC60204",
+          "locator": "catalog scope"
+        }
+      ],
+      "core_paths": [
+        "spec/01_foundation/power_distribution.jsonc",
+        "spec/01_foundation/compute_topology.jsonc",
+        "spec/02_operation/active_defense.jsonc",
+        "spec/02_operation/safety_critical.jsonc"
+      ],
+      "decision": "refine",
+      "rgd": "Rated supply/protection, isolation, temperature and environment bounds with units/applicability.",
+      "history": "Readings, protection response and faults.",
+      "robotcompliance": "Design and tests.",
+      "acceptance": "Unknown ratings remain unknown.",
+      "applicability": "NOT_ASSESSED_FOR_ANY_PRODUCT",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R12",
+      "priority": "P1",
+      "topic": "Mechanical loads and integration limits",
+      "source_refs": [
+        {
+          "id": "MR",
+          "locator": "Annex III 1.3,1.5"
+        },
+        {
+          "id": "ISO10218-1",
+          "locator": "catalog scope"
+        },
+        {
+          "id": "ISO3691-4",
+          "locator": "catalog scope"
+        }
+      ],
+      "core_paths": [
+        "spec/01_foundation/description.jsonc",
+        "spec/01_foundation/actuation_dynamics.jsonc",
+        "spec/01_foundation/actuation_topology.jsonc",
+        "spec/02_operation/safety_critical.jsonc"
+      ],
+      "decision": "refine",
+      "rgd": "Payload/end-effector constraints and speed/load/envelope by configuration; mobile profile conditional.",
+      "history": "Actual load/task observations.",
+      "robotcompliance": "Stability/safeguarding assessment.",
+      "acceptance": "No capability inferred from mass/kinematics.",
+      "applicability": "NOT_ASSESSED_FOR_ANY_PRODUCT",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R13",
+      "priority": "P0",
+      "topic": "AI components and learning boundaries",
+      "source_refs": [
+        {
+          "id": "AIA",
+          "locator": "Art 2,6, Annex IV (conditional)"
+        },
+        {
+          "id": "OMNI-AI",
+          "locator": "Art 3"
+        },
+        {
+          "id": "MR",
+          "locator": "Annex III 1.2.1"
+        }
+      ],
+      "core_paths": [
+        "spec/03_agency/installed_skill_packages.jsonc",
+        "spec/03_agency/extension_permissions_policy.jsonc",
+        "spec/05_evolution/plasticity.jsonc",
+        "spec/03_agency/sim_to_real_protocol.jsonc"
+      ],
+      "decision": "extend_existing",
+      "rgd": "Versioned model/component refs, intended function, allowed modification surface and safety dependency.",
+      "history": "Structured actual decision/adaptation/evaluation refs.",
+      "robotcompliance": "Route-specific classification and evaluation.",
+      "acceptance": "No universal high-risk label; no self-authorized change to safety.",
+      "applicability": "NOT_ASSESSED_FOR_ANY_PRODUCT",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R14",
+      "priority": "P0",
+      "topic": "Modification and reassessment",
+      "source_refs": [
+        {
+          "id": "MR",
+          "locator": "Art 3(16),18; Annex III general principles"
+        },
+        {
+          "id": "AIA",
+          "locator": "Art 25 (conditional)"
+        }
+      ],
+      "core_paths": [
+        "spec/05_evolution/hardware_mutation.jsonc",
+        "contracts/evolution/v0.2.0/README.md",
+        "spec/01_foundation/calibration.jsonc",
+        "spec/01_foundation/firmware_mapping.jsonc"
+      ],
+      "decision": "reuse_reference",
+      "rgd": "Permitted modifications and dependencies; reuse exact EVOL before/after, no percentage legal rule.",
+      "history": "Actual intervention/correction/outcome.",
+      "robotcompliance": "Case-specific impact and legal decision.",
+      "acceptance": "Small software change can require review; 75% rule has no legal authority.",
+      "applicability": "NOT_ASSESSED_FOR_ANY_PRODUCT",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R15",
+      "priority": "P0",
+      "topic": "Observation requirements versus observed facts",
+      "source_refs": [
+        {
+          "id": "MR",
+          "locator": "Annex III 1.1.9,1.2.1(f) and self-evolving control paragraph (b)"
+        },
+        {
+          "id": "AIA",
+          "locator": "Art 12 (conditional)"
+        }
+      ],
+      "core_paths": [
+        "spec/02_operation/compliance.jsonc",
+        "spec/02_operation/runtime_validation.jsonc",
+        "contracts/agent/v0.1.0/contracts/00_TEMPORAL_CHRONON_PROFILE.md",
+        "contracts/temporal-memory/v0.1.0/README.md"
+      ],
+      "decision": "refine",
+      "rgd": "Versioned observation policy, expected event categories/function and subject scope; no history arrays.",
+      "history": "Canonical Chronon, typed facets, Chronograf time, vault originals.",
+      "robotcompliance": "Coverage and known gaps.",
+      "acceptance": "Missing/withheld is not event absence.",
+      "applicability": "NOT_ASSESSED_FOR_ANY_PRODUCT",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R16",
+      "priority": "P0",
+      "topic": "Retention, availability and lawful access",
+      "source_refs": [
+        {
+          "id": "MR",
+          "locator": "Art 10(3),11(3); Annex III 1.2.1"
+        },
+        {
+          "id": "AIA",
+          "locator": "Art 19,26(6) (conditional)"
+        },
+        {
+          "id": "GDPR",
+          "locator": "Art 5,6,25,32"
+        }
+      ],
+      "core_paths": [
+        "spec/02_operation/compliance.jsonc",
+        "contracts/temporal-memory/v0.1.0/PRIVACY_AND_THREATS.md",
+        "contracts/temporal-memory/v0.1.0/README.md"
+      ],
+      "decision": "reuse_reference",
+      "rgd": "Only reference capture/access policy; no uniform retention or private credentials.",
+      "history": "Purpose-bound custody, availability/redaction, authorized lookup.",
+      "robotcompliance": "Class-specific legal clock, purpose/actor/exception.",
+      "acceptance": "No indefinite raw personal data; tombstone is not erasure proof.",
+      "applicability": "NOT_ASSESSED_FOR_ANY_PRODUCT",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R17",
+      "priority": "P1",
+      "topic": "Technical document references",
+      "source_refs": [
+        {
+          "id": "MR",
+          "locator": "Annex IV A/B; Art 10(7),(8),11(7),(8)"
+        }
+      ],
+      "core_paths": [
+        "spec/01_foundation/description.jsonc",
+        "spec/02_operation/compliance.jsonc",
+        "spec/manifest.jsonc",
+        "docs/reconciliation/core-cons-01/foundation.md"
+      ],
+      "decision": "extend_existing",
+      "rgd": "Typed document role, exact immutable version/ref and digest, language and applicable subject/configuration.",
+      "history": "Changes/delivery facts when relevant.",
+      "robotcompliance": "Requirement/evidence graph and original documents.",
+      "acceptance": "A reference does not prove content or conformity.",
+      "applicability": "NOT_ASSESSED_FOR_ANY_PRODUCT",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R18",
+      "priority": "P0",
+      "topic": "Standards and marking applicability",
+      "source_refs": [
+        {
+          "id": "MD",
+          "locator": "Annex I,VII"
+        },
+        {
+          "id": "MR",
+          "locator": "Art 20,21,22,24,25,52,54; Annex V"
+        }
+      ],
+      "core_paths": [
+        "spec/02_operation/compliance.jsonc",
+        "spec/02_operation/social_identity.jsonc",
+        "spec/rgd_schema.jsonc"
+      ],
+      "decision": "external_only",
+      "rgd": "No normative list of applicable law/CE boolean in Core; at most assessment ref.",
+      "history": "Actually issued/withdrawn declaration or marking evidence.",
+      "robotcompliance": "Jurisdiction, edition, harmonisation, route and competent issuer.",
+      "acceptance": "No seed ISO/CE/PL claim promoted.",
+      "applicability": "NOT_ASSESSED_FOR_ANY_PRODUCT",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R19",
+      "priority": "P1",
+      "topic": "Validation method and calibration applicability",
+      "source_refs": [
+        {
+          "id": "MR",
+          "locator": "Annex IV A(f)–(g)"
+        },
+        {
+          "id": "ISO12100",
+          "locator": "catalog scope"
+        }
+      ],
+      "core_paths": [
+        "spec/00_core/validation_protocols.jsonc",
+        "spec/02_operation/runtime_validation.jsonc",
+        "spec/01_foundation/calibration.jsonc",
+        "docs/reconciliation/core-cons-01/foundation.md"
+      ],
+      "decision": "reuse_reference",
+      "rgd": "Test definition/conditions and applicable CAL refs.",
+      "history": "Actual test run/observation with method, time and original evidence; simulated vs physical.",
+      "robotcompliance": "Validation result and applicability.",
+      "acceptance": "Nominal readback PASS not physical calibration.",
+      "applicability": "NOT_ASSESSED_FOR_ANY_PRODUCT",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R20",
+      "priority": "P1",
+      "topic": "Maintenance and instructions",
+      "source_refs": [
+        {
+          "id": "MR",
+          "locator": "Annex III 1.6,1.7.4"
+        },
+        {
+          "id": "CRA",
+          "locator": "Art 13 (conditional)"
+        }
+      ],
+      "core_paths": [
+        "spec/05_evolution/hardware_mutation.jsonc",
+        "spec/01_foundation/firmware_mapping.jsonc",
+        "spec/01_foundation/calibration.jsonc",
+        "contracts/evolution/v0.2.0/README.md"
+      ],
+      "decision": "refine",
+      "rgd": "Serviceability, replacement compatibility and external instructions.",
+      "history": "Actual maintenance, faults and repair.",
+      "robotcompliance": "Maintenance documents, support and review.",
+      "acceptance": "No invented inspection interval or expiry.",
+      "applicability": "NOT_ASSESSED_FOR_ANY_PRODUCT",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R21",
+      "priority": "P1",
+      "topic": "Privacy and data boundary",
+      "source_refs": [
+        {
+          "id": "GDPR",
+          "locator": "Art 5,6,25,32"
+        },
+        {
+          "id": "AIA",
+          "locator": "Art 2,10 (conditional)"
+        }
+      ],
+      "core_paths": [
+        "spec/02_operation/compliance.jsonc",
+        "spec/02_operation/social_identity.jsonc",
+        "contracts/temporal-memory/v0.1.0/PRIVACY_AND_THREATS.md"
+      ],
+      "decision": "reuse_reference",
+      "rgd": "Declared data categories and purpose-policy refs; no personal telemetry, identities or tokens.",
+      "history": "Permitted refs and availability, not indiscriminate media.",
+      "robotcompliance": "Lawful basis, minimisation and impact review.",
+      "acceptance": "No public manifest or serial/hash disclosure by default.",
+      "applicability": "NOT_ASSESSED_FOR_ANY_PRODUCT",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R22",
+      "priority": "P2",
+      "topic": "Digital Product Passport interoperability",
+      "source_refs": [
+        {
+          "id": "ESPR",
+          "locator": "Art 4,9–11"
+        },
+        {
+          "id": "OMNI-DIG",
+          "locator": "Art 4(10),(11),8"
+        }
+      ],
+      "core_paths": [
+        "spec/02_operation/compliance.jsonc",
+        "spec/02_operation/social_identity.jsonc",
+        "spec/manifest.jsonc"
+      ],
+      "decision": "external_only",
+      "rgd": "Typed model/batch/item and document refs; no embedded public DPP.",
+      "history": "Authorized lifecycle references.",
+      "robotcompliance": "Separate jurisdiction-specific disclosure projection.",
+      "acceptance": "No blanket DPP duty; private B.5 is not public DPP.",
+      "applicability": "NOT_ASSESSED_FOR_ANY_PRODUCT",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R23",
+      "priority": "P1",
+      "topic": "International application profile",
+      "source_refs": [
+        {
+          "id": "ISO10218-1",
+          "locator": "catalog scope"
+        },
+        {
+          "id": "ISO10218-2",
+          "locator": "catalog scope"
+        },
+        {
+          "id": "ISO13482",
+          "locator": "catalog scope"
+        },
+        {
+          "id": "ANSI-R15",
+          "locator": "catalog scope"
+        },
+        {
+          "id": "OSHA",
+          "locator": "official guidance"
+        }
+      ],
+      "core_paths": [
+        "spec/01_foundation/description.jsonc",
+        "spec/02_operation/compliance.jsonc",
+        "spec/02_operation/safety_critical.jsonc"
+      ],
+      "decision": "external_only",
+      "rgd": "Neutral semantics across industrial, service and research cases.",
+      "history": "Same events; no regional history copies.",
+      "robotcompliance": "Independent selection of law/edition/adoption/legal effect.",
+      "acceptance": "Publication not harmonisation; review not worldwide coverage.",
+      "applicability": "NOT_ASSESSED_FOR_ANY_PRODUCT",
+      "status": "REVIEW_PROPOSAL"
+    },
+    {
+      "id": "R24",
+      "priority": "P0",
+      "topic": "Simulation and physical separation",
+      "source_refs": [
+        {
+          "id": "MR",
+          "locator": "Annex IV A(f)–(g)"
+        },
+        {
+          "id": "ISO12100",
+          "locator": "catalog scope"
+        }
+      ],
+      "core_paths": [
+        "spec/03_agency/sim_to_real_protocol.jsonc",
+        "spec/01_foundation/description.jsonc",
+        "spec/01_foundation/calibration.jsonc",
+        "docs/reconciliation/core-cons-01/foundation.md",
+        "contracts/temporal-memory/v0.1.0/README.md"
+      ],
+      "decision": "reuse_reference",
+      "rgd": "Exact simulated context separate from as-built and accepted CAL.",
+      "history": "Simulation domain/source run and reported vs measured time.",
+      "robotcompliance": "Evidence scope, failures and physical gap.",
+      "acceptance": "Same model/hash cannot substitute simulation for physical passport.",
+      "applicability": "NOT_ASSESSED_FOR_ANY_PRODUCT",
+      "status": "REVIEW_PROPOSAL"
+    }
+  ]
+}

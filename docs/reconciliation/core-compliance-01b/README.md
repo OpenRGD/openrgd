@@ -1,0 +1,19 @@
+# CORE-COMPLIANCE-01B — Actual RGD Gap Analysis & Minimal Semantic Delta
+
+**2027-01-02 · non-normative design review · pending owner acceptance.** Continue [01A](../core-compliance-01a/README.md) in the existing review PR. Current Core baseline `2537295a4e45c49cb8ba1a6d3b05f65ab861a5d5` includes [Core #98](https://github.com/OpenRGD/openrgd/pull/98). All 38 01A source pins remain unchanged. Preserve both the historical 01A baseline and current Foundation references. No new normative fields or files, wire format, parser, digest, seed, runtime, installation, authority or regulatory decision.
+
+## Actual-source review (sanitized)
+
+An operator-supplied historical Console capture of an existing arm was reviewed privately. ZIP custody and three captured file commitments agree with the attached archive. Local bounded JSON/JSONC inspection found an internally consistent nominal link/joint description, legacy split representation and uninitialized per-joint calibration. The historical archive has a placeholder integrity declaration, not verified canonical V1. This is not a new invocation of the Core nominal reader; use the [existing actual host comparison](../core-cons-01/import-review.md#01b--source-and-consumer-acceptance) and its Core-owned detached reader. No installed adoption or active pose is implied. Private archive bytes, case digests, local paths, robot IDs, numerical limits and source records are excluded.
+
+The Operation documents in this reviewed case all match the public reference and default seed at their exact Git blobs. A direct content match does not establish authorship, applicability or runtime loading. Generic persona, safety and skill declarations coexist with a nominal imported arm; some reference-dependent engines already declare unavailable, and a dependency of the actuation-envelope declaration is absent. Direct file presence and the explicit kernel loading order do not establish the transitive dependency closure. Do not select or merge safety ceilings numerically; no effect permission follows from a historical seed or a schema match.
+
+[Gap matrix](GAP-MATRIX.json) joins all 24 01A topic IDs with actual-case observations and proposed owner reuse. It is not a legal completeness score. States distinguish missing declaration/dependency, nominal partial, illustrative or unqualified reference, ambiguous scope and external assessment. Only one real case reviewed, Paky-01 archive/as-built evidence still pending. Do not generalize its exact missing fields to every robot.
+
+## Minimal decision
+
+First fix interpretation and selection semantics using the existing source-assessment and source-conformance candidate lanes. Distinguish reference material from model-specific declarations, source-derived nominal values, explicitly selected owner records and actual observations. Then review only two small optional semantic groups: intended use/application boundary in Foundation and per-function safety declarations in Operation. Reuse existing Agency/Registry/Manager component/learning references and typed document references before introducing a new representation. See [MINIMAL-DELTA.md](MINIMAL-DELTA.md). Do not use a self-declared profile or a field flag as proof of trust, qualification or authorization.
+
+The Chronon remains canonical history, Chronograf owns qualified time, RI/Vault owns source evidence and availability, RC owns documentary assessment/applicable legal route. Existing B.7.5 and C.1/C.3 source-owner boundaries remain intact. No second identity registry, compliance ledger, history or laboratory. No public passport, certification or hardware qualification.
+
+[Acceptance plan](ACCEPTANCE.md) defines the next targeted checks. 01C remains a candidate design/implementation decision after review, including the other existing lab case. No source mutation in this PR.

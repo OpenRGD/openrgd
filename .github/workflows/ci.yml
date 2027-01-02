@@ -72,6 +72,26 @@ jobs:
       - name: Validate convergence candidate contracts
         run: python contracts/agent/v0.1.0/validate.py
 
+      - name: Exercise detached declaration review using existing Core validators
+        env:
+          PYTHONPATH: ${{ github.workspace }}/src
+        run: |
+          python -m pip install jsonschema==4.23.0
+          python contracts/declaration-review/v0.1.0/test_review.py
+      - name: Review supplied History records without authority or new wire contracts
+        run: python docs/reconciliation/core-compliance-01d/test_review_supplied_history.py
+      - name: Package reviewed public source for private local lab review
+        if: matrix.python-version == '3.12'
+        run: |
+          git archive --format=zip --output="$RUNNER_TEMP/rgd-declaration-review-source.zip" HEAD LICENSE src/openrgd contracts/source-assessment/v0.1.0 contracts/source-conformance/v0.1.0 contracts/foundation-consistency/nominal-view/v0.1.0 contracts/declaration-review/v0.1.0
+      - name: Preserve detached declaration review source
+        if: matrix.python-version == '3.12'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: core-compliance-01c-review-source
+          path: ${{ runner.temp }}/rgd-declaration-review-source.zip
+          retention-days: 30
+          if-no-files-found: error
       - name: Run CLI smoke test
         run: rgd --quiet --help
 

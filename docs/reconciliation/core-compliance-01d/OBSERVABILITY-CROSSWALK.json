@@ -1,0 +1,311 @@
+{
+  "meaning": "NON_NORMATIVE_OBSERVABILITY_REVIEW_ONLY",
+  "baseline_commit": "2537295a4e45c49cb8ba1a6d3b05f65ab861a5d5",
+  "review_candidate": "fefa43b155d820ab6f717d5830d81c197b6e95c3",
+  "source_pins": [
+    {
+      "repository": "OpenRGD/openrgd",
+      "commit": "2537295a4e45c49cb8ba1a6d3b05f65ab861a5d5",
+      "path": "contracts/agent/v0.1.0/contracts/00_TEMPORAL_CHRONON_PROFILE.md",
+      "git_blob_sha1": "867e42a8830266daa10468ea8eba19df87341688"
+    },
+    {
+      "repository": "OpenRGD/openrgd",
+      "commit": "2537295a4e45c49cb8ba1a6d3b05f65ab861a5d5",
+      "path": "contracts/agent/v0.1.0/contracts/03_CHRONON_MEMORY_CONTRACT.md",
+      "git_blob_sha1": "7ee2b56473f9684d1e817b53061a504452fb8bc9"
+    },
+    {
+      "repository": "OpenRGD/openrgd",
+      "commit": "2537295a4e45c49cb8ba1a6d3b05f65ab861a5d5",
+      "path": "contracts/temporal-memory/v0.1.0/README.md",
+      "git_blob_sha1": "9a35c76b4e2583b51034db18b2bc7dc541366bab"
+    },
+    {
+      "repository": "OpenRGD/openrgd",
+      "commit": "2537295a4e45c49cb8ba1a6d3b05f65ab861a5d5",
+      "path": "contracts/temporal-memory/v0.1.0/COMMIT_AND_QUERY.md",
+      "git_blob_sha1": "7627452fe81b9282a242b526abd9b0a7f42a1171"
+    },
+    {
+      "repository": "OpenRGD/openrgd",
+      "commit": "2537295a4e45c49cb8ba1a6d3b05f65ab861a5d5",
+      "path": "contracts/temporal-memory/v0.1.0/PRIVACY_AND_THREATS.md",
+      "git_blob_sha1": "7bcbc20721bfb3a9d45de09eeafa26a70993b9cc"
+    },
+    {
+      "repository": "OpenRGD/openrgd",
+      "commit": "2537295a4e45c49cb8ba1a6d3b05f65ab861a5d5",
+      "path": "contracts/temporal-memory/v0.1.0/STATUS.json",
+      "git_blob_sha1": "1addcda79c00767724ab42a9c4051c749a0d21c3"
+    },
+    {
+      "repository": "OpenRGD/openrgd",
+      "commit": "2537295a4e45c49cb8ba1a6d3b05f65ab861a5d5",
+      "path": "contracts/temporal-memory/v0.1.0/schemas/temporal-memory.schema.json",
+      "git_blob_sha1": "9ed412fb8749cd7aeb8eeb23f2305d98ecfc0de8"
+    },
+    {
+      "repository": "OpenRGD/openrgd",
+      "commit": "2537295a4e45c49cb8ba1a6d3b05f65ab861a5d5",
+      "path": "contracts/temporal-memory/v0.1.0/validate.py",
+      "git_blob_sha1": "53bb979e3f56631faf5935a031c14bd9eedac632"
+    },
+    {
+      "repository": "OpenRGD/openrgd",
+      "commit": "2537295a4e45c49cb8ba1a6d3b05f65ab861a5d5",
+      "path": "contracts/temporal-memory/v0.1.0/conformance.py",
+      "git_blob_sha1": "1824e5b78ef1d1aec2d88623d24954852a6d3bd3"
+    },
+    {
+      "repository": "OpenRGD/openrgd",
+      "commit": "2537295a4e45c49cb8ba1a6d3b05f65ab861a5d5",
+      "path": "contracts/temporal-memory/evolution-declaration/v0.1.0/README.md",
+      "git_blob_sha1": "7a1c5d31d3ae63405c73c2658a0a28cae031bd42"
+    },
+    {
+      "repository": "OpenRGD/openrgd",
+      "commit": "2537295a4e45c49cb8ba1a6d3b05f65ab861a5d5",
+      "path": "contracts/evolution/v0.2.0/MUTATION_HISTORY.md",
+      "git_blob_sha1": "ae7ccf56e746f4a7ba30e5ab852049f2e178d531"
+    },
+    {
+      "repository": "OpenRGD/openrgd",
+      "commit": "fefa43b155d820ab6f717d5830d81c197b6e95c3",
+      "path": "contracts/declaration-review/v0.1.0/declaration-profile.schema.json",
+      "git_blob_sha1": "ecddd3f11edd195c361cd7699d6f1f1a15600949"
+    },
+    {
+      "repository": "RGD-Physics/kernel",
+      "commit": "265d79839fc3f86b4290f65597be38d40e86d97d",
+      "path": "src/rgd_physics/chronon/interfaces.py",
+      "git_blob_sha1": "19ee48d8dc868541b002b8639068974fe62d10ce"
+    },
+    {
+      "repository": "RGD-Physics/kernel",
+      "commit": "265d79839fc3f86b4290f65597be38d40e86d97d",
+      "path": "src/rgd_physics/chronon/codec.py",
+      "git_blob_sha1": "bd5f621515f9ac777c439a2944ab7ed68758865a"
+    },
+    {
+      "repository": "RobotChronograf/chronograf",
+      "commit": "80dc9cc3dd0cf16a94a0c6b08ce4c8c5a37ae6b5",
+      "path": "spec/chronograf/layers/time_channels.rcg",
+      "git_blob_sha1": "7849a319c7820cf70d312c09341ea2366024d05b"
+    },
+    {
+      "repository": "OpenRGD/rgd-reality-ingress",
+      "commit": "ade0cbdc41406b93256ed5771d5feef5e6eeae4e",
+      "path": "docs/handoffs/RI-TO-CORE-HISTORY.md",
+      "git_blob_sha1": "ceeabf8ceb9a854d8f2b883e16299929ac3d30f5"
+    },
+    {
+      "repository": "RobotChronograf/chronograf-spec",
+      "commit": "238f57b881489845e666ffdb4121862a02362b7e",
+      "path": "docs/reconciliation/CHR-CONS-02B/O06.md",
+      "git_blob_sha1": "5b0a1e59c42569a88bfd1197def41f82e0390e7e"
+    },
+    {
+      "repository": "RobotChronograf/chronograf-python",
+      "commit": "e9523e0e21d1d454671e45f021645bc7c9bf89cd",
+      "path": "src/robotchronograf/api.py",
+      "git_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    }
+  ],
+  "history_request_payload_kinds": [
+    "LEGACY_IMPORT",
+    "MEMORY_ANNOTATION",
+    "COGNITIVE_COMMITMENT",
+    "ONEIRIC_REVIEW",
+    "EVIDENCE_AVAILABILITY"
+  ],
+  "rows": [
+    {
+      "id": "O01",
+      "review_topics": [
+        "R05",
+        "R06",
+        "R07",
+        "R15"
+      ],
+      "family": "Safety activation, response and recovery",
+      "owner": "Somatic / safety receiver; History",
+      "existing": "PHYSICAL + CONTEXTUAL facet concepts; no typed safety response payload in Core-D request v0.1.",
+      "needed": "Function ID plus exact defining revision, selected configuration, mode, observed activation, response/failure, reset/restart and original measurement references. Requests vs observed effects distinct.",
+      "state": "OWNER_PAYLOAD_GAP",
+      "wire_change": "NONE_PROPOSED_IN_01D",
+      "actual_collection": "NOT_EXECUTED",
+      "qualification": "NOT_ESTABLISHED"
+    },
+    {
+      "id": "O02",
+      "review_topics": [
+        "R03",
+        "R09",
+        "R10",
+        "R14"
+      ],
+      "family": "Installed software and configuration interventions",
+      "owner": "Manager / Registry; EVOL; History",
+      "existing": "Source_root/context_revision on Core-D request are useful scope pins, not installed software inventory or as-built proof.",
+      "needed": "Exact before/after owner inventory and release/component versions; attempted, completed, failed or unknown outcome; source evidence; selected configuration applicability.",
+      "state": "OWNER_PAYLOAD_GAP",
+      "wire_change": "NONE_PROPOSED_IN_01D",
+      "actual_collection": "NOT_EXECUTED",
+      "qualification": "NOT_ESTABLISHED"
+    },
+    {
+      "id": "O03",
+      "review_topics": [
+        "R03",
+        "R14",
+        "R20"
+      ],
+      "family": "Physical mutation and inventory correction",
+      "owner": "EVOL; History",
+      "existing": "Existing EVOLUTION_DECLARATION payload-only candidate binds exact assertion and before/after as-built, but request v0.1 does not admit it.",
+      "needed": "Reuse owner payload and separately versioned writer mapping; distinguish physical intervention report from documentary correction, no auto-Life attribution.",
+      "state": "EXISTING_PAYLOAD_CANDIDATE_WRITER_MAPPING_PENDING",
+      "wire_change": "NONE_PROPOSED_IN_01D",
+      "actual_collection": "NOT_EXECUTED",
+      "qualification": "NOT_ESTABLISHED"
+    },
+    {
+      "id": "O04",
+      "review_topics": [
+        "R01",
+        "R04",
+        "R08",
+        "R15"
+      ],
+      "family": "Operating mode and human intervention",
+      "owner": "Console / Somatic / effect receiver; History",
+      "existing": "CONTEXTUAL/VOLITIONAL facet concepts; declared modes in D1 are not events.",
+      "needed": "Exact mode/function refs, subject/configuration, observed transition and outcome, appropriately scoped operator reference; no role or permission inference.",
+      "state": "OWNER_PAYLOAD_GAP",
+      "wire_change": "NONE_PROPOSED_IN_01D",
+      "actual_collection": "NOT_EXECUTED",
+      "qualification": "NOT_ESTABLISHED"
+    },
+    {
+      "id": "O05",
+      "review_topics": [
+        "R08",
+        "R13",
+        "R15"
+      ],
+      "family": "AI decision and learning",
+      "owner": "COG / WAM / Work; History",
+      "existing": "CognitiveCommitment supports DECISION, LEARNING_DELTA, CORRECTION and MILESTONE_CANDIDATE as derived/synthetic claims; request kind COGNITIVE_COMMITMENT exists.",
+      "needed": "Retain structured decision/evaluation evidence and proposed vs admitted/executed state; actual action/effect/physical observations require separate owner evidence. No private reasoning trace.",
+      "state": "EXISTING_PARTIAL_CANDIDATE",
+      "wire_change": "NONE_PROPOSED_IN_01D",
+      "actual_collection": "NOT_EXECUTED",
+      "qualification": "NOT_ESTABLISHED"
+    },
+    {
+      "id": "O06",
+      "review_topics": [
+        "R11",
+        "R12",
+        "R19",
+        "R24"
+      ],
+      "family": "Actual observation and test evidence",
+      "owner": "RI / CAL / Somatic; History",
+      "existing": "RI ObservationRef is a local consumer projection, not a Chronon; no physical observation/test payload in Core-D request v0.1.",
+      "needed": "Preserve origin, exact subject/configuration, method, source clock and evidence ref; distinguish measured, reported, derived and missing; independent binding and authorization.",
+      "state": "OWNER_PAYLOAD_GAP",
+      "wire_change": "NONE_PROPOSED_IN_01D",
+      "actual_collection": "NOT_EXECUTED",
+      "qualification": "NOT_ESTABLISHED"
+    },
+    {
+      "id": "O07",
+      "review_topics": [
+        "R13",
+        "R19",
+        "R24"
+      ],
+      "family": "Simulation, replay and interpretation",
+      "owner": "Simulation owner / Oneiric / Memory; History",
+      "existing": "OneiricReview and MemoryAnnotation exist, with synthetic and nonphysical semantics; not general simulation experiment payloads.",
+      "needed": "Keep simulated subject/run/model and replay/interpretation separate from actual physical event. C.3 original report can remain external before History eligibility.",
+      "state": "EXISTING_PARTIAL_CANDIDATE",
+      "wire_change": "NONE_PROPOSED_IN_01D",
+      "actual_collection": "NOT_EXECUTED",
+      "qualification": "NOT_ESTABLISHED"
+    },
+    {
+      "id": "O08",
+      "review_topics": [
+        "R15",
+        "R16",
+        "R21"
+      ],
+      "family": "Evidence availability and privacy",
+      "owner": "RI / Vault / History / projection owners",
+      "existing": "EvidenceAvailability and EVIDENCE_AVAILABILITY request kind exist; states AVAILABLE, WITHHELD, MISSING, REDACTED, ERASED remain reported.",
+      "needed": "Exact evidence commitment, purpose/retention and location refs; authorization and proof resolved by owner; reported availability is not access permission or certified deletion.",
+      "state": "EXISTING_PARTIAL_CANDIDATE",
+      "wire_change": "NONE_PROPOSED_IN_01D",
+      "actual_collection": "NOT_EXECUTED",
+      "qualification": "NOT_ESTABLISHED"
+    },
+    {
+      "id": "O09",
+      "review_topics": [
+        "R15",
+        "R16",
+        "R19",
+        "R24"
+      ],
+      "family": "Historical event time versus import and commit",
+      "owner": "Chronograf; History",
+      "existing": "HistoricalTimeAssertion + ImportAnchorEvidence + LEGACY_IMPORT; import anchor references are unverified and not original event time.",
+      "needed": "Retain separate event, import, commit and knowledge times; exact clock/anchor references; qualified cross-domain ordering only from owner evidence.",
+      "state": "EXISTING_PARTIAL_CANDIDATE",
+      "wire_change": "NONE_PROPOSED_IN_01D",
+      "actual_collection": "NOT_EXECUTED",
+      "qualification": "NOT_ESTABLISHED"
+    },
+    {
+      "id": "O10",
+      "review_topics": [
+        "R02",
+        "R03",
+        "R14",
+        "R15"
+      ],
+      "family": "Life and reboot continuity",
+      "owner": "Core-C / History / Chronograf",
+      "existing": "ContinuityCheckpoint derived recovery pointer; temporal profile names MCH_HYPOSTASIS; no proof of current enrollment or actual reboot from this.",
+      "needed": "Exact owner enrollment, Life/activation/runtime and source bindings; history and time evidence, no numerical handle order across namespaces.",
+      "state": "EXISTING_PARTIAL_CANDIDATE",
+      "wire_change": "NONE_PROPOSED_IN_01D",
+      "actual_collection": "NOT_EXECUTED",
+      "qualification": "NOT_ESTABLISHED"
+    }
+  ],
+  "transversal_gates": [
+    {
+      "id": "G01",
+      "scope": "Writer/reader and query",
+      "state": "OWNER_ADMISSION_PENDING",
+      "requirement": "Authenticated canonical writer and receipt lookup; independently authorized bounded read/query, exact subject and configuration selection, time/window and coverage semantics, pagination/watermark consistency, no authority from a reference."
+    },
+    {
+      "id": "G02",
+      "scope": "Temporal interoperability",
+      "state": "OWNER_RECONCILIATION_REQUIRED",
+      "requirement": "Resolve legacy Physics anchor timestamp/entity comment versus opaque namespace/handle/TimeAtom-hash profile. No binary reinterpretation, new channel allocation or Chronograf proof inferred.",
+      "owner_return": "CHR-CONS-02B/O06 design acceptance only; qualified physical time and prior issuance HOLD. Preserve interval uncertainty, incomparable domains and actual capture vs receipt/use/commit/knowledge."
+    },
+    {
+      "id": "G03",
+      "scope": "Coverage and retention",
+      "state": "OWNER_ADMISSION_PENDING",
+      "requirement": "Separate expected observation policy from actually captured, available and verified evidence; no-event result requires independently qualified completeness of exact query scope, otherwise unknown. Preserve withheld, gaps and uncertain time; no per-tick logging obligation or global retention."
+    }
+  ]
+}
